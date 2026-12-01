@@ -68,6 +68,8 @@ import {
   BlackNovemberTapes,
   BlackNovemberTopBar,
   useBlackPromoActive,
+  useSeasonalPromo,
+  SeasonalPromoBanner,
 } from "@/components/sales/BlackNovember";
 import { MRO_BLACK_PROMO_SOURCE } from "../../supabase/functions/_shared/mro-black-promo";
 
@@ -119,6 +121,7 @@ export interface FerramentammmrProps {
 const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, children, lang = "pt", showWhatsApp = true, blackPromo = false }: FerramentammmrProps) => {
   const blackLive = useBlackPromoActive();
   const blackActive = blackPromo && blackLive;
+  const seasonal = useSeasonalPromo();
   const t = pageCopy[lang];
   const annualAmount = promotionalOffer ? 300 : 397;
   const annualInstallments = promotionalOffer ? '12x de R$30' : '12x de R$ 40,00';
@@ -483,6 +486,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
 
   return (
     <div className={`mro-intelligent-sales min-h-screen bg-background text-foreground overflow-x-hidden ${blackActive ? 'mro-black-november' : ''}`}>
+      {blackPromo && seasonal && <SeasonalPromoBanner />}
       {blackActive && <BlackNovemberTopBar />}
       {blackActive && <BlackNovemberSparkles />}
       {promotionalOffer && (
@@ -570,8 +574,8 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
       {blackPromo && (
         <PromoCtaBand
           label="APROVEITAR PROMO"
-          eyebrow={blackActive ? "Desconto Black Friday" : "Oferta MRO"}
-          caption={blackActive ? "Garanta seu acesso com o desconto Black Friday de 28/11 até 30/11 às 14h" : "Garanta seu acesso à Ferramenta MRO agora"}
+          eyebrow={blackActive ? "Desconto Black Friday" : seasonal?.title ?? "Oferta MRO"}
+          caption={blackActive ? "Garanta seu acesso com o desconto Black Friday de 28/11 até 30/11 às 14h" : seasonal?.validity ?? "Garanta seu acesso à Ferramenta MRO agora"}
           onCta={() => promoCta("apos-funcionalidades")}
         />
       )}
@@ -582,10 +586,13 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
         <PromoCtaBand
           variant="inline"
           label="ADQUIRIR AGORA"
+          eyebrow={seasonal?.title ?? "Oferta MRO"}
+          caption={seasonal?.validity}
           onCta={() => promoCta("apos-conteudo")}
         />
       )}
 
+      {blackPromo && seasonal && <SeasonalPromoBanner compact />}
       {blackActive && <BlackNovemberBadge />}
       {blackActive && <BlackNovemberTapes />}
 
@@ -631,6 +638,8 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
         <PromoCtaBand
           variant="inline"
           label="ADQUIRIR AGORA"
+          eyebrow={seasonal?.title ?? "Oferta MRO"}
+          caption={seasonal?.validity}
           onCta={() => promoCta("antes-dos-precos")}
         />
       )}

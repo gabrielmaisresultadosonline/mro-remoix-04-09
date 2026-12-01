@@ -164,3 +164,9 @@
 - [x] Deixar todos os textos dessa página em espanhol, sem alterar as demais
 - [x] Remover o botão flutuante de WhatsApp somente nessa página
 - [x] Painel `/instagram-nova-euro/admin` com tentativas de compra, IPs/região conectados e envio do vídeo mp4 com transcodificação, além da tarja "euro" no `/instagram-nova-admin` (aguardando confirmação do escopo)
+
+## Campanhas /ferramentamropromo dezembro e janeiro
+- [x] Programar tarjas grandes e pequenas de dezembro/2026 e janeiro/2027, com virada em Brasília e retorno normal em 01/02/2027
+- [x] Exibir provisoriamente 12×R$33 e 12×R$120, preservando preços à vista, contas e demais páginas
+- [x] Validar datas e preços com 12 testes e conferir página, celular e abertura da compra no navegador
+- [ ] Confirmar parcelamento antes de anunciar sem juros (totais das parcelas diferem de R$397/R$1.200; aguardando resposta do usuário)

@@ -7,6 +7,7 @@ import {
   MRO_PROMO_REGULAR,
   currentPromoOffer,
   isBlackPromoActive,
+  seasonalPromo,
   type MroBlackPromoPlan,
 } from '../../../supabase/functions/_shared/mro-black-promo';
 
@@ -26,6 +27,29 @@ export function useBlackPromoActive() {
     return () => clearInterval(t);
   }, []);
   return active;
+}
+
+/** Atualiza também páginas que permanecem abertas na virada do mês. */
+export function useSeasonalPromo() {
+  const [phase, setPhase] = useState(() => seasonalPromo()?.phase);
+  useEffect(() => {
+    const refresh = () => setPhase(seasonalPromo()?.phase);
+    const timer = setInterval(refresh, 1000);
+    window.addEventListener('focus', refresh);
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh); };
+  }, []);
+  return phase ? seasonalPromo() : null;
+}
+
+export function SeasonalPromoBanner({ compact = false }: { compact?: boolean }) {
+  const campaign = useSeasonalPromo();
+  if (!campaign) return null;
+  return (
+    <div className={compact ? 'border-y border-primary/40 bg-primary/10 px-4 py-3 text-center' : 'bg-primary text-primary-foreground px-4 py-6 sm:py-8 text-center'}>
+      <p className={compact ? 'text-sm font-bold' : 'text-2xl sm:text-4xl font-black uppercase'}>{campaign.title}</p>
+      <p className={compact ? 'text-xs mt-1' : 'text-xs sm:text-sm mt-2'}>{campaign.validity}</p>
+    </div>
+  );
 }
 
 function useCountdown() {
@@ -178,6 +202,7 @@ export function blackPlanSelection(plan: MroBlackPromoPlan): BlackPlanSelection 
 /** Cartões de preço da Black November (anual e vitalício). */
 export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanSelection) => void }) {
   const black = useBlackPromoActive();
+  const campaign = useSeasonalPromo();
   const PLAN_INFO = planInfo(black);
   return (
     <div className="max-w-6xl mx-auto relative z-10">
@@ -188,16 +213,16 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
           </span>
         )}
         <h2 className="mro-sales-title text-3xl sm:text-4xl md:text-6xl uppercase mt-4">
-          {black ? <>Preços <span className="bn-shimmer-text">Black</span></> : 'Escolha seu plano'}
+          {black ? <>Preços <span className="bn-shimmer-text">Black</span></> : campaign ? campaign.title : 'Escolha seu plano'}
         </h2>
         <p className="text-muted-foreground mt-3 text-base sm:text-lg">
-          {black ? 'Valores exclusivos da Black Friday de 28/11 até 30/11 às 14h. Depois voltam para R$397 anual e R$1.200 vitalício.' : 'Os 5 testes mensais continuam iguais.'}
+          {black ? 'Valores exclusivos da Black Friday de 28/11 até 30/11 às 14h. Depois voltam para R$397 anual e R$1.200 vitalício.' : campaign ? campaign.validity : 'Os 5 testes mensais continuam iguais.'}
         </p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
         {(Object.keys(MRO_BLACK_PROMO) as MroBlackPromoPlan[]).map((plan) => {
-          const o = black ? MRO_BLACK_PROMO[plan] : MRO_PROMO_REGULAR[plan];
+          const o = currentPromoOffer(plan);
           const info = PLAN_INFO[plan];
           const off = o.from - o.price;
           return (
@@ -228,6 +253,7 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                     ou <span className="text-foreground font-bold">{brl(o.price)} à vista</span>
                   </p>
                   <p className="text-muted-foreground text-xs sm:text-sm mt-1">{info.period}</p>
+                  {campaign && <p className="text-primary text-xs mt-2 font-semibold">{campaign.title} · {campaign.validity}</p>}
                 </div>
 
                 <div className="bn-divider" aria-hidden />

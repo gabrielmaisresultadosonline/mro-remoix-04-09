@@ -5,6 +5,10 @@ import {
   isBlackPromoActive,
   MRO_BLACK_PROMO_START_MS,
   MRO_BLACK_PROMO_END_MS,
+  seasonalPromo,
+  MRO_YEAR_END_START_MS,
+  MRO_NEW_YEAR_START_MS,
+  MRO_SEASONAL_END_MS,
 } from "./mro-black-promo";
 
 describe("oferta /ferramentamropromo", () => {
@@ -41,5 +45,34 @@ describe("oferta /ferramentamropromo", () => {
     expect(currentPromoOffer("lifetime", after).price).toBe(1200);
     expect(currentPromoOffer("lifetime", after).installment).toBe(123.14);
     expect(blackPromoAccounts("lifetime", after)).toBe(12);
+  });
+});
+
+
+describe("campanhas de dezembro e janeiro — Brasília", () => {
+  it("dezembro inicia em 01/12 e inclui todo o dia 31/12/2026", () => {
+    expect(new Date(MRO_YEAR_END_START_MS).toISOString()).toBe("2026-12-01T03:00:00.000Z");
+    expect(seasonalPromo(MRO_YEAR_END_START_MS - 1)).toBeNull();
+    expect(seasonalPromo(MRO_YEAR_END_START_MS)?.phase).toBe("december");
+    expect(seasonalPromo(MRO_NEW_YEAR_START_MS - 1)?.phase).toBe("december");
+  });
+  it("janeiro inicia em 01/01 e inclui todo o dia 31/01/2027", () => {
+    expect(new Date(MRO_NEW_YEAR_START_MS).toISOString()).toBe("2027-01-01T03:00:00.000Z");
+    expect(seasonalPromo(MRO_NEW_YEAR_START_MS)?.phase).toBe("january");
+    expect(seasonalPromo(MRO_SEASONAL_END_MS - 1)?.phase).toBe("january");
+    expect(new Date(MRO_SEASONAL_END_MS).toISOString()).toBe("2027-02-01T03:00:00.000Z");
+    expect(seasonalPromo(MRO_SEASONAL_END_MS)).toBeNull();
+  });
+  for (const date of [MRO_YEAR_END_START_MS, MRO_NEW_YEAR_START_MS]) {
+    it(`anual mantém R$397 e 4 contas com 12×R$33 em ${date}`, () => {
+      expect(currentPromoOffer("annual", date)).toMatchObject({ price: 397, installments: 12, installment: 33, accounts: 4 });
+    });
+    it(`vitalício mantém R$1200 e 12 contas com 12×R$120 em ${date}`, () => {
+      expect(currentPromoOffer("lifetime", date)).toMatchObject({ price: 1200, installments: 12, installment: 120, accounts: 12 });
+    });
+  }
+  it("em 01/02 retorna às parcelas normais, sem mudar preço nem contas", () => {
+    expect(currentPromoOffer("annual", MRO_SEASONAL_END_MS)).toMatchObject({ price: 397, installment: 40.74, accounts: 4 });
+    expect(currentPromoOffer("lifetime", MRO_SEASONAL_END_MS)).toMatchObject({ price: 1200, installment: 123.14, accounts: 12 });
   });
 });
