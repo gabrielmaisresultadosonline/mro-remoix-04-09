@@ -28,7 +28,7 @@ export default function ToolThumbCard({ tool, scrollProgress, onOpen }: ToolThum
   const scrollRotateY = useTransform(scrollProgress, [0, 0.35, 0.75, 1], isIg ? [7, 0, -6, -10] : [-7, 0, 6, 10]);
   const scrollRotateX = useTransform(scrollProgress, [0, 0.35, 0.75, 1], [6, 0, -5, -9]);
   const scrollY = useTransform(scrollProgress, [0, 0.45, 1], isIg ? [0, -14, 18] : [14, -18, 8]);
-  const scrollScale = useTransform(scrollProgress, [0, 0.35, 0.85, 1], [0.97, 1.02, 0.99, 0.96]);
+  const scrollScale = useTransform(scrollProgress, [0, 0.35, 0.85, 1], [0.97, 1, 0.99, 0.96]);
 
   const combinedRotateX = useTransform([scrollRotateX, smoothPointerY], ([sx, py]) => Number(sx) + Number(py));
   const combinedRotateY = useTransform([scrollRotateY, smoothPointerX], ([sy, px]) => Number(sy) + Number(px));
@@ -54,34 +54,37 @@ export default function ToolThumbCard({ tool, scrollProgress, onOpen }: ToolThum
       onClick={() => onOpen(tool)}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      style={{
-        rotateX: combinedRotateX,
-        rotateY: combinedRotateY,
-        y: scrollY,
-        scale: scrollScale,
-        transformStyle: "preserve-3d",
-      }}
-      whileTap={{ scale: 0.98 }}
+      style={{ y: scrollY }}
       aria-label={`Abrir tudo sobre ${tool.thumbTitle}`}
       className={[
-        "group relative w-full text-left rounded-3xl p-6 sm:p-8 overflow-hidden transition-shadow duration-300 focus-visible:outline-none focus-visible:ring-2",
+        "group fm-card-perspective relative block w-full h-full text-left rounded-3xl cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[hsl(var(--fm-canvas))]",
         isIg
-          ? "fm-thumb-instagram focus-visible:ring-[hsl(var(--fm-ig-accent))]"
-          : "fm-thumb-whatsapp focus-visible:ring-[hsl(var(--fm-wa-accent))]",
+          ? "focus-visible:ring-[hsl(var(--fm-ig-accent))]"
+          : "focus-visible:ring-[hsl(var(--fm-wa-accent))]",
       ].join(" ")}
     >
-      <div className="fm-thumb-sheen" aria-hidden="true" />
-
-      {/* Top visual thumbnail stage */}
-      <div
-        style={{ transform: "translateZ(36px)" }}
+      <motion.div
+        style={{
+          rotateX: combinedRotateX,
+          rotateY: combinedRotateY,
+          scale: scrollScale,
+        }}
         className={[
-          "relative rounded-2xl p-5 mb-6 overflow-hidden border",
-          isIg
-            ? "bg-[hsl(var(--fm-ig-bg)/0.9)] border-[hsl(var(--fm-ig-border))]"
-            : "bg-[hsl(var(--fm-wa-ink))] text-[hsl(var(--fm-wa-bg))] border-[hsl(var(--fm-wa-ink)/0.14)]",
+          "pointer-events-none relative w-full h-full rounded-3xl p-6 sm:p-8 overflow-hidden flex flex-col justify-between transition-[box-shadow,transform] duration-200 group-active:scale-[0.985] will-change-transform",
+          isIg ? "fm-thumb-instagram" : "fm-thumb-whatsapp",
         ].join(" ")}
       >
+        <div className="fm-thumb-sheen" aria-hidden="true" />
+
+        {/* Top visual thumbnail stage */}
+        <div
+          className={[
+            "relative rounded-2xl p-5 mb-6 overflow-hidden border transition-transform duration-300 group-hover:scale-[1.01]",
+            isIg
+              ? "bg-[hsl(var(--fm-ig-bg)/0.9)] border-[hsl(var(--fm-ig-border))]"
+              : "bg-[hsl(var(--fm-wa-ink))] text-[hsl(var(--fm-wa-bg))] border-[hsl(var(--fm-wa-ink)/0.14)]",
+          ].join(" ")}
+        >
         <div className="flex items-center justify-between gap-3 mb-5">
           <div
             className={[
@@ -139,56 +142,56 @@ export default function ToolThumbCard({ tool, scrollProgress, onOpen }: ToolThum
             </div>
           ))}
         </div>
-      </div>
-
-      {/* Title & copy */}
-      <div style={{ transform: "translateZ(26px)" }} className="space-y-3">
-        <h2 className="fm-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-          {tool.thumbTitle}
-        </h2>
-        <p
-          className={[
-            "text-xs sm:text-sm font-semibold tracking-wide",
-            isIg ? "text-[hsl(var(--fm-ig-accent))]" : "text-[hsl(var(--fm-wa-accent))]",
-          ].join(" ")}
-        >
-          {tool.tagline}
-        </p>
-        <p
-          className={[
-            "text-sm leading-relaxed line-clamp-3",
-            isIg ? "text-[hsl(var(--fm-ig-muted))]" : "text-[hsl(var(--fm-wa-muted))]",
-          ].join(" ")}
-        >
-          {tool.intro}
-        </p>
-      </div>
-
-      {/* Action footer */}
-      <div
-        style={{ transform: "translateZ(42px)" }}
-        className={[
-          "mt-6 pt-5 border-t flex items-center justify-between gap-4",
-          isIg ? "border-[hsl(var(--fm-ig-border))]" : "border-[hsl(var(--fm-wa-border))]",
-        ].join(" ")}
-      >
-        <div>
-          <span className="text-xs font-semibold opacity-75 block">
-            {tool.features.length} recursos completos
-          </span>
-          <span className="text-sm font-extrabold">Ver tudo o que a ferramenta faz</span>
         </div>
-        <span
+
+        {/* Title & copy */}
+        <div className="space-y-3">
+          <h2 className="fm-display text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            {tool.thumbTitle}
+          </h2>
+          <p
+            className={[
+              "text-xs sm:text-sm font-semibold tracking-wide",
+              isIg ? "text-[hsl(var(--fm-ig-accent))]" : "text-[hsl(var(--fm-wa-accent))]",
+            ].join(" ")}
+          >
+            {tool.tagline}
+          </p>
+          <p
+            className={[
+              "text-sm leading-relaxed line-clamp-3",
+              isIg ? "text-[hsl(var(--fm-ig-muted))]" : "text-[hsl(var(--fm-wa-muted))]",
+            ].join(" ")}
+          >
+            {tool.intro}
+          </p>
+        </div>
+
+        {/* Action footer */}
+        <div
           className={[
-            "w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6",
-            isIg
-              ? "bg-[hsl(var(--fm-ig-accent))] text-[hsl(var(--fm-ig-accent-ink))]"
-              : "bg-[hsl(var(--fm-wa-accent))] text-[hsl(var(--fm-wa-accent-ink))]",
+            "mt-6 pt-5 border-t flex items-center justify-between gap-4",
+            isIg ? "border-[hsl(var(--fm-ig-border))]" : "border-[hsl(var(--fm-wa-border))]",
           ].join(" ")}
         >
-          <ArrowUpRight className="w-5 h-5" />
-        </span>
-      </div>
+          <div>
+            <span className="text-xs font-semibold opacity-75 block">
+              {tool.features.length} recursos completos
+            </span>
+            <span className="text-sm font-extrabold">Ver tudo o que a ferramenta faz</span>
+          </div>
+          <span
+            className={[
+              "w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6",
+              isIg
+                ? "bg-[hsl(var(--fm-ig-accent))] text-[hsl(var(--fm-ig-accent-ink))]"
+                : "bg-[hsl(var(--fm-wa-accent))] text-[hsl(var(--fm-wa-accent-ink))]",
+            ].join(" ")}
+          >
+            <ArrowUpRight className="w-5 h-5" />
+          </span>
+        </div>
+      </motion.div>
     </motion.button>
   );
 }

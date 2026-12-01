@@ -161,13 +161,13 @@ export default function Ferramentass() {
         </section>
 
         {/* Two Hero 3D Thumb Buttons */}
-        <section aria-label="Ferramentas disponíveis" className="fm-stage-perspective">
-          <div className="fm-preserve-3d grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
+        <section aria-label="Ferramentas disponíveis">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
             <ToolThumbCard tool={INSTAGRAM_TOOL} scrollProgress={smoothProgress} onOpen={handleOpenTool} />
             <ToolThumbCard tool={WHATSAPP_TOOL} scrollProgress={smoothProgress} onOpen={handleOpenTool} />
           </div>
           <div className="mt-8 flex justify-center">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(var(--fm-canvas-muted))]">
+            <span className="pointer-events-none inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[hsl(var(--fm-canvas-muted))]">
               <ChevronDown className="w-4 h-4 animate-bounce" />
               Role para explorar em 3D
             </span>
@@ -175,81 +175,87 @@ export default function Ferramentass() {
         </section>
 
         {/* Scroll-driven 3D Perspective Deep-Dive Strip */}
-        <section className="fm-stage-perspective pt-4 sm:pt-8 space-y-6">
-          <div className="fm-preserve-3d grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
-            <motion.div
-              style={{ rotateY: igBandRotateY, rotateX: bandRotateX, transformStyle: "preserve-3d" }}
-              className="rounded-3xl p-6 sm:p-8 border border-[hsl(var(--fm-ig-accent)/0.35)] bg-[hsl(var(--fm-ig-surface)/0.92)] text-[hsl(var(--fm-ig-ink))] space-y-5"
+        <section className="pt-4 sm:pt-8 space-y-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+            <button
+              type="button"
+              onClick={() => handleOpenTool(INSTAGRAM_TOOL)}
+              aria-label="Abrir todos os 14 recursos do Instagram"
+              className="group fm-card-perspective relative block w-full text-left cursor-pointer rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--fm-ig-accent))]"
             >
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-[hsl(var(--fm-ig-accent))] text-[hsl(var(--fm-ig-accent-ink))]">
-                  <Instagram className="w-5 h-5" />
-                </span>
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[hsl(var(--fm-ig-accent))]">
-                    {INSTAGRAM_TOOL.brandName}
-                  </p>
-                  <h2 className="fm-display text-xl sm:text-2xl font-extrabold">
-                    {INSTAGRAM_TOOL.thumbTitle}
-                  </h2>
-                </div>
-              </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[hsl(var(--fm-ig-muted))]">
-                {INSTAGRAM_TOOL.features.slice(0, 8).map((f) => (
-                  <li
-                    key={f.number}
-                    className="rounded-xl px-3.5 py-2.5 border border-[hsl(var(--fm-ig-border))] bg-[hsl(var(--fm-ig-bg)/0.7)] text-[hsl(var(--fm-ig-ink))] font-semibold text-xs sm:text-sm"
-                  >
-                    <span className="text-[hsl(var(--fm-ig-accent))] mr-1.5">{f.number}.</span>
-                    {f.title}
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => handleOpenTool(INSTAGRAM_TOOL)}
-                className="w-full py-3.5 px-5 rounded-2xl fm-display font-extrabold text-sm bg-[hsl(var(--fm-ig-accent))] text-[hsl(var(--fm-ig-accent-ink))] hover:opacity-95 transition"
+              <motion.div
+                style={{ rotateY: igBandRotateY, rotateX: bandRotateX }}
+                className="pointer-events-none rounded-3xl p-6 sm:p-8 border border-[hsl(var(--fm-ig-accent)/0.35)] bg-[hsl(var(--fm-ig-surface)/0.92)] text-[hsl(var(--fm-ig-ink))] space-y-5 transition-transform duration-200 group-active:scale-[0.985] will-change-transform"
               >
-                Abrir todos os 14 recursos do Instagram
-              </button>
-            </motion.div>
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-[hsl(var(--fm-ig-accent))] text-[hsl(var(--fm-ig-accent-ink))]">
+                    <Instagram className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[hsl(var(--fm-ig-accent))]">
+                      {INSTAGRAM_TOOL.brandName}
+                    </p>
+                    <h2 className="fm-display text-xl sm:text-2xl font-extrabold">
+                      {INSTAGRAM_TOOL.thumbTitle}
+                    </h2>
+                  </div>
+                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm text-[hsl(var(--fm-ig-muted))]">
+                  {INSTAGRAM_TOOL.features.slice(0, 8).map((f) => (
+                    <li
+                      key={f.number}
+                      className="rounded-xl px-3.5 py-2.5 border border-[hsl(var(--fm-ig-border))] bg-[hsl(var(--fm-ig-bg)/0.7)] text-[hsl(var(--fm-ig-ink))] font-semibold text-xs sm:text-sm"
+                    >
+                      <span className="text-[hsl(var(--fm-ig-accent))] mr-1.5">{f.number}.</span>
+                      {f.title}
+                    </li>
+                  ))}
+                </ul>
+                <span className="block w-full text-center py-3.5 px-5 rounded-2xl fm-display font-extrabold text-sm bg-[hsl(var(--fm-ig-accent))] text-[hsl(var(--fm-ig-accent-ink))] group-hover:brightness-105 transition">
+                  Abrir todos os 14 recursos do Instagram
+                </span>
+              </motion.div>
+            </button>
 
-            <motion.div
-              style={{ rotateY: waBandRotateY, rotateX: bandRotateX, transformStyle: "preserve-3d" }}
-              className="rounded-3xl p-6 sm:p-8 border border-[hsl(var(--fm-wa-accent)/0.4)] bg-[hsl(var(--fm-wa-bg))] text-[hsl(var(--fm-wa-ink))] space-y-5"
+            <button
+              type="button"
+              onClick={() => handleOpenTool(WHATSAPP_TOOL)}
+              aria-label="Abrir todos os 12 recursos do WhatsApp"
+              className="group fm-card-perspective relative block w-full text-left cursor-pointer rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--fm-wa-accent))]"
             >
-              <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-[hsl(var(--fm-wa-accent))] text-[hsl(var(--fm-wa-accent-ink))]">
-                  <MessageCircle className="w-5 h-5" />
-                </span>
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[hsl(var(--fm-wa-accent))]">
-                    {WHATSAPP_TOOL.brandName}
-                  </p>
-                  <h2 className="fm-display text-xl sm:text-2xl font-extrabold">
-                    {WHATSAPP_TOOL.thumbTitle}
-                  </h2>
-                </div>
-              </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
-                {WHATSAPP_TOOL.features.slice(0, 8).map((f) => (
-                  <li
-                    key={f.number}
-                    className="rounded-xl px-3.5 py-2.5 border border-[hsl(var(--fm-wa-border))] bg-[hsl(var(--fm-wa-surface))] text-[hsl(var(--fm-wa-ink))] font-semibold text-xs sm:text-sm"
-                  >
-                    <span className="text-[hsl(var(--fm-wa-accent))] mr-1.5">{f.number}.</span>
-                    {f.title}
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                onClick={() => handleOpenTool(WHATSAPP_TOOL)}
-                className="w-full py-3.5 px-5 rounded-2xl fm-display font-extrabold text-sm bg-[hsl(var(--fm-wa-accent))] text-[hsl(var(--fm-wa-accent-ink))] hover:opacity-95 transition"
+              <motion.div
+                style={{ rotateY: waBandRotateY, rotateX: bandRotateX }}
+                className="pointer-events-none rounded-3xl p-6 sm:p-8 border border-[hsl(var(--fm-wa-accent)/0.4)] bg-[hsl(var(--fm-wa-bg))] text-[hsl(var(--fm-wa-ink))] space-y-5 transition-transform duration-200 group-active:scale-[0.985] will-change-transform"
               >
-                Abrir todos os 12 recursos do WhatsApp
-              </button>
-            </motion.div>
+                <div className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-[hsl(var(--fm-wa-accent))] text-[hsl(var(--fm-wa-accent-ink))]">
+                    <MessageCircle className="w-5 h-5" />
+                  </span>
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[hsl(var(--fm-wa-accent))]">
+                      {WHATSAPP_TOOL.brandName}
+                    </p>
+                    <h2 className="fm-display text-xl sm:text-2xl font-extrabold">
+                      {WHATSAPP_TOOL.thumbTitle}
+                    </h2>
+                  </div>
+                </div>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                  {WHATSAPP_TOOL.features.slice(0, 8).map((f) => (
+                    <li
+                      key={f.number}
+                      className="rounded-xl px-3.5 py-2.5 border border-[hsl(var(--fm-wa-border))] bg-[hsl(var(--fm-wa-surface))] text-[hsl(var(--fm-wa-ink))] font-semibold text-xs sm:text-sm"
+                    >
+                      <span className="text-[hsl(var(--fm-wa-accent))] mr-1.5">{f.number}.</span>
+                      {f.title}
+                    </li>
+                  ))}
+                </ul>
+                <span className="block w-full text-center py-3.5 px-5 rounded-2xl fm-display font-extrabold text-sm bg-[hsl(var(--fm-wa-accent))] text-[hsl(var(--fm-wa-accent-ink))] group-hover:brightness-105 transition">
+                  Abrir todos os 12 recursos do WhatsApp
+                </span>
+              </motion.div>
+            </button>
           </div>
         </section>
       </main>
