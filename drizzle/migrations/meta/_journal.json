@@ -43,6 +43,13 @@
       "when": 1795530401904,
       "tag": "0005_fix_selected_security_findings",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796142140760,
+      "tag": "0006_create_ferramentass_visitors",
+      "breakpoints": true
     }
   ]
 }

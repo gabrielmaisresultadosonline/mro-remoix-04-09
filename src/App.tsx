@@ -213,6 +213,7 @@ import ZapZapAdmin from "./pages/ZapZapAdmin";
 import GrupoWhatsapp from "./pages/GrupoWhatsapp";
 import GrupoWhatsappAdmin from "./pages/GrupoWhatsappAdmin";
 import CadastroRend from "./pages/CadastroRend";
+import Ferramentass from "./pages/Ferramentass";
 import MotionMro from "./pages/MotionMro";
 import CadastroRendAdmin from "./pages/CadastroRendAdmin";
 import Teste002 from "./pages/Teste002";
@@ -319,6 +320,8 @@ const App = () => (
           <Route path="/afiliadosx/resumo" element={<AfiliadosXResumo />} />
           <Route path="/instagram-nova-promoo2" element={<InstagramNovaPromoo2 />} />
           <Route path="/ferramentamropromo" element={<Ferramentammmr blackPromo />} />
+          <Route path="/ferramentass" element={<Ferramentass />} />
+          <Route path="/ferramentas" element={<Navigate to="/ferramentass" replace />} />
           <Route path="/dloar" element={<Dloar />} />
           <Route path="/instagram-nova-p" element={<InstagramNovaP />} />
           <Route path="/instagramm-nova" element={<InstagramNovaPlan />} />

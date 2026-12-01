@@ -41,6 +41,7 @@ import MigrationEnvPanel from '@/components/admin/MigrationEnvPanel';
 import TokensPanel from '@/components/admin/TokensPanel';
 import WhitelabelPanel from '@/components/admin/WhitelabelPanel';
 import IgOnlinesPanel from '@/components/admin/IgOnlinesPanel';
+import FerramentassVisitorsPanel from '@/components/admin/FerramentassVisitorsPanel';
 
 import {
   Users, Settings, Video, LogOut, Search, 
@@ -76,7 +77,7 @@ import { storageAssetUrl } from '@/lib/assetUrl';
 
 const PostsComIAAdmin = lazy(() => import('@/pages/PostsComIAAdmin'));
 
-type Tab = 'users' | 'calls' | 'tutorials' | 'zapmro' | 'zapmro_taxas' | 'estrutura' | 'tickets' | 'announcements' | 'pixel' | 'settings' | 'userlist' | 'whatsapp' | 'partners' | 'hub' | 'postscomia' | 'merges' | 'lovablack' | 'renddx_leads' | 'lotargrupos' | 'dump' | 'migracao' | 'tokens' | 'whitelabel' | 'igonlines' | 'affiliates';
+type Tab = 'users' | 'calls' | 'tutorials' | 'zapmro' | 'zapmro_taxas' | 'estrutura' | 'tickets' | 'announcements' | 'pixel' | 'settings' | 'userlist' | 'whatsapp' | 'partners' | 'hub' | 'postscomia' | 'merges' | 'lovablack' | 'renddx_leads' | 'lotargrupos' | 'dump' | 'migracao' | 'tokens' | 'whitelabel' | 'igonlines' | 'affiliates' | 'visitors';
 type UserFilter = 'all' | 'instagram' | 'connected';
 
 const Admin = () => {
@@ -254,6 +255,7 @@ const Admin = () => {
     { id: 'tokens', label: 'Tokens', icon: <KeyRound className="w-4 h-4" /> },
     { id: 'whitelabel', label: 'Whitelabel', icon: <Package className="w-4 h-4" /> },
     { id: 'igonlines', label: 'IG Onlines', icon: <Instagram className="w-4 h-4" /> },
+    { id: 'visitors', label: 'Visitantes', icon: <Eye className="w-4 h-4" /> },
   ];
 
 
@@ -1185,6 +1187,7 @@ const Admin = () => {
           <WhitelabelPanel />
         )}
         {activeTab === 'igonlines' && <IgOnlinesPanel />}
+        {activeTab === 'visitors' && <FerramentassVisitorsPanel />}
 
           </main>
         </SidebarInset>

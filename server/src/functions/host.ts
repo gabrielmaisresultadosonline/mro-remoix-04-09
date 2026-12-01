@@ -25,6 +25,7 @@ import { handleNativeUserCloudStorage } from "./user-cloud-storage-native.js";
 import { handleNativeLovablackAdminLogin } from "./lovablack-admin-native.js";
 import { handleNativeMroToolLogin } from "./mro-tool-login-native.js";
 import { handleNativeIgOnline } from "./ig-online-native.js";
+import { handleNativeFerramentassVisitors } from "./ferramentass-visitors-native.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const functionsDir = path.resolve(here, "../../", env.functions.dir);
@@ -275,6 +276,10 @@ functionsRouter.all("/:name", async (req, res) => {
   }
 
   if (name === "user-cloud-storage" && await handleNativeUserCloudStorage(req, res)) {
+    return;
+  }
+
+  if (name === "ferramentass-visitors" && await handleNativeFerramentassVisitors(req, res)) {
     return;
   }
 

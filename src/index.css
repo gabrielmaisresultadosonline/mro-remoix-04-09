@@ -966,3 +966,130 @@
   --input: 0 0% 20%;
   --ring: 48 100% 52%;
 }
+
+/* /ferramentass scoped 3D showcase tokens & motion */
+.ferramentass-page {
+  --fm-canvas: 240 10% 4%;
+  --fm-canvas-ink: 0 0% 98%;
+  --fm-canvas-muted: 240 5% 66%;
+  --fm-grid-line: 0 0% 100%;
+
+  /* Ferramenta Instagram: preto, cinza, branco, amarelo */
+  --fm-ig-bg: 0 0% 6%;
+  --fm-ig-surface: 240 5% 12%;
+  --fm-ig-surface-2: 240 5% 16%;
+  --fm-ig-border: 240 5% 24%;
+  --fm-ig-ink: 0 0% 98%;
+  --fm-ig-muted: 240 5% 68%;
+  --fm-ig-accent: 47 96% 53%;
+  --fm-ig-accent-ink: 0 0% 5%;
+
+  /* Ferramenta WhatsApp: branco, cinza, preto, verde */
+  --fm-wa-bg: 0 0% 98%;
+  --fm-wa-surface: 220 14% 93%;
+  --fm-wa-surface-2: 220 13% 88%;
+  --fm-wa-border: 220 13% 82%;
+  --fm-wa-ink: 240 10% 7%;
+  --fm-wa-muted: 220 9% 36%;
+  --fm-wa-accent: 142 72% 40%;
+  --fm-wa-accent-bright: 142 71% 48%;
+  --fm-wa-accent-ink: 0 0% 100%;
+
+  font-family: 'Manrope', sans-serif;
+  background-color: hsl(var(--fm-canvas));
+  color: hsl(var(--fm-canvas-ink));
+  overflow-x: clip;
+}
+
+.ferramentass-page h1,
+.ferramentass-page h2,
+.ferramentass-page h3,
+.fm-display {
+  font-family: 'Sora', sans-serif;
+}
+
+.fm-stage-perspective {
+  perspective: 1400px;
+  perspective-origin: 50% 42%;
+}
+
+.fm-preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.fm-grid-plane {
+  background-image:
+    linear-gradient(to right, hsl(var(--fm-grid-line) / 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--fm-grid-line) / 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 48%, hsl(var(--fm-canvas)) 18%, transparent 80%);
+}
+
+.fm-thumb-instagram {
+  background:
+    radial-gradient(circle at 85% 15%, hsl(var(--fm-ig-accent) / 0.22), transparent 52%),
+    linear-gradient(155deg, hsl(var(--fm-ig-surface)) 0%, hsl(var(--fm-ig-bg)) 100%);
+  color: hsl(var(--fm-ig-ink));
+  border: 1px solid hsl(var(--fm-ig-accent) / 0.38);
+  box-shadow:
+    0 28px 70px -24px hsl(0 0% 0% / 0.85),
+    0 0 0 1px hsl(var(--fm-ig-border) / 0.6) inset,
+    0 0 46px -18px hsl(var(--fm-ig-accent) / 0.42);
+}
+
+.fm-thumb-whatsapp {
+  background:
+    radial-gradient(circle at 85% 15%, hsl(var(--fm-wa-accent-bright) / 0.24), transparent 52%),
+    linear-gradient(155deg, hsl(var(--fm-wa-bg)) 0%, hsl(var(--fm-wa-surface)) 100%);
+  color: hsl(var(--fm-wa-ink));
+  border: 1px solid hsl(var(--fm-wa-accent) / 0.45);
+  box-shadow:
+    0 28px 70px -24px hsl(0 0% 0% / 0.78),
+    0 0 0 1px hsl(var(--fm-wa-bg)) inset,
+    0 0 46px -18px hsl(var(--fm-wa-accent-bright) / 0.42);
+}
+
+.fm-thumb-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(115deg, transparent 38%, hsl(0 0% 100% / 0.16) 50%, transparent 62%);
+  transform: translateX(-60%) rotate(8deg);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.group:hover .fm-thumb-sheen {
+  transform: translateX(60%) rotate(8deg);
+}
+
+.fm-modal-instagram {
+  --fm-bg: 0 0% 6%;
+  --fm-surface: 240 5% 11%;
+  --fm-border: 240 5% 22%;
+  --fm-ink: 0 0% 98%;
+  --fm-muted: 240 5% 68%;
+  --fm-accent: 47 96% 53%;
+  --fm-accent-ink: 0 0% 5%;
+  background-color: hsl(var(--fm-bg));
+  color: hsl(var(--fm-ink));
+  border-color: hsl(var(--fm-accent) / 0.42);
+}
+
+.fm-modal-whatsapp {
+  --fm-bg: 0 0% 98%;
+  --fm-surface: 220 14% 93%;
+  --fm-border: 220 13% 82%;
+  --fm-ink: 240 10% 7%;
+  --fm-muted: 220 9% 36%;
+  --fm-accent: 142 72% 40%;
+  --fm-accent-ink: 0 0% 100%;
+  background-color: hsl(var(--fm-bg));
+  color: hsl(var(--fm-ink));
+  border-color: hsl(var(--fm-accent) / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fm-thumb-sheen {
+    display: none;
+  }
+}
