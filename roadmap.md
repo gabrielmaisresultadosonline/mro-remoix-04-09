@@ -167,6 +167,6 @@
 
 ## Campanhas /ferramentamropromo dezembro e janeiro
 - [x] Programar tarjas grandes e pequenas de dezembro/2026 e janeiro/2027, com virada em Brasília e retorno normal em 01/02/2027
-- [x] Exibir provisoriamente 12×R$33 e 12×R$120, preservando preços à vista, contas e demais páginas
+- [x] Exibir 12×R$33 anual e 12×R$100 vitalício com anúncio sem juros, preservando preços à vista, contas e demais páginas
 - [x] Validar datas e preços com 12 testes e conferir página, celular e abertura da compra no navegador
-- [ ] Confirmar parcelamento antes de anunciar sem juros (totais das parcelas diferem de R$397/R$1.200; aguardando resposta do usuário)
+- [x] Aplicar confirmação do usuário: vitalício 12×R$100 e anúncio sem juros durante as duas campanhas

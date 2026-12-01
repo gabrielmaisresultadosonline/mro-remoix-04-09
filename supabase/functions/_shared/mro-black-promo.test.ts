@@ -65,14 +65,16 @@ describe("campanhas de dezembro e janeiro — Brasília", () => {
   });
   for (const date of [MRO_YEAR_END_START_MS, MRO_NEW_YEAR_START_MS]) {
     it(`anual mantém R$397 e 4 contas com 12×R$33 em ${date}`, () => {
-      expect(currentPromoOffer("annual", date)).toMatchObject({ price: 397, installments: 12, installment: 33, accounts: 4 });
+      expect(currentPromoOffer("annual", date)).toMatchObject({ price: 397, installments: 12, installment: 33, accounts: 4, interestFree: true });
     });
-    it(`vitalício mantém R$1200 e 12 contas com 12×R$120 em ${date}`, () => {
-      expect(currentPromoOffer("lifetime", date)).toMatchObject({ price: 1200, installments: 12, installment: 120, accounts: 12 });
+    it(`vitalício mantém R$1200 e 12 contas com 12×R$100 sem juros em ${date}`, () => {
+      expect(currentPromoOffer("lifetime", date)).toMatchObject({ price: 1200, installments: 12, installment: 100, accounts: 12, interestFree: true });
     });
   }
   it("em 01/02 retorna às parcelas normais, sem mudar preço nem contas", () => {
     expect(currentPromoOffer("annual", MRO_SEASONAL_END_MS)).toMatchObject({ price: 397, installment: 40.74, accounts: 4 });
     expect(currentPromoOffer("lifetime", MRO_SEASONAL_END_MS)).toMatchObject({ price: 1200, installment: 123.14, accounts: 12 });
+    expect(currentPromoOffer("annual", MRO_SEASONAL_END_MS).interestFree).not.toBe(true);
+    expect(currentPromoOffer("lifetime", MRO_SEASONAL_END_MS).interestFree).not.toBe(true);
   });
 });

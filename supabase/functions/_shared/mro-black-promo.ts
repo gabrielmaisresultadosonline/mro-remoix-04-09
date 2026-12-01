@@ -27,7 +27,7 @@ export const MRO_PROMO_REGULAR = {
   lifetime: { from: 1200, price: 1200, installments: 12, installment: 123.14, accounts: 12 },
 } as const;
 
-export type MroPromoOffer = { from: number; price: number; installments: number; installment: number; accounts: number };
+export type MroPromoOffer = { from: number; price: number; installments: number; installment: number; accounts: number; interestFree?: boolean };
 
 export function isBlackPromoActive(now: number = Date.now()): boolean {
   return now >= MRO_BLACK_PROMO_START_MS && now < MRO_BLACK_PROMO_END_MS;
@@ -52,7 +52,7 @@ export function seasonalPromo(now: number = Date.now()) {
 export function currentPromoOffer(plan: MroBlackPromoPlan, now: number = Date.now()): MroPromoOffer {
   if (isBlackPromoActive(now)) return MRO_BLACK_PROMO[plan];
   const regular = MRO_PROMO_REGULAR[plan];
-  return seasonalPromo(now) ? { ...regular, installment: plan === 'annual' ? 33 : 120 } : regular;
+  return seasonalPromo(now) ? { ...regular, installment: plan === 'annual' ? 33 : 100, interestFree: true } : regular;
 }
 
 export function isBlackPromoSource(source: unknown): boolean {

@@ -194,7 +194,7 @@ export function blackPlanSelection(plan: MroBlackPromoPlan): BlackPlanSelection 
     type: plan,
     amount: o.price,
     label: planInfo(black)[plan].title,
-    installments: `${o.installments}x de ${brl(o.installment)}`,
+    installments: `em até ${o.installments}x de ${brl(o.installment)}${o.interestFree ? ' sem juros' : ''}`,
     oneTime: `${brl(o.price)} à vista`,
   };
 }
@@ -248,6 +248,7 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                     <span className="block sm:inline text-base sm:text-2xl font-medium">em até {o.installments}x de</span>
                     <span className="text-5xl sm:text-7xl font-black sm:ml-2">{brl(o.installment)}</span>
                   </div>
+                  {o.interestFree && <p className="text-primary font-black text-lg sm:text-2xl uppercase mt-2">Sem juros</p>}
                   <div className="bn-divider" aria-hidden />
                   <p className="text-muted-foreground text-lg sm:text-xl">
                     ou <span className="text-foreground font-bold">{brl(o.price)} à vista</span>
