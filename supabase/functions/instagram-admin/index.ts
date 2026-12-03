@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { isMroAdminLogin } from "../_shared/mro-admin-credentials.ts";
+import { extractEuroOrderId, mapEuroOrderForAdmin } from "../_shared/euro-plans.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -242,7 +243,20 @@ serve(async (req) => {
         console.error("[instagram-admin] whitelabel sales error", e);
       }
 
-      const merged = [...(data ?? []), ...wlOrders].sort(
+      // Vendas da página /instagram-nova-euro (Stripe), exibidas na lista com tarja laranja EURO.
+      let euroOrders: Record<string, unknown>[] = [];
+      try {
+        const { data: euroRows } = await supabase
+          .from("mro_euro_orders")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(2000);
+        euroOrders = (euroRows ?? []).map((row: Record<string, any>) => mapEuroOrderForAdmin(row));
+      } catch (e) {
+        console.error("[instagram-admin] euro orders error", e);
+      }
+
+      const merged = [...(data ?? []), ...wlOrders, ...euroOrders].sort(
         (a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
       );
       return respond({ success: true, orders: merged });
@@ -290,17 +304,18 @@ serve(async (req) => {
     }
 
     if (action === "updateOrderEmail") {
+      const euroId = extractEuroOrderId(body.orderId);
       const orderId = normalizeOrderId(body.orderId);
       const email = normalizeEmail(body.email);
 
-      if (!orderId || !email || !isValidEmail(email)) {
+      if ((!orderId && !euroId) || !email || !isValidEmail(email)) {
         return respond({ success: false, error: "Email inválido" });
       }
 
       const { error } = await supabase
-        .from("mro_orders")
+        .from(euroId ? "mro_euro_orders" : "mro_orders")
         .update({ email, updated_at: new Date().toISOString() })
-        .eq("id", orderId);
+        .eq("id", euroId ?? orderId);
 
       if (error) {
         console.error("[instagram-admin] updateOrderEmail error", error);
@@ -332,13 +347,17 @@ serve(async (req) => {
 
 
     if (action === "deleteOrder") {
+      const euroId = extractEuroOrderId(body.orderId);
       const orderId = normalizeOrderId(body.orderId);
 
-      if (!orderId) {
+      if (!orderId && !euroId) {
         return respond({ success: false, error: "Pedido inválido" });
       }
 
-      const { error } = await supabase.from("mro_orders").delete().eq("id", orderId);
+      const { error } = await supabase
+        .from(euroId ? "mro_euro_orders" : "mro_orders")
+        .delete()
+        .eq("id", euroId ?? orderId);
 
       if (error) {
         console.error("[instagram-admin] deleteOrder error", error);

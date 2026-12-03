@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { resolveEuroPlan } from "../_shared/euro-plans.ts";
+import { fulfillEuroOrder } from "../_shared/euro-fulfillment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -34,36 +34,6 @@ async function sendAffiliateEmail(supabase: any, order: any, supabaseUrl: string
   } catch (e) {
     log("Error sending affiliate email", { error: String(e) });
   }
-}
-
-
-async function sha256Hex(value: string): Promise<string> {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(d)).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/** Cria/atualiza o acesso na API interna MRO (mro_tool_users) — mesmo fluxo da /ferramentamropromo. */
-async function provisionMroToolUser(supabase: any, username: string, email: string | null, planType?: string | null): Promise<boolean> {
-  const plan = resolveEuroPlan(planType);
-  const u = username.trim().toLowerCase();
-  const { data: existing } = await supabase.from("mro_tool_users").select("id, plan_accounts").eq("username", u).maybeSingle();
-  const payload: Record<string, unknown> = {
-    username: u,
-    email: email ? email.trim().toLowerCase() : null,
-    password_hash: await sha256Hex(u),
-    password_plain: u,
-    plan_accounts: Math.max(plan.accounts, Number(existing?.plan_accounts) || 0),
-    expiration_days: plan.days,
-    expires_at: plan.lifetime ? null : new Date(Date.now() + plan.days * 86400000).toISOString(),
-    expired_email_sent_at: null,
-    is_active: true,
-    source: "instagram_nova_euro",
-  };
-  const { error } = existing
-    ? await supabase.from("mro_tool_users").update(payload).eq("id", existing.id)
-    : await supabase.from("mro_tool_users").insert(payload);
-  if (error) { console.error("[verify-euro-payment] mro_tool_users error", error.message); return false; }
-  return true;
 }
 
 serve(async (req) => {
@@ -160,56 +130,13 @@ serve(async (req) => {
     // Manual approval flow
     if (manual_approve === true) {
       log("Manual approval requested", { orderId: order.id });
-      
-      const now = new Date().toISOString();
-      
-      // Update order status to paid first
-      await supabase
-        .from("mro_euro_orders")
-        .update({
-          status: "paid",
-          paid_at: now,
-        })
-        .eq("id", order.id);
-      
-      // Create user access in API interna MRO
       try {
-        log("Creating user access in API interna MRO (manual)", { username: order.username });
-        
-        const created = await provisionMroToolUser(supabase, order.username, order.email, order.plan_type);
-
-        if (created) {
+        const fulfilled = await fulfillEuroOrder(supabase, order, {
+          notes: `Aprovação manual - Order ID: ${order.id}`,
+        });
+        if (fulfilled.status === "completed") {
           log("User created successfully in API interna MRO (manual)");
-          
-          await supabase
-            .from("mro_euro_orders")
-            .update({
-              status: "completed",
-              completed_at: new Date().toISOString(),
-              api_created: true,
-            })
-            .eq("id", order.id);
-
-          await supabase
-            .from("created_accesses")
-            .insert({
-              customer_email: order.email,
-              customer_name: order.username,
-              username: order.username,
-              password: order.username,
-              service_type: "mro_instagram_euro",
-              access_type: resolveEuroPlan(order.plan_type).accessType,
-              days_access: resolveEuroPlan(order.plan_type).days,
-              expiration_date: resolveEuroPlan(order.plan_type).lifetime
-                ? null
-                : new Date(Date.now() + resolveEuroPlan(order.plan_type).days * 24 * 60 * 60 * 1000).toISOString(),
-              api_created: true,
-              notes: `Aprovação manual - Order ID: ${order.id}`,
-            });
-
-          // Send affiliate notification
           await sendAffiliateEmail(supabase, order, supabaseUrl);
-
           return new Response(
             JSON.stringify({
               success: true,
@@ -282,59 +209,14 @@ serve(async (req) => {
 
     if (stripeSession.payment_status === "paid") {
       log("Payment confirmed by Stripe", { orderId: order.id });
-      
-      const now = new Date().toISOString();
-
-      // Update order status to paid
-      await supabase
-        .from("mro_euro_orders")
-        .update({
-          status: "paid",
-          paid_at: now,
-          stripe_payment_intent: stripeSession.payment_intent as string,
-        })
-        .eq("id", order.id);
-
-      log("Order marked as paid", { orderId: order.id });
-
-      // Create user access in API interna MRO
       try {
-        log("Creating user access in API interna MRO", { username: order.username });
-        
-        const created = await provisionMroToolUser(supabase, order.username, order.email, order.plan_type);
-
-        if (created) {
+        const fulfilled = await fulfillEuroOrder(supabase, order, {
+          paymentIntentId: typeof stripeSession.payment_intent === "string" ? stripeSession.payment_intent : null,
+          notes: `Pagamento Euro via Stripe - Session: ${stripeSessionId}`,
+        });
+        if (fulfilled.status === "completed") {
           log("User created successfully in API interna MRO");
-          
-          await supabase
-            .from("mro_euro_orders")
-            .update({
-              status: "completed",
-              completed_at: new Date().toISOString(),
-              api_created: true,
-            })
-            .eq("id", order.id);
-
-          await supabase
-            .from("created_accesses")
-            .insert({
-              customer_email: order.email,
-              customer_name: order.username,
-              username: order.username,
-              password: order.username,
-              service_type: "mro_instagram_euro",
-              access_type: resolveEuroPlan(order.plan_type).accessType,
-              days_access: resolveEuroPlan(order.plan_type).days,
-              expiration_date: resolveEuroPlan(order.plan_type).lifetime
-                ? null
-                : new Date(Date.now() + resolveEuroPlan(order.plan_type).days * 24 * 60 * 60 * 1000).toISOString(),
-              api_created: true,
-              notes: `Pagamento Euro via Stripe - Session: ${stripeSessionId}`,
-            });
-
-          // Send affiliate notification
           await sendAffiliateEmail(supabase, order, supabaseUrl);
-
           return new Response(
             JSON.stringify({
               success: true,

@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPurchase } from "@/lib/facebookTracking";
 import { MRO_BLACK_PROMO_LABEL, MRO_BLACK_PROMO_SOURCE, blackPromoAccounts } from "../../supabase/functions/_shared/mro-black-promo";
+import { EURO_SOURCE, euroOrderEventId, extractEuroOrderId, resolveEuroPlan } from "../../supabase/functions/_shared/euro-plans";
 
 import { 
   Loader2, 
@@ -100,7 +101,18 @@ interface MROOrder {
   whitelabel_username?: string | null;
   whitelabel_code?: string | null;
   whitelabel_link_type?: string | null;
+  /** Presente quando a venda veio da página /instagram-nova-euro (Stripe). */
+  euro_order_id?: string | null;
+  stripe_session_id?: string | null;
+  currency?: "eur" | "gbp" | null;
+  currency_symbol?: "€" | "£" | null;
 }
+
+const isEuroOrder = (order: MROOrder) =>
+  order.source === EURO_SOURCE || order.id.startsWith("euro_");
+
+const getEuroRawOrderId = (order: MROOrder) =>
+  order.euro_order_id || extractEuroOrderId(order.id);
 
 interface Affiliate {
   id: string;
@@ -1176,9 +1188,10 @@ Participe também do nosso GRUPO DE AVISOS
 
         // Verificar pagamento via API
         try {
-          const { data } = await supabase.functions.invoke("check-mro-payment", {
-            body: { nsu_order: order.nsu_order }
-          });
+          const euroId = isEuroOrder(order) ? getEuroRawOrderId(order) : null;
+          const { data } = euroId
+            ? await supabase.functions.invoke("verify-euro-payment", { body: { order_id: euroId } })
+            : await supabase.functions.invoke("check-mro-payment", { body: { nsu_order: order.nsu_order } });
 
           if (data?.status === "completed" || data?.status === "paid") {
             console.log(`[AUTO-CHECK] ✅ Pagamento confirmado para ${order.nsu_order}`);
@@ -1223,7 +1236,15 @@ Participe também do nosso GRUPO DE AVISOS
             const firedKey = `mro_pixel_fired_${result.order.id}`;
             if (!localStorage.getItem(firedKey)) {
               try {
-                trackPurchase(Number(result.order.amount) || 0, `MRO Renda Extra - ${result.order.username}`, result.order.email, `order_${result.order.id}`);
+                const euroId = isEuroOrder(result.order) ? getEuroRawOrderId(result.order) : null;
+                const euroPlan = euroId ? resolveEuroPlan(result.order.plan_type) : null;
+                trackPurchase(
+                  Number(result.order.amount) || 0,
+                  euroPlan ? `${euroPlan.stripeName} - ${result.order.username}` : `MRO Renda Extra - ${result.order.username}`,
+                  result.order.email,
+                  euroId ? euroOrderEventId(euroId) : `order_${result.order.id}`,
+                  euroPlan ? euroPlan.currency.toUpperCase() : "BRL",
+                );
                 localStorage.setItem(firedKey, "1");
               } catch (e) {
                 console.warn("Pixel Purchase tracking falhou:", e);
@@ -1248,9 +1269,10 @@ Participe também do nosso GRUPO DE AVISOS
   const checkPayment = async (order: MROOrder) => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("check-mro-payment", {
-        body: { nsu_order: order.nsu_order }
-      });
+      const euroId = isEuroOrder(order) ? getEuroRawOrderId(order) : null;
+      const { data, error } = euroId
+        ? await supabase.functions.invoke("verify-euro-payment", { body: { order_id: euroId } })
+        : await supabase.functions.invoke("check-mro-payment", { body: { nsu_order: order.nsu_order } });
 
       if (error) {
         toast.error("Erro ao verificar pagamento");
@@ -1277,7 +1299,14 @@ Participe também do nosso GRUPO DE AVISOS
         const firedKey = `mro_pixel_fired_${order.id}`;
         if (!localStorage.getItem(firedKey)) {
           try {
-            trackPurchase(Number(order.amount) || 0, `MRO Renda Extra - ${order.username}`, order.email, `order_${order.id}`);
+            const euroPlan = euroId ? resolveEuroPlan(order.plan_type) : null;
+            trackPurchase(
+              Number(order.amount) || 0,
+              euroPlan ? `${euroPlan.stripeName} - ${order.username}` : `MRO Renda Extra - ${order.username}`,
+              order.email,
+              euroId ? euroOrderEventId(euroId) : `order_${order.id}`,
+              euroPlan ? euroPlan.currency.toUpperCase() : "BRL",
+            );
             localStorage.setItem(firedKey, "1");
           } catch (e) {
             console.warn("Pixel Purchase tracking falhou:", e);
@@ -1479,13 +1508,18 @@ Participe também do nosso GRUPO DE AVISOS
     
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("mro-payment-webhook", {
-        body: { 
-          order_id: order.id,
-          manual_approve: true,
-          adminToken: getAdminSessionToken()
-        }
-      });
+      const euroId = isEuroOrder(order) ? getEuroRawOrderId(order) : null;
+      const { data, error } = euroId
+        ? await supabase.functions.invoke("verify-euro-payment", {
+            body: { order_id: euroId, manual_approve: true },
+          })
+        : await supabase.functions.invoke("mro-payment-webhook", {
+            body: {
+              order_id: order.id,
+              manual_approve: true,
+              adminToken: getAdminSessionToken(),
+            },
+          });
 
       if (error) {
         toast.error("Erro ao aprovar manualmente");
@@ -1501,7 +1535,14 @@ Participe também do nosso GRUPO DE AVISOS
         
         // Disparar evento de Compra no Pixel do Facebook (dedup via order.id)
         try {
-          trackPurchase(Number(order.amount) || 0, `MRO Renda Extra - ${order.username}`, order.email, `order_${order.id}`);
+          const euroPlan = euroId ? resolveEuroPlan(order.plan_type) : null;
+          trackPurchase(
+            Number(order.amount) || 0,
+            euroPlan ? `${euroPlan.stripeName} - ${order.username}` : `MRO Renda Extra - ${order.username}`,
+            order.email,
+            euroId ? euroOrderEventId(euroId) : `order_${order.id}`,
+            euroPlan ? euroPlan.currency.toUpperCase() : "BRL",
+          );
         } catch (e) {
           console.warn("Pixel Purchase tracking falhou:", e);
         }
@@ -1673,14 +1714,14 @@ Participe também do nosso GRUPO DE AVISOS
   const getDaysRemaining = (order: MROOrder) => {
     if (!order.paid_at) return null;
     const paidDate = new Date(order.paid_at);
-    const planDays = order.plan_type === 'trial' ? 1 : order.plan_type === 'monthly' ? 30 : (order.plan_type === 'lifetime' || order.plan_type === 'agencia') ? 9999 : 365;
+    const planDays = order.plan_type === 'trial' ? 1 : order.plan_type === 'monthly' ? 30 : (order.plan_type === 'lifetime' || order.plan_type === 'agencia' || order.plan_type === 'agencia_vitalicio') ? 9999 : 365;
     const expirationDate = addDays(paidDate, planDays);
     const daysLeft = differenceInDays(expirationDate, new Date());
     return daysLeft > 0 ? daysLeft : 0;
   };
 
   // Data exata de expiração, calculada a partir da data de criação (pagamento) + dias do plano
-  const isLifetimePlan = (order: MROOrder) => order.plan_type === 'lifetime' || order.plan_type === 'agencia';
+  const isLifetimePlan = (order: MROOrder) => order.plan_type === 'lifetime' || order.plan_type === 'agencia' || order.plan_type === 'agencia_vitalicio';
   const getExpirationInfo = (order: MROOrder): { daysLeft: number; expirationDate: Date } | null => {
     if (!order.paid_at) return null;
     if (isLifetimePlan(order)) return null;
@@ -2656,24 +2697,33 @@ Acesse seu resumo aqui: ${window.location.origin}/resumo/${affId.toLowerCase()}`
     paid: deduplicatedOrders.filter(o => o.status === "paid").length,
     completed: deduplicatedOrders.filter(o => o.status === "completed").length,
     expired: deduplicatedOrders.filter(o => o.status === "expired").length,
-    totalRevenue: orders.filter(o => o.status === "paid" || o.status === "completed").reduce((sum, o) => sum + Number(o.amount), 0)
+    totalRevenue: orders.filter(o => (o.status === "paid" || o.status === "completed") && !isEuroOrder(o)).reduce((sum, o) => sum + Number(o.amount), 0),
+    totalRevenueEur: orders.filter(o => (o.status === "paid" || o.status === "completed") && isEuroOrder(o) && (o.currency || resolveEuroPlan(o.plan_type).currency) === "eur").reduce((sum, o) => sum + Number(o.amount), 0),
+    totalRevenueGbp: orders.filter(o => (o.status === "paid" || o.status === "completed") && isEuroOrder(o) && (o.currency || resolveEuroPlan(o.plan_type).currency) === "gbp").reduce((sum, o) => sum + Number(o.amount), 0),
   };
 
   // Renderizar card de pedido totalmente responsivo
   const renderOrderCard = (order: MROOrder, compact = false) => {
     const daysRemaining = getDaysRemaining(order);
     const expirationInfo = getExpirationInfo(order);
+    const euroOrder = isEuroOrder(order);
+    const euroPlan = euroOrder ? resolveEuroPlan(order.plan_type) : null;
     
     return (
       <div 
         key={order.id} 
-        className={`bg-zinc-800/40 border border-zinc-700/50 rounded-xl transition-all hover:bg-zinc-800/60 shadow-lg ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}
+        className={`bg-zinc-800/40 border ${euroOrder ? "border-orange-500/60" : "border-zinc-700/50"} rounded-xl transition-all hover:bg-zinc-800/60 shadow-lg ${compact ? "p-3 sm:p-4" : "p-4 sm:p-5"}`}
       >
         <div className="flex flex-col gap-4">
           {/* Header do Card: Info Principal */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex flex-wrap gap-2 items-center">
               {getStatusBadge(order.status)}
+              {euroOrder && (
+                <Badge className="bg-orange-500 text-white border-orange-400 text-xs px-2.5 py-0.5 font-black uppercase tracking-wide shadow-sm">
+                  EURO · {order.username}
+                </Badge>
+              )}
               <span className="text-[10px] sm:text-xs text-zinc-500 font-mono bg-zinc-900/50 px-2 py-0.5 rounded border border-zinc-700/30">
                 NSU: {order.nsu_order}
               </span>
@@ -2736,9 +2786,13 @@ Acesse seu resumo aqui: ${window.location.origin}/resumo/${affId.toLowerCase()}`
                 <span className="font-medium">Valor e Plano</span>
               </div>
               <div className="flex items-center justify-between bg-zinc-900/30 p-2 rounded-lg border border-zinc-700/30">
-                <span className="text-white text-sm font-bold">R$ {Number(order.amount).toFixed(2)}</span>
+                <span className="text-white text-sm font-bold">
+                  {euroPlan ? `${order.currency_symbol || euroPlan.symbol}${Number(order.amount).toFixed(2)}` : `R$ ${Number(order.amount).toFixed(2)}`}
+                </span>
                 <Badge variant="outline" className="text-[10px] h-5 bg-zinc-800 border-zinc-600">
-                  {order.plan_type === 'trial' ? 'Teste 1 Dia' : order.plan_type === 'monthly' ? 'Mensal' : order.plan_type === 'lifetime' ? 'Vitalício' : order.plan_type === 'solo' ? 'Anual Solo' : order.plan_type === 'pro' ? 'Anual Pro (4)' : order.plan_type === 'agencia' ? 'Agência Vitalício (12)' : 'Anual'}
+                  {euroPlan
+                    ? `${euroPlan.name} (${euroPlan.accounts})`
+                    : order.plan_type === 'trial' ? 'Teste 1 Dia' : order.plan_type === 'monthly' ? 'Mensal' : order.plan_type === 'lifetime' ? 'Vitalício' : order.plan_type === 'solo' ? 'Anual Solo' : order.plan_type === 'pro' ? 'Anual Pro (4)' : order.plan_type === 'agencia' ? 'Agência Vitalício (12)' : 'Anual'}
                 </Badge>
               </div>
             </div>
@@ -2801,6 +2855,11 @@ Acesse seu resumo aqui: ${window.location.origin}/resumo/${affId.toLowerCase()}`
               {order.source === MRO_BLACK_PROMO_SOURCE && (
                 <Badge className="bg-yellow-400 text-black border-yellow-300 text-[10px] px-2 py-0.5 font-black uppercase">
                   {MRO_BLACK_PROMO_LABEL} · {blackPromoAccounts(order.plan_type) ?? "?"} contas
+                </Badge>
+              )}
+              {euroOrder && euroPlan && (
+                <Badge className="bg-orange-500 text-white border-orange-400 text-[10px] px-2.5 py-0.5 font-black uppercase">
+                  EURO · {order.username} · {euroPlan.accounts} {euroPlan.accounts === 1 ? "conta" : "contas"}
                 </Badge>
               )}
               {order.nsu_order?.startsWith("LOTARGRUPOS") && (
@@ -4191,6 +4250,14 @@ Acesse seu resumo aqui: ${window.location.origin}/resumo/${affId.toLowerCase()}`
             <CardContent className="p-4">
               <p className="text-amber-400 text-sm">Receita</p>
               <p className="text-2xl font-bold text-amber-400">R$ {stats.totalRevenue.toFixed(2)}</p>
+              {(stats.totalRevenueEur > 0 || stats.totalRevenueGbp > 0) && (
+                <p className="text-xs font-semibold text-orange-400 mt-1">
+                  {[
+                    stats.totalRevenueEur > 0 ? `€${stats.totalRevenueEur.toFixed(2)}` : null,
+                    stats.totalRevenueGbp > 0 ? `£${stats.totalRevenueGbp.toFixed(2)}` : null,
+                  ].filter(Boolean).join(" · ")}
+                </p>
+              )}
             </CardContent>
           </Card>
         </div>

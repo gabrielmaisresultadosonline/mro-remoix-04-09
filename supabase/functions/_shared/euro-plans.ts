@@ -91,3 +91,52 @@ export function resolveEuroPlan(planType?: string | null): EuroPlan {
   }
   return EURO_PLANS.pro;
 }
+
+export const EURO_SOURCE = "instagram_nova_euro";
+export const EURO_ORDER_PREFIX = "euro_";
+
+/** ID determinístico para deduplicar o evento Purchase entre navegador (fbq) e servidor (Meta CAPI). */
+export function euroOrderEventId(orderId: string): string {
+  const clean = String(orderId || "").replace(/^euro_/, "").trim();
+  return `euro_${clean}`;
+}
+
+export function extractEuroOrderId(orderId?: string | null): string | null {
+  if (!orderId) return null;
+  const trimmed = String(orderId).trim();
+  if (!trimmed.startsWith(EURO_ORDER_PREFIX)) return null;
+  const raw = trimmed.slice(EURO_ORDER_PREFIX.length);
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(raw) ? raw : null;
+}
+
+export function mapEuroOrderForAdmin(row: Record<string, any>): Record<string, unknown> {
+  const plan = resolveEuroPlan(row.plan_type);
+  const createdMs = row.created_at ? new Date(row.created_at).getTime() : Date.now();
+  const sessionSuffix = typeof row.stripe_session_id === "string" && row.stripe_session_id
+    ? row.stripe_session_id.slice(-10)
+    : String(row.id || "").slice(0, 8);
+  return {
+    id: `${EURO_ORDER_PREFIX}${row.id}`,
+    euro_order_id: row.id,
+    email: row.email,
+    username: row.username,
+    phone: row.phone ?? null,
+    plan_type: plan.planType,
+    amount: Number(row.amount) || plan.price,
+    currency: plan.currency,
+    currency_symbol: plan.symbol,
+    status: row.status,
+    nsu_order: `EURO-${sessionSuffix}`,
+    stripe_session_id: row.stripe_session_id ?? null,
+    infinitepay_link: null,
+    api_created: !!row.api_created,
+    email_sent: !!row.email_sent,
+    whatsapp_sent: null,
+    paid_at: row.paid_at ?? null,
+    completed_at: row.completed_at ?? null,
+    expired_at: new Date(createdMs + 30 * 60 * 1000).toISOString(),
+    created_at: row.created_at,
+    updated_at: row.updated_at ?? row.created_at,
+    source: EURO_SOURCE,
+  };
+}

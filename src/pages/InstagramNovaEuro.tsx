@@ -3,12 +3,12 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { trackPageView, trackLead, trackInitiateCheckout } from "@/lib/facebookTracking";
+import { trackPageView, trackLead, trackInitiateCheckout, trackPurchase, trackFacebookEvent } from "@/lib/facebookTracking";
 import { toast } from "sonner";
 import { CheckCircle2, Shield, X, Mail, User, CreditCard, Loader2, Phone, ShoppingCart, Sparkles } from "lucide-react";
 import Ferramentammmr from "./Ferramentammmr";
 import { PromoHlsVideo } from "@/components/sales/PromoHlsVideo";
-import { EURO_PLANS, EURO_PLAN_ORDER, type EuroPlanKey } from "../../supabase/functions/_shared/euro-plans";
+import { EURO_PLANS, EURO_PLAN_ORDER, euroOrderEventId, resolveEuroPlan, type EuroPlanKey } from "../../supabase/functions/_shared/euro-plans";
 
 const FEATURES = (accounts: number) => [
   "Herramienta completa",
@@ -50,9 +50,39 @@ const InstagramNovaEuro = () => {
       const { data, error } = await supabase.functions.invoke("verify-euro-payment", { body: { session_id: sid } });
       if (error) { toast.error("Error al verificar el pago"); return; }
       if (data.status === "completed") {
+        const order = data.order;
+        if (order?.id) {
+          const firedKey = `mro_euro_purchase_${order.id}`;
+          if (!localStorage.getItem(firedKey)) {
+            const resolved = resolveEuroPlan(order.plan_type);
+            trackPurchase(
+              Number(order.amount) || resolved.price,
+              `${resolved.stripeName} - ${order.username || ""}`,
+              order.email,
+              euroOrderEventId(order.id),
+              resolved.currency.toUpperCase(),
+            );
+            localStorage.setItem(firedKey, "1");
+          }
+        }
         toast.success("¡Pago confirmado y acceso liberado!");
         navigate("/mroobrigado?euro=true&username=" + (data.order?.username || ""));
       } else if (data.status === "paid") {
+        const order = data.order;
+        if (order?.id) {
+          const firedKey = `mro_euro_purchase_${order.id}`;
+          if (!localStorage.getItem(firedKey)) {
+            const resolved = resolveEuroPlan(order.plan_type);
+            trackPurchase(
+              Number(order.amount) || resolved.price,
+              `${resolved.stripeName} - ${order.username || ""}`,
+              order.email,
+              euroOrderEventId(order.id),
+              resolved.currency.toUpperCase(),
+            );
+            localStorage.setItem(firedKey, "1");
+          }
+        }
         toast.success("¡Pago confirmado! El acceso se liberará en breve.");
       } else {
         toast.info("El pago aún no se ha confirmado. Espera unos instantes.");
@@ -99,7 +129,21 @@ const InstagramNovaEuro = () => {
         return;
       }
       if (!data.success) { toast.error(data.error || "Error al crear el pago"); return; }
-      trackInitiateCheckout(`Plano ${plan.name} ${plan.currency.toUpperCase()}`, plan.price);
+      const currencyCode = plan.currency.toUpperCase();
+      const cleanEmail = email.toLowerCase().trim();
+      const cleanPhone = phone.replace(/\D/g, "").trim();
+      void trackFacebookEvent("CompleteRegistration", {
+        content_name: `Plano ${plan.name} ${currencyCode}`,
+        value: plan.price,
+        currency: currencyCode,
+        email: cleanEmail,
+        phone: cleanPhone || undefined,
+      });
+      trackInitiateCheckout(`Plano ${plan.name} ${currencyCode}`, plan.price, {
+        email: cleanEmail,
+        phone: cleanPhone || undefined,
+        currency: currencyCode,
+      });
       window.location.href = data.payment_url;
     } catch (err) {
       console.error("Error:", err);
@@ -111,10 +155,11 @@ const InstagramNovaEuro = () => {
 
   const openPlan = (key: EuroPlanKey) => {
     const chosen = EURO_PLANS[key];
-    trackLead(`Instagram MRO ${chosen.currency.toUpperCase()} - Plano ${chosen.name}`);
+    const currencyCode = chosen.currency.toUpperCase();
+    trackLead(`Instagram MRO ${currencyCode} - Plano ${chosen.name}`);
     setSelectedPlan(key);
     setShowCheckoutModal(true);
-    trackInitiateCheckout(`Plano ${chosen.name} ${chosen.currency.toUpperCase()}`, chosen.price);
+    trackInitiateCheckout(`Plano ${chosen.name} ${currencyCode}`, chosen.price, { currency: currencyCode });
   };
 
   const youtubeFallback = (
