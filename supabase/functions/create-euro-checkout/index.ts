@@ -1,17 +1,12 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { resolveEuroPlan } from "../_shared/euro-plans.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
-// Valores oficiais da página Euro (GBP), definidos no servidor.
-const PLAN_PRICES = {
-  annual: { amount: 397, name: "MRO Plan Pro Anual" },
-  agencia_vitalicio: { amount: 997, name: "MRO Plan Agencia Vitalicio" },
-} as const;
 
 const log = (step: string, details?: unknown) => {
   const timestamp = new Date().toISOString();
@@ -46,8 +41,8 @@ serve(async (req) => {
 
     const body = await req.json();
     const { email, username, phone, checkUserExists } = body;
-    // Agencia = vitalício; Pro = anual.
-    const planTypeValue: keyof typeof PLAN_PRICES = String(body.planType || "").toLowerCase() === "agencia" ? "agencia_vitalicio" : "annual";
+    const selectedPlan = resolveEuroPlan(body.planType);
+    const planTypeValue = selectedPlan.planType;
 
     if (!email || !email.includes("@")) {
       return new Response(
@@ -102,9 +97,9 @@ serve(async (req) => {
       line_items: [
         {
           price_data: {
-            currency: "gbp",
-            unit_amount: PLAN_PRICES[planTypeValue].amount * 100,
-            product_data: { name: PLAN_PRICES[planTypeValue].name },
+            currency: selectedPlan.currency,
+            unit_amount: selectedPlan.price * 100,
+            product_data: { name: selectedPlan.stripeName },
           },
           quantity: 1,
         },
@@ -131,7 +126,7 @@ serve(async (req) => {
         username: cleanUsername,
         phone: cleanPhone || null,
         plan_type: planTypeValue,
-        amount: PLAN_PRICES[planTypeValue].amount,
+        amount: selectedPlan.price,
         status: "pending",
         stripe_session_id: session.id,
       })

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { resolveEuroPlan } from "../_shared/euro-plans.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -43,9 +44,7 @@ async function sha256Hex(value: string): Promise<string> {
 
 /** Cria/atualiza o acesso na API interna MRO (mro_tool_users) — mesmo fluxo da /ferramentamropromo. */
 async function provisionMroToolUser(supabase: any, username: string, email: string | null, planType?: string | null): Promise<boolean> {
-  // Plano Agencia é vitalício; Pro continua anual.
-  const lifetime = String(planType || "").toLowerCase().startsWith("agenc");
-  const days = lifetime ? 999999 : 365;
+  const plan = resolveEuroPlan(planType);
   const u = username.trim().toLowerCase();
   const { data: existing } = await supabase.from("mro_tool_users").select("id, plan_accounts").eq("username", u).maybeSingle();
   const payload: Record<string, unknown> = {
@@ -53,9 +52,9 @@ async function provisionMroToolUser(supabase: any, username: string, email: stri
     email: email ? email.trim().toLowerCase() : null,
     password_hash: await sha256Hex(u),
     password_plain: u,
-    plan_accounts: Math.max(lifetime ? 10 : 4, Number(existing?.plan_accounts) || 0),
-    expiration_days: days,
-    expires_at: lifetime ? null : new Date(Date.now() + 365 * 86400000).toISOString(),
+    plan_accounts: Math.max(plan.accounts, Number(existing?.plan_accounts) || 0),
+    expiration_days: plan.days,
+    expires_at: plan.lifetime ? null : new Date(Date.now() + plan.days * 86400000).toISOString(),
     expired_email_sent_at: null,
     is_active: true,
     source: "instagram_nova_euro",
@@ -199,9 +198,11 @@ serve(async (req) => {
               username: order.username,
               password: order.username,
               service_type: "mro_instagram_euro",
-              access_type: "annual",
-              days_access: 365,
-              expiration_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+              access_type: resolveEuroPlan(order.plan_type).accessType,
+              days_access: resolveEuroPlan(order.plan_type).days,
+              expiration_date: resolveEuroPlan(order.plan_type).lifetime
+                ? null
+                : new Date(Date.now() + resolveEuroPlan(order.plan_type).days * 24 * 60 * 60 * 1000).toISOString(),
               api_created: true,
               notes: `Aprovação manual - Order ID: ${order.id}`,
             });
@@ -322,9 +323,11 @@ serve(async (req) => {
               username: order.username,
               password: order.username,
               service_type: "mro_instagram_euro",
-              access_type: "annual",
-              days_access: 365,
-              expiration_date: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString(),
+              access_type: resolveEuroPlan(order.plan_type).accessType,
+              days_access: resolveEuroPlan(order.plan_type).days,
+              expiration_date: resolveEuroPlan(order.plan_type).lifetime
+                ? null
+                : new Date(Date.now() + resolveEuroPlan(order.plan_type).days * 24 * 60 * 60 * 1000).toISOString(),
               api_created: true,
               notes: `Pagamento Euro via Stripe - Session: ${stripeSessionId}`,
             });

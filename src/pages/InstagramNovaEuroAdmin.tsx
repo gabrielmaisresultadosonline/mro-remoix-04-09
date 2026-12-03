@@ -31,6 +31,7 @@ import {
   Activity
 } from "lucide-react";
 import { format, differenceInDays, addDays } from "date-fns";
+import { resolveEuroPlan } from "../../supabase/functions/_shared/euro-plans";
 import {
   Collapsible,
   CollapsibleContent,
@@ -519,11 +520,13 @@ ${GROUP_LINK}`;
     pending: filteredOrders.filter(o => o.status === "pending"),
   };
 
-  // Calcular dias restantes (365 dias a partir do pagamento)
+  // Calcular dias restantes conforme o plano (30 dias mensal, 365 anual, vitalício)
   const getDaysRemaining = (order: EuroOrder) => {
     if (!order.paid_at) return null;
+    const plan = resolveEuroPlan(order.plan_type);
+    if (plan.lifetime) return null;
     const paidDate = new Date(order.paid_at);
-    const expirationDate = addDays(paidDate, 365);
+    const expirationDate = addDays(paidDate, plan.days);
     const daysLeft = differenceInDays(expirationDate, new Date());
     return daysLeft > 0 ? daysLeft : 0;
   };
@@ -544,6 +547,7 @@ ${GROUP_LINK}`;
   // Renderizar card de pedido compacto
   const renderOrderCard = (order: EuroOrder, compact = false) => {
     const daysRemaining = getDaysRemaining(order);
+    const plan = resolveEuroPlan(order.plan_type);
     
     return (
       <div 
@@ -572,11 +576,18 @@ ${GROUP_LINK}`;
             </div>
             <div>
               <div className="flex items-center gap-1 text-zinc-400 text-xs mb-0.5">
-                <Euro className="w-3 h-3" /> Valor
+                <Euro className="w-3 h-3" /> {plan.name}
               </div>
-              <p className="text-white text-xs">€{Number(order.amount).toFixed(2)}</p>
+              <p className="text-white text-xs">{plan.symbol}{Number(order.amount).toFixed(2)}</p>
             </div>
-            {daysRemaining !== null && (
+            {plan.lifetime ? (
+              <div>
+                <div className="flex items-center gap-1 text-zinc-400 text-xs mb-0.5">
+                  <Calendar className="w-3 h-3" /> Acesso
+                </div>
+                <p className="text-xs font-bold text-green-400">Vitalício</p>
+              </div>
+            ) : daysRemaining !== null && (
               <div>
                 <div className="flex items-center gap-1 text-zinc-400 text-xs mb-0.5">
                   <Calendar className="w-3 h-3" /> Dias Restantes

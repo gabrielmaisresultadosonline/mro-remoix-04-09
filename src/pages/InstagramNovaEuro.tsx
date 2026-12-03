@@ -8,20 +8,14 @@ import { toast } from "sonner";
 import { CheckCircle2, Shield, X, Mail, User, CreditCard, Loader2, Phone, ShoppingCart, Sparkles } from "lucide-react";
 import Ferramentammmr from "./Ferramentammmr";
 import { PromoHlsVideo } from "@/components/sales/PromoHlsVideo";
-
-// Planos em Libras Esterlinas (£) — valores e pagamento Stripe próprios desta página.
-const PLANS = {
-  pro: { name: "Pro", price: 397, accounts: 4 },
-  agencia: { name: "Agencia", price: 997, accounts: 10 },
-} as const;
-type PlanKey = keyof typeof PLANS;
+import { EURO_PLANS, EURO_PLAN_ORDER, type EuroPlanKey } from "../../supabase/functions/_shared/euro-plans";
 
 const FEATURES = (accounts: number) => [
   "Herramienta completa",
   "Inteligencia artificial",
   "Soporte",
   "Grupo VIP en WhatsApp",
-  `${accounts} cuentas fijas`,
+  accounts === 1 ? "1 cuenta fija" : `${accounts} cuentas fijas`,
   "Videos Paso a Paso",
 ];
 
@@ -30,7 +24,7 @@ const InstagramNovaEuro = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<PlanKey>("pro");
+  const [selectedPlan, setSelectedPlan] = useState<EuroPlanKey>("pro");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState("");
@@ -87,13 +81,13 @@ const InstagramNovaEuro = () => {
     if (usernameError) { toast.error(usernameError); return; }
     setLoading(true);
     try {
-      const plan = PLANS[selectedPlan];
+      const plan = EURO_PLANS[selectedPlan];
       const { data, error } = await supabase.functions.invoke("create-euro-checkout", {
         body: {
           email: email.toLowerCase().trim(),
           username: username.toLowerCase().trim(),
           phone: phone.replace(/\D/g, "").trim(),
-          planType: selectedPlan,
+          planType: plan.key,
           amount: plan.price,
           checkUserExists: true,
         },
@@ -105,7 +99,7 @@ const InstagramNovaEuro = () => {
         return;
       }
       if (!data.success) { toast.error(data.error || "Error al crear el pago"); return; }
-      trackInitiateCheckout(`Plano ${plan.name} GBP`, plan.price);
+      trackInitiateCheckout(`Plano ${plan.name} ${plan.currency.toUpperCase()}`, plan.price);
       window.location.href = data.payment_url;
     } catch (err) {
       console.error("Error:", err);
@@ -115,11 +109,12 @@ const InstagramNovaEuro = () => {
     }
   };
 
-  const openPlan = (key: PlanKey) => {
-    trackLead(`Instagram MRO GBP - Plano ${PLANS[key].name}`);
+  const openPlan = (key: EuroPlanKey) => {
+    const chosen = EURO_PLANS[key];
+    trackLead(`Instagram MRO ${chosen.currency.toUpperCase()} - Plano ${chosen.name}`);
     setSelectedPlan(key);
     setShowCheckoutModal(true);
-    trackInitiateCheckout(`Plano ${PLANS[key].name} GBP`, PLANS[key].price);
+    trackInitiateCheckout(`Plano ${chosen.name} ${chosen.currency.toUpperCase()}`, chosen.price);
   };
 
   const youtubeFallback = (
@@ -150,23 +145,26 @@ const InstagramNovaEuro = () => {
       <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-center mb-3 sm:mb-4">
         ELIGE TU <span className="text-primary">PLAN</span>
       </h2>
-      <p className="text-center text-muted-foreground mb-8 sm:mb-10 text-base sm:text-lg">Pago único en Libras (£) vía Stripe</p>
-      <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
-        {(Object.keys(PLANS) as PlanKey[]).map((key) => {
-          const plan = PLANS[key];
+      <p className="text-center text-muted-foreground mb-8 sm:mb-10 text-base sm:text-lg">Pago seguro en Euros (€) y Libras (£) vía Stripe</p>
+      <div className="grid md:grid-cols-3 gap-6 sm:gap-8">
+        {EURO_PLAN_ORDER.map((key) => {
+          const plan = EURO_PLANS[key];
           return (
             <div key={key} className="bg-gradient-to-b from-card to-background border-2 border-border/60 rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden flex flex-col">
-              {key === "pro" && (
+              {plan.recommended && (
                 <div className="absolute -top-1 left-1/2 -translate-x-1/2">
                   <div className="bg-primary text-primary-foreground font-bold px-4 sm:px-6 py-1.5 sm:py-2 rounded-b-xl text-xs sm:text-sm whitespace-nowrap">⭐ RECOMENDADO</div>
                 </div>
               )}
               <div className="text-center mt-6 mb-6 sm:mb-8">
-                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">Plan {plan.name} {key === "agencia" ? "Vitalicio" : "Anual"}</h3>
-                <p className="text-muted-foreground text-sm mb-4">{plan.accounts} cuentas simultáneas</p>
-                <div className="text-primary text-5xl sm:text-6xl md:text-7xl font-black">£{plan.price}</div>
-                <p className="text-muted-foreground mt-2 font-bold">Pago único vía Stripe</p>
-                <p className="text-muted-foreground text-xs sm:text-sm">{key === "agencia" ? "Acceso de por vida" : "Acceso por 1 año"}</p>
+                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2">{plan.cardTitle}</h3>
+                <p className="text-muted-foreground text-sm mb-4">{plan.accounts === 1 ? "1 cuenta simultánea" : `${plan.accounts} cuentas simultáneas`}</p>
+                <div className="text-primary text-5xl sm:text-6xl font-black">
+                  {plan.symbol}{plan.price}
+                  {plan.priceSuffixEs && <span className="text-xl sm:text-2xl font-bold text-muted-foreground">{plan.priceSuffixEs}</span>}
+                </div>
+                <p className="text-muted-foreground mt-2 font-bold">{plan.billingLabelEs}</p>
+                <p className="text-muted-foreground text-xs sm:text-sm">{plan.accessLabelEs}</p>
                 <div className="mt-4 flex flex-col items-center gap-1.5 text-xs sm:text-sm">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-primary font-semibold"><Shield className="w-4 h-4" /> Garantía de 30 días</span>
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-muted-foreground">Soporte en portugués</span>
@@ -194,7 +192,7 @@ const InstagramNovaEuro = () => {
     </div>
   );
 
-  const plan = PLANS[selectedPlan];
+  const plan = EURO_PLANS[selectedPlan];
 
   return (
     <Ferramentammmr lang="es" showWhatsApp={false} heroVideo={heroVideo} pricingContent={pricingContent}>
@@ -206,9 +204,11 @@ const InstagramNovaEuro = () => {
             </button>
             <div className="text-center mb-6">
               <Sparkles className="w-8 h-8 text-primary mx-auto mb-2" />
-              <h3 className="text-xl font-bold">Plan {plan.name}</h3>
-              <p className="text-3xl font-bold text-primary mt-2">£{plan.price}</p>
-              <p className="text-sm text-muted-foreground mt-1">Pago vía Stripe (Libras)</p>
+              <h3 className="text-xl font-bold">{plan.cardTitle}</h3>
+              <p className="text-3xl font-bold text-primary mt-2">
+                {plan.symbol}{plan.price}{plan.priceSuffixEs ?? ""}
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">Pago vía Stripe ({plan.currencyNameEs})</p>
             </div>
             <form onSubmit={handleCheckout} className="space-y-4">
               <div>
@@ -227,10 +227,10 @@ const InstagramNovaEuro = () => {
               </div>
               <div className="bg-muted/30 rounded-lg p-3 space-y-1.5 text-sm">
                 <div className="flex justify-between"><span className="text-muted-foreground">Usuario/Contraseña</span><span className="font-mono">{username || "---"}</span></div>
-                <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span className="font-bold text-primary">£{plan.price}</span></div>
+                <div className="flex justify-between"><span className="text-muted-foreground">Total</span><span className="font-bold text-primary">{plan.symbol}{plan.price}{plan.priceSuffixEs ?? ""}</span></div>
               </div>
               <Button type="submit" className="w-full font-bold py-5" disabled={loading || !!usernameError || !username || !email}>
-                {loading ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Generando...</>) : (<><CreditCard className="mr-2 h-5 w-5" />Pagar £{plan.price} con Stripe</>)}
+                {loading ? (<><Loader2 className="mr-2 h-4 w-4 animate-spin" />Generando...</>) : (<><CreditCard className="mr-2 h-5 w-5" />Pagar {plan.symbol}{plan.price} con Stripe</>)}
               </Button>
               <p className="text-xs text-muted-foreground text-center">Después del pago, tu acceso se liberará automáticamente</p>
             </form>
