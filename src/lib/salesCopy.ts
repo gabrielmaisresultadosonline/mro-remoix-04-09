@@ -80,7 +80,7 @@ export const featuresCopy = {
     eyebrow: "Lo que vas a recibir",
     title1: "Todo para crecer",
     title2: "en Instagram",
-    sub: "Ocho funciones para conectar tu empresa con el público adecuado y cuidar las oportunidades desde el primer contacto hasta la venta.",
+    sub: "Funciones completas para conectar tu empresa con el público adecuado, crear contenido automático con I.A y cuidar las oportunidades desde el primer contacto hasta la venta.",
     note: "Tú controlas las configuraciones y los acercamientos. Respeta los límites de Instagram y las preferencias de los contactos; la automatización no elimina el riesgo de restricciones ni garantiza ventas.",
     col1Title: "Más oportunidades",
     col1Heading: "Un cambio de marcha para tu negocio online.",
@@ -136,7 +136,6 @@ export const featuresCopy = {
 
 /**
  * Geração e agendamento de conteúdos: entra junto das demais funções da página.
- * Em espanhol a lista fica vazia, então a página Euro não exibe nada novo.
  */
 export type SalesFeatureItem = { title: string; description: string; detail: string };
 
@@ -173,12 +172,42 @@ export const contentGenerationCopy: Record<SalesLang, readonly SalesFeatureItem[
       detail: "Publicações programadas sem ação manual.",
     },
   ],
-  es: [],
+  es: [
+    {
+      title: "Genera el contenido de todo el mes",
+      description: "Arma la estrategia de contenido del mes a partir de tu nicho y tus objetivos. MRO organiza los temas y las publicaciones de tu calendario de una sola vez.",
+      detail: "Todo el contenido de tu mes generado automáticamente.",
+    },
+    {
+      title: "Crea carruseles profesionales",
+      description: "Genera carruseles listos para publicar, con secuencia de diapositivas, textos y diseños alineados a tu posicionamiento.",
+      detail: "Carruseles completos en pocos clics.",
+    },
+    {
+      title: "Crea publicaciones y creatividades",
+      description: "Crea publicaciones individuales y creatividades para tus redes sociales a partir de un tema elegido por ti, con variaciones listas para usar.",
+      detail: "Publicaciones y creatividades listas para tus redes.",
+    },
+    {
+      title: "Con tu foto o sin ella",
+      description: "Usa tu propia foto en los diseños o genera contenido sin utilizar tu imagen. Tú decides cómo quieres aparecer.",
+      detail: "Diseños con o sin tu imagen.",
+    },
+    {
+      title: "Contenido personalizado para tu perfil",
+      description: "MRO analiza tu perfil, tu nicho y tu público para crear contenidos estratégicos y personalizados.",
+      detail: "Contenido pensado para tu perfil.",
+    },
+    {
+      title: "Agenda y programa las publicaciones",
+      description: "Programa tus publicaciones para que salgan automáticamente en los horarios que definas, a lo largo de los días del mes.",
+      detail: "Publicaciones programadas sin acción manual.",
+    },
+  ],
 };
 
 /**
- * Seção "Criação de conteúdo automática com I.A", exclusiva da página em
- * português. Em espanhol é `null`, então a página Euro não exibe a seção.
+ * Seção "Criação de conteúdo automática com I.A" (vídeo + etapas + galeria).
  */
 export type ContentAutomationCopy = {
   eyebrow: string;
@@ -193,6 +222,7 @@ export type ContentAutomationCopy = {
   galleryTitle: string;
   galleryDescription: string;
   galleryCta: string;
+  galleryImageAlt: string;
 };
 
 export const contentAutomationCopy: Record<SalesLang, ContentAutomationCopy | null> = {
@@ -228,8 +258,155 @@ export const contentAutomationCopy: Record<SalesLang, ContentAutomationCopy | nu
     galleryDescription:
       "Criou a estratégia, criou o conteúdo/criativo e criou a legenda, e ainda publicou em um horário estratégico para você.",
     galleryCta: "Ver galeria completa",
+    galleryImageAlt: "Criativo produzido pela MRO",
   },
-  es: null,
+  es: {
+    eyebrow: "Creación de contenido automática",
+    title1: "Creación de contenido",
+    title2: "automática con I.A",
+    description:
+      "Publicación única, carrusel automático, crea la estrategia, crea la imagen, elige los mejores horarios y publica por ti.",
+    steps: [
+      {
+        title: "Crea la estrategia",
+        description: "MRO arma tu plan de contenido con temas, formatos y la secuencia adecuada para tu perfil.",
+      },
+      {
+        title: "Crea la imagen",
+        description: "Los diseños y carruseles se generan listos para publicar, con o sin tu foto.",
+      },
+      {
+        title: "Elige los mejores horarios",
+        description: "La herramienta identifica los horarios de mayor alcance y programa cada publicación.",
+      },
+      {
+        title: "Publica por ti",
+        description: "Las publicaciones salen solas en los horarios definidos. Tú solo acompañas los resultados.",
+      },
+    ],
+    videoTitle: "Creando contenido automático en Instagram con MRO",
+    videoCta: "Ver el video",
+    videoFallback: "Prefiero verlo en YouTube",
+    videoFallbackPlaying: "¿No se abrió? Ver directo en YouTube",
+    galleryTitle: "¡Mira algunos modelos producidos por MRO!",
+    galleryDescription:
+      "Creó la estrategia, creó el contenido/creatividad y el texto, y además lo publicó en un horario estratégico para ti.",
+    galleryCta: "Ver galería completa",
+    galleryImageAlt: "Creatividad producida por MRO",
+  },
+};
+
+export type ServiceBonusItemCopy = {
+  title: string;
+  items: readonly string[];
+  footer: string;
+};
+
+export type ServiceBonusCopy = {
+  badge: string;
+  titlePrefix: string;
+  titleHighlight: string;
+  titleSuffix: string;
+  subtitle: string;
+  tutorialPrefix: string;
+  tutorialHighlight: string;
+  tutorialSuffix: string;
+  solutionsLine1: string;
+  solutionsLine2: string;
+  solutionsSub: string;
+  services: readonly ServiceBonusItemCopy[];
+  closingTitle: string;
+  closingSub: string;
+  cta: string;
+};
+
+export const serviceBonusCopy: Record<SalesLang, ServiceBonusCopy> = {
+  pt: {
+    badge: "Bônus incluso",
+    titlePrefix: "Como faturar mais de ",
+    titleHighlight: "R$ 5 mil",
+    titleSuffix: "prestando serviço com a MRO",
+    subtitle: "Além de usar a MRO no seu negócio, você também pode oferecer serviços para outras empresas.",
+    tutorialPrefix: "Existe um ",
+    tutorialHighlight: "módulo tutorial bônus",
+    tutorialSuffix: " incluso em que você aprende a fazer isso passo a passo!",
+    solutionsLine1: "Você não precisa vender uma ferramenta.",
+    solutionsLine2: "Você pode vender soluções!",
+    solutionsSub: "A MRO é a sua estrutura tecnológica para executar diferentes serviços de marketing digital.",
+    services: [
+      {
+        title: "Criação de conteúdo com IA",
+        items: ["Estratégias de conteúdo", "Posts únicos", "Carrosséis automáticos", "Imagens para Instagram", "Planejamento do mês", "Programação de publicações"],
+        footer: "Atenda empresas que não têm tempo nem equipe para produzir conteúdo.",
+      },
+      {
+        title: "Gerenciamento de Instagram",
+        items: ["Planejamento de publicações", "Organização de contas", "Estratégia de presença digital", "Acompanhamento de atividades", "Programação de Stories"],
+        footer: "Ajude empresas a manter uma presença profissional e constante.",
+      },
+      {
+        title: "Prospecção ativa",
+        items: ["Identificação de públicos", "Prospecção de interessados", "Estratégias de interação", "Ações comerciais"],
+        footer: "Gere novas oportunidades de relacionamento e negócios.",
+      },
+      {
+        title: "Automação e engajamento",
+        items: ["Curtidas automatizadas", "Seguir e deixar de seguir", "Reagir a Stories", "Remover seguidores falsos"],
+        footer: "Otimize tarefas repetitivas, respeitando os limites do Instagram.",
+      },
+      {
+        title: "Contratos mensais",
+        items: ["Conteúdo + gerenciamento", "Planejamento mensal", "Engajamento e prospecção", "Acompanhamento de resultados"],
+        footer: "Monte pacotes recorrentes e construa sua carteira.",
+      },
+    ],
+    closingTitle: "Tudo isso com uma só estrutura",
+    closingSub: "Aprenda no módulo bônus a montar seus pacotes e conquistar clientes.",
+    cta: "Quero a MRO + bônus",
+  },
+  es: {
+    badge: "Bono incluido · Ingresos extra",
+    titlePrefix: "Cómo facturar más de ",
+    titleHighlight: "€1.000",
+    titleSuffix: "prestando servicios con MRO",
+    subtitle: "Además de usar MRO en tu propio negocio, también puedes generar ingresos extra ofreciendo servicios a otras empresas.",
+    tutorialPrefix: "¡Incluye un ",
+    tutorialHighlight: "módulo tutorial de bono",
+    tutorialSuffix: " donde aprendes a hacerlo paso a paso!",
+    solutionsLine1: "No necesitas vender una herramienta.",
+    solutionsLine2: "¡Puedes vender soluciones!",
+    solutionsSub: "MRO es tu estructura tecnológica para ejecutar diferentes servicios de marketing digital.",
+    services: [
+      {
+        title: "Creación de contenido con I.A",
+        items: ["Estrategias de contenido", "Publicaciones únicas", "Carruseles automáticos", "Imágenes para Instagram", "Planificación del mes", "Programación de publicaciones"],
+        footer: "Atiende a empresas que no tienen tiempo ni equipo para producir contenido.",
+      },
+      {
+        title: "Gestión de Instagram",
+        items: ["Planificación de publicaciones", "Organización de cuentas", "Estrategia de presencia digital", "Seguimiento de actividades", "Programación de Stories"],
+        footer: "Ayuda a las empresas a mantener una presencia profesional y constante.",
+      },
+      {
+        title: "Prospección activa",
+        items: ["Identificación de públicos", "Prospección de interesados", "Estrategias de interacción", "Acciones comerciales"],
+        footer: "Genera nuevas oportunidades de relación y negocios.",
+      },
+      {
+        title: "Automatización y engagement",
+        items: ["Me gusta automatizados", "Seguir y dejar de seguir", "Reaccionar a Stories", "Eliminar seguidores falsos"],
+        footer: "Optimiza tareas repetitivas respetando los límites de Instagram.",
+      },
+      {
+        title: "Contratos mensuales",
+        items: ["Contenido + gestión", "Planificación mensual", "Engagement y prospección", "Seguimiento de resultados"],
+        footer: "Arma paquetes recurrentes y construye tu cartera de clientes.",
+      },
+    ],
+    closingTitle: "Todo esto con una sola estructura",
+    closingSub: "Aprende en el módulo de bono a armar tus paquetes y conquistar clientes.",
+    cta: "Quiero MRO + bono",
+  },
 };
 
 export const pageCopy = {
@@ -269,7 +446,7 @@ export const pageCopy = {
     guaranteeFine: "Garantía válida por 30 días después de la fecha de compra.",
     finalTitle1: "¡No te pierdas esta",
     finalTitle2: "oportunidad única!",
-    finalCta: "VER LOS PLANOS",
+    finalCta: "VER LOS PLANES",
     waMessage: "Vine por la página de la herramienta MRO, me gustaría resolver una duda.",
     waAria: "Hablar por WhatsApp con MRO",
     waHover: "Resolver una duda",

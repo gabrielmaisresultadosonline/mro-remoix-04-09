@@ -116,9 +116,11 @@ export interface FerramentammmrProps {
   showWhatsApp?: boolean;
   /** Oferta Black November (fundo preto, preços Black e contas Black). */
   blackPromo?: boolean;
+  /** Exibe o bloco de bônus de renda extra prestando serviços (abaixo dos planos). */
+  showServiceBonus?: boolean;
 }
 
-const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, children, lang = "pt", showWhatsApp = true, blackPromo = false }: FerramentammmrProps) => {
+const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, children, lang = "pt", showWhatsApp = true, blackPromo = false, showServiceBonus = false }: FerramentammmrProps) => {
   const blackLive = useBlackPromoActive();
   const blackActive = blackPromo && blackLive;
   const seasonal = useSeasonalPromo();
@@ -792,8 +794,8 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
         </div>)}
       </section>
 
-      {/* Bônus: faturar prestando serviço (somente /ferramentamropromo) */}
-      {blackPromo && <MroServiceBonus onCta={scrollToPricing} />}
+      {/* Bônus: faturar prestando serviço (/ferramentamropromo e /instagram-nova-euro) */}
+      {(blackPromo || showServiceBonus) && <MroServiceBonus lang={lang} onCta={scrollToPricing} />}
 
       {blackPromo && (
         <PromoCtaBand

@@ -60,7 +60,12 @@ export function MroContentAutomation({ lang = 'pt' }: { lang?: SalesLang } = {})
           })}
         </div>
 
-        <MroGalleryMarquee title={t.galleryTitle} description={t.galleryDescription} cta={t.galleryCta} />
+        <MroGalleryMarquee
+          title={t.galleryTitle}
+          description={t.galleryDescription}
+          cta={t.galleryCta}
+          imageAlt={t.galleryImageAlt}
+        />
 
         <div className="max-w-3xl mx-auto space-y-3">
           {playing ? (
@@ -93,7 +98,7 @@ export function MroContentAutomation({ lang = 'pt' }: { lang?: SalesLang } = {})
                 <span className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
                   <Play className="h-8 w-8 sm:h-9 sm:w-9 text-primary-foreground ml-1" fill="currentColor" />
                 </span>
-                <span className="text-primary-foreground font-bold text-sm tracking-wide">{t.videoCta}</span>
+                <span className="bg-background/80 text-foreground border border-border/60 px-3 py-1 rounded-full font-bold text-sm tracking-wide">{t.videoCta}</span>
               </span>
             </button>
           )}

@@ -43,10 +43,12 @@ export function MroGalleryMarquee({
   title,
   description,
   cta,
+  imageAlt = 'Criativo produzido pela MRO',
 }: {
   title: string;
   description: string;
   cta: string;
+  imageAlt?: string;
 }) {
   const [covers, setCovers] = useState<Cover[]>([]);
   const [dragging, setDragging] = useState(false);
@@ -200,7 +202,7 @@ export function MroGalleryMarquee({
               >
                 <img
                   src={c.url}
-                  alt={duplicate ? '' : 'Criativo produzido pela MRO'}
+                  alt={duplicate ? '' : imageAlt}
                   loading="lazy"
                   draggable={false}
                   className="w-full h-full object-cover"
