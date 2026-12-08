@@ -736,12 +736,21 @@ serve(async (req) => {
         const saved = u.expires_at ? new Date(u.expires_at) : null;
         const order = lastPaidByUser.get(String(u.username || "").trim().toLowerCase());
         if (saved && !Number.isNaN(saved.getTime())) { date = saved; source = "data_salva"; }
-        else if (order) {
-          const orderDays = /life|vital/i.test(order.plan) ? LIFETIME_DAYS : days;
+        if (order) {
+          // A compra paga mais recente prevalece quando dá uma data maior que a
+          // salva (ex.: salva 24/12/2026, compra real vai até 08/01/2027).
+          const plan = order.plan;
+          const orderDays = /life|vital/i.test(plan) ? LIFETIME_DAYS
+            : /anual|annual|year|ano/i.test(plan) ? 365
+            : /mensal|month|mes/i.test(plan) ? 30 : days;
           if (orderDays >= LIFETIME_DAYS) {
             return { display_expires_at: null, expiration_source: "vitalicio", display_days_left: null, display_expired: false };
           }
-          date = new Date(order.paid.getTime() + orderDays * 86400000); source = "compra";
+          const fromOrder = new Date(order.paid.getTime() + orderDays * 86400000);
+          if (!date || fromOrder > date) { date = fromOrder; source = "compra"; }
+        }
+        if (date) {
+          // data já definida
         } else if ((u as any).created_at) {
           const c = new Date((u as any).created_at);
           if (!Number.isNaN(c.getTime())) date = new Date(c.getTime() + days * 86400000);
