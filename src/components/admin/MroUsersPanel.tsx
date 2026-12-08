@@ -56,7 +56,17 @@ export interface MroUser {
   accounts: MroAccount[];
   trial_accounts: MroAccount[];
   trials_remaining: number;
+  /** Vencimento exibido: data salva → última compra → cadastro + dias. */
+  display_expires_at?: string | null;
+  expiration_source?: 'vitalicio' | 'data_salva' | 'compra' | 'cadastro' | 'desconhecida';
+  display_days_left?: number | null;
+  display_expired?: boolean;
 }
+
+const isUserExpired = (u: MroUser) => u.expiration_days < LIFETIME && (!!u.display_expired || !!u.expired);
+const SOURCE_LABEL: Record<string, string> = {
+  data_salva: 'data salva', compra: 'pela compra', cadastro: 'pelo cadastro', desconhecida: 'sem data',
+};
 
 type UserForm = {
   username: string;
@@ -202,16 +212,19 @@ const MroUsersPanel: React.FC = () => {
 
 
 
+  const [statusView, setStatusView] = useState<'ativos' | 'expirados'>('ativos');
+  const expiredCount = useMemo(() => users.filter(isUserExpired).length, [users]);
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    if (!term) return users;
+    const base = users.filter((u) => (statusView === 'expirados') === isUserExpired(u));
+    if (!term) return base;
     // O filtro local funciona apenas sobre os usuários já carregados
-    return users.filter((u) =>
+    return base.filter((u) =>
       u.username.toLowerCase().includes(term) ||
       (u.email || '').toLowerCase().includes(term) ||
       u.accounts.some((a) => a.instagram_username.toLowerCase().includes(term)),
     );
-  }, [users, search]);
+  }, [users, search, statusView]);
 
   /** Mostra os primeiros 50 por padrão, ou todos se houver busca ou clicar em ver todos. */
   const [showAll, setShowAll] = useState(false);
@@ -406,6 +419,15 @@ const MroUsersPanel: React.FC = () => {
         </Button>
       </div>
 
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant={statusView === 'ativos' ? 'default' : 'outline'} onClick={() => setStatusView('ativos')}>
+          Ativos ({users.length - expiredCount})
+        </Button>
+        <Button size="sm" variant={statusView === 'expirados' ? 'destructive' : 'outline'} onClick={() => setStatusView('expirados')}>
+          Histórico de expirados ({expiredCount})
+        </Button>
+      </div>
+
       {/* Lista */}
       <div className="space-y-3">
         {visible.map((u) => {
@@ -422,32 +444,33 @@ const MroUsersPanel: React.FC = () => {
                   {u.username}
                 </button>
                 {u.email && <span className="text-xs text-muted-foreground">{u.email}</span>}
-                {u.expired ? (
+                {isUserExpired(u) ? (
                   <Badge variant="destructive" className="px-3 py-1 text-xs font-bold uppercase tracking-wide">
                     EXPIRADO
                   </Badge>
                 ) : (
                   <Badge variant={u.is_active ? 'default' : 'destructive'}>{u.is_active ? 'Ativo' : 'Inativo'}</Badge>
                 )}
+                <Badge className="bg-red-600 hover:bg-red-600 text-white font-bold uppercase gap-1">
+                  {u.expiration_days >= LIFETIME || u.expiration_source === 'vitalicio'
+                    ? <><InfinityIcon className="w-3 h-3" /> Vitalício</>
+                    : isUserExpired(u)
+                      ? 'Expirado'
+                      : u.display_days_left != null
+                        ? `+${u.display_days_left} ${u.display_days_left === 1 ? 'dia' : 'dias'}`
+                        : 'Sem data'}
+                </Badge>
                 {u.source && (
                   <Badge variant="outline" className="uppercase">
                     {isBlackPromoSource(u.source) ? MRO_BLACK_PROMO_LABEL : u.source}
                   </Badge>
                 )}
-                {u.expiration_days < LIFETIME && (() => {
-                  // Usa expires_at salvo; senão calcula pela data de criação + dias do plano.
-                  const base = u.expires_at
-                    ? new Date(u.expires_at)
-                    : u.created_at
-                      ? new Date(new Date(u.created_at).getTime() + Number(u.expiration_days || 0) * 86400000)
-                      : null;
-                  if (!base || isNaN(base.getTime())) return null;
-                  return (
-                    <Badge variant="secondary" className="text-[11px]">
-                      até {base.toLocaleDateString('pt-BR')}
-                    </Badge>
-                  );
-                })()}
+                {u.expiration_days < LIFETIME && u.display_expires_at && (
+                  <Badge variant="secondary" className="text-[11px]">
+                    {isUserExpired(u) ? 'expirou em' : 'até'} {new Date(u.display_expires_at).toLocaleDateString('pt-BR')}
+                    {u.expiration_source ? ` · ${SOURCE_LABEL[u.expiration_source] || ''}` : ''}
+                  </Badge>
+                )}
                 <Badge variant="outline" className="gap-1">
                   {u.expiration_days >= LIFETIME ? <><InfinityIcon className="w-3 h-3" /> Vitalício</> : `${u.expiration_days} dias`}
                 </Badge>

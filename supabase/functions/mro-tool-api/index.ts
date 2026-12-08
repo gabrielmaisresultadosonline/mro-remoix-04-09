@@ -705,6 +705,52 @@ serve(async (req) => {
         byUser.set(a.user_id, list);
       }
 
+      // Histórico de compras (/instagram-nova-admin): a data de pagamento mais
+      // recente é a referência real quando o usuário não tem expires_at salvo.
+      const lastPaidByUser = new Map<string, { paid: Date; plan: string }>();
+      const usernames = [...new Set(users.map((u) => String(u.username || "").trim().toLowerCase()).filter(Boolean))];
+      for (const names of chunk(usernames, 100)) {
+        const { data, error } = await supabase
+          .from("mro_orders")
+          .select("username, plan_type, paid_at, completed_at, status")
+          .in("username", names);
+        if (error) { console.warn("[list_users] mro_orders:", error.message); break; }
+        for (const o of (data || []) as any[]) {
+          const when = o.paid_at || o.completed_at;
+          if (!when) continue;
+          const d = new Date(when);
+          if (Number.isNaN(d.getTime())) continue;
+          const key = String(o.username || "").trim().toLowerCase();
+          const prev = lastPaidByUser.get(key);
+          if (!prev || d > prev.paid) lastPaidByUser.set(key, { paid: d, plan: String(o.plan_type || "") });
+        }
+      }
+
+      const displayExpiration = (u: MroUserRow) => {
+        if (u.expiration_days >= LIFETIME_DAYS) {
+          return { display_expires_at: null, expiration_source: "vitalicio", display_days_left: null, display_expired: false };
+        }
+        const days = Math.max(0, Number(u.expiration_days) || 0);
+        let date: Date | null = null;
+        let source = "cadastro";
+        const saved = u.expires_at ? new Date(u.expires_at) : null;
+        const order = lastPaidByUser.get(String(u.username || "").trim().toLowerCase());
+        if (saved && !Number.isNaN(saved.getTime())) { date = saved; source = "data_salva"; }
+        else if (order) {
+          const orderDays = /life|vital/i.test(order.plan) ? LIFETIME_DAYS : days;
+          if (orderDays >= LIFETIME_DAYS) {
+            return { display_expires_at: null, expiration_source: "vitalicio", display_days_left: null, display_expired: false };
+          }
+          date = new Date(order.paid.getTime() + orderDays * 86400000); source = "compra";
+        } else if ((u as any).created_at) {
+          const c = new Date((u as any).created_at);
+          if (!Number.isNaN(c.getTime())) date = new Date(c.getTime() + days * 86400000);
+        }
+        if (!date) return { display_expires_at: null, expiration_source: "desconhecida", display_days_left: null, display_expired: false };
+        const left = Math.ceil((date.getTime() - Date.now()) / 86400000);
+        return { display_expires_at: date.toISOString(), expiration_source: source, display_days_left: Math.max(0, left), display_expired: left <= 0 };
+      };
+
       const result = await Promise.all(users.map(async (u) => {
         const list = byUser.get(u.id) || [];
         const { password_hash, ...rest } = u as any;
@@ -728,6 +774,7 @@ serve(async (req) => {
           ...rest,
           password_plain: plain,
           ...planInfo(u),
+          ...displayExpiration(u),
           has_password: !!password_hash || !!plain,
           accounts: withShots.filter((a) => !a.is_trial),
           trial_accounts: withShots.filter((a) => a.is_trial),
