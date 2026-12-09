@@ -2,9 +2,11 @@
  * Textos da página de vendas da MRO em português e espanhol.
  * O padrão é sempre "pt": nenhuma página muda de idioma sem receber lang="es".
  */
-export type SalesLang = "pt" | "es";
+import { englishIntro, englishFeatures, englishGeneration, englishAutomation, englishBonus, englishPage } from './englishSalesCopy';
+export type SalesLang = "pt" | "es" | "en";
 
 export const introCopy = {
+  en: englishIntro,
   pt: {
     eyebrow: "Prospecção · Atendimento · Estratégia",
     title1: "NÃO GASTE MAIS COM ANÚNCIOS",
@@ -20,6 +22,7 @@ export const introCopy = {
 } as const;
 
 export const featuresCopy = {
+  en: englishFeatures,
   pt: {
     eyebrow: "O que você vai receber",
     title1: "Tudo para crescer",
@@ -140,6 +143,7 @@ export const featuresCopy = {
 export type SalesFeatureItem = { title: string; description: string; detail: string };
 
 export const contentGenerationCopy: Record<SalesLang, readonly SalesFeatureItem[]> = {
+  en: englishGeneration,
   pt: [
     {
       title: "Gera o conteúdo do mês inteiro",
@@ -226,6 +230,7 @@ export type ContentAutomationCopy = {
 };
 
 export const contentAutomationCopy: Record<SalesLang, ContentAutomationCopy | null> = {
+  en: englishAutomation,
   pt: {
     eyebrow: "Criação de conteúdo automática",
     title1: "Criação de conteúdo",
@@ -321,6 +326,7 @@ export type ServiceBonusCopy = {
 };
 
 export const serviceBonusCopy: Record<SalesLang, ServiceBonusCopy> = {
+  en: englishBonus,
   pt: {
     badge: "Bônus incluso",
     titlePrefix: "Como faturar mais de ",
@@ -410,6 +416,7 @@ export const serviceBonusCopy: Record<SalesLang, ServiceBonusCopy> = {
 };
 
 export const pageCopy = {
+  en: englishPage,
   pt: {
     heroCta: "GARANTIR MEU ACESSO AGORA",
     heroCtaPromo: "GARANTIR MEU DESCONTO AGORA",

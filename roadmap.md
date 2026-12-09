@@ -1,5 +1,13 @@
 # Roadmap
 
+## Ingless /ingless
+- [x] Reutilizar página completa em inglês com apenas mensal US$67 (1 conta) e anual US$397 (4 contas)
+- [x] Implementar Stripe, aprovação e Pixel isolados no PostgreSQL VPS
+- [x] Criar /ingless/admin com sessão unificada, vídeos próprios e visitas/progresso por IP e país
+- [x] Testar preços, segurança, rastreamento, checkout, upload e telas desktop/mobile (20 testes e navegador com serviços simulados)
+- [ ] Confirmar operação na VPS e webhook Stripe real (depende do deploy e configuração Stripe)
+- [ ] Publicar os dois vídeos em inglês (depende dos arquivos enviados pelo usuário no painel)
+
 ## Entrada simplificada do Instagram
 - [x] Mostrar somente Cadastrar conta do Instagram e Acessar tutoriais na abertura
 - [x] Abrir a área completa de cadastro ao escolher a primeira opção, preservando contas, métricas e tutoriais

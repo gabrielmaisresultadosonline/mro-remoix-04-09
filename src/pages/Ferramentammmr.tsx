@@ -106,6 +106,8 @@ export interface FerramentammmrProps {
   promotionalOffer?: boolean;
   /** Substitui o vídeo principal (ex.: /instagram-nova-euro mantém o próprio vídeo). */
   heroVideo?: React.ReactNode;
+  contentVideo?: React.ReactNode;
+  branding?: React.ReactNode;
   /** Substitui o conteúdo da seção de planos (preços/checkout próprios). */
   pricingContent?: React.ReactNode;
   /** Elementos extras (ex.: modal de checkout próprio). */
@@ -120,7 +122,7 @@ export interface FerramentammmrProps {
   showServiceBonus?: boolean;
 }
 
-const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, children, lang = "pt", showWhatsApp = true, blackPromo = false, showServiceBonus = false }: FerramentammmrProps) => {
+const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, branding, pricingContent, children, lang = "pt", showWhatsApp = true, blackPromo = false, showServiceBonus = false }: FerramentammmrProps) => {
   const blackLive = useBlackPromoActive();
   const blackActive = blackPromo && blackLive;
   const seasonal = useSeasonalPromo();
@@ -143,6 +145,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
   const milestonesRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
+    if (heroVideo) return;
     if (!heroVideo) track("page_view");
     supabase.functions
       .invoke("ferramentamropromo-video", { body: { action: "get_video" } })
@@ -547,7 +550,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
       <section className="relative pt-8 sm:pt-12 md:pt-16 pb-10 sm:pb-16 px-3 sm:px-4">
         <div className="max-w-5xl mx-auto text-center">
 
-          <MroIntelligentIntro lang={lang} />
+          <MroIntelligentIntro lang={lang} branding={branding} />
 
           {/* Main Video */}
           <div className="mt-8 sm:mt-10 max-w-4xl mx-auto">
@@ -582,7 +585,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, pricingContent, c
         />
       )}
 
-      <MroContentAutomation lang={lang} />
+      <MroContentAutomation lang={lang} video={contentVideo} />
 
       {blackPromo && (
         <PromoCtaBand

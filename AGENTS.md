@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Ingless reuses the language-keyed sales presentation with explicit English and separate videos; native VPS handlers own isolated USD orders, visit/video analytics and idempotent Stripe fulfillment, because its offer and metrics must never alter Euro or Portuguese pages. Monthly uses Stripe subscriptions; annual follows the existing one-time yearly-access checkout.
+
 - Instagram onboarding reuses existing account limits and session persistence; private IG Online metrics validate MRO credentials and account ownership, while written business context feeds the existing strategy engine without replacing screenshot baselines or stored assets. Legacy /instagram/painel redirects to /dashboard, the single client dashboard, so old links cannot reopen a separate login or panel.
 - Instagram growth summaries aggregate only the current user's loaded accounts and saved creatives, compare matched initial/current readings and mark missing data separately, because unavailable readings must not create false gains or expose the public gallery's other clients.
 - Instagram usage dates prefer the immutable API baseline, then the saved initial snapshot and session start, with elapsed calendar months/days in Brazil time, because hydration and later readings must not restart the displayed usage period.

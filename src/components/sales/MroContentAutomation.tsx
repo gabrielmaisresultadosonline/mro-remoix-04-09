@@ -15,7 +15,7 @@ const stepIcons = [Brain, ImageIcon, CalendarClock, Send];
  * que bloqueiam rastreadores costumam derrubar o iframe assim que ele é
  * montado. O link direto garante que o vídeo sempre possa ser assistido.
  */
-export function MroContentAutomation({ lang = 'pt' }: { lang?: SalesLang } = {}) {
+export function MroContentAutomation({ lang = 'pt', video }: { lang?: SalesLang; video?: React.ReactNode } = {}) {
   const t = contentAutomationCopy[lang];
   const reducedMotion = useReducedMotion();
   const [playing, setPlaying] = useState(false);
@@ -67,7 +67,7 @@ export function MroContentAutomation({ lang = 'pt' }: { lang?: SalesLang } = {})
           imageAlt={t.galleryImageAlt}
         />
 
-        <div className="max-w-3xl mx-auto space-y-3">
+        {video ?? <div className="max-w-3xl mx-auto space-y-3">
           {playing ? (
             <div className="aspect-video w-full rounded-xl overflow-hidden bg-black border border-border">
               <iframe
@@ -112,7 +112,7 @@ export function MroContentAutomation({ lang = 'pt' }: { lang?: SalesLang } = {})
             <ExternalLink className="h-4 w-4" />
             {playing ? t.videoFallbackPlaying : t.videoFallback}
           </a>
-        </div>
+        </div>}
       </div>
     </section>
   );
