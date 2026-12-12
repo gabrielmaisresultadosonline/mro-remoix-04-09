@@ -5,12 +5,15 @@ import {
   EXTRA_RENDZ_DEFAULT_EVENT_DATE,
   isValidExtraRendzEventDate,
   isValidExtraRendzGroupLink,
+  isValidExtraRendzPixelId,
   parseExtraRendzRegistration,
 } from "../extrarendz/rules.js";
 
 interface SettingsRow {
   event_date: string;
   group_link: string;
+  pixel_id: string;
+  pixel_enabled: boolean;
 }
 
 interface LeadTotals {
@@ -43,8 +46,8 @@ function requestIp(req: Request): string | null {
 }
 
 async function getSettings(): Promise<SettingsRow> {
-  const rows = await adminQuery<SettingsRow>("SELECT event_date::text, group_link FROM public.extrarendz_settings WHERE id = 1");
-  return rows[0] || { event_date: EXTRA_RENDZ_DEFAULT_EVENT_DATE, group_link: "" };
+  const rows = await adminQuery<SettingsRow>("SELECT event_date::text, group_link, pixel_id, pixel_enabled FROM public.extrarendz_settings WHERE id = 1");
+  return rows[0] || { event_date: EXTRA_RENDZ_DEFAULT_EVENT_DATE, group_link: "", pixel_id: "569414052132145", pixel_enabled: true };
 }
 
 export async function handleNativeExtraRendz(req: Request, res: Response): Promise<boolean> {
@@ -55,7 +58,12 @@ export async function handleNativeExtraRendz(req: Request, res: Response): Promi
   try {
     if (action === "public_settings") {
       const settings = await getSettings();
-      res.json({ success: true, event_date: settings.event_date });
+      res.json({
+        success: true,
+        event_date: settings.event_date,
+        pixel_id: settings.pixel_id,
+        pixel_enabled: settings.pixel_enabled === true,
+      });
       return true;
     }
 
@@ -125,13 +133,18 @@ export async function handleNativeExtraRendz(req: Request, res: Response): Promi
         visits,
         event_date: settings.event_date,
         group_link: settings.group_link,
+        pixel_id: settings.pixel_id,
+        pixel_enabled: settings.pixel_enabled === true,
       });
       return true;
     }
 
     if (action === "save_settings") {
+      const current = await getSettings();
       const eventDate = typeof body.event_date === "string" ? body.event_date : "";
       const groupLink = typeof body.group_link === "string" ? body.group_link.trim() : "";
+      const pixelId = body.pixel_id === undefined ? current.pixel_id : typeof body.pixel_id === "string" ? body.pixel_id.trim() : "";
+      const pixelEnabled = body.pixel_enabled === undefined ? current.pixel_enabled === true : body.pixel_enabled === true;
       if (!isValidExtraRendzEventDate(eventDate)) {
         res.status(400).json({ success: false, error: "Informe uma data válida" });
         return true;
@@ -140,13 +153,18 @@ export async function handleNativeExtraRendz(req: Request, res: Response): Promi
         res.status(400).json({ success: false, error: "Use um link de grupo válido começando com https://" });
         return true;
       }
+      if (!isValidExtraRendzPixelId(pixelId) || (pixelEnabled && !pixelId)) {
+        res.status(400).json({ success: false, error: "Informe um ID de Pixel válido com 5 a 30 números" });
+        return true;
+      }
       await adminQuery(
-        `INSERT INTO public.extrarendz_settings (id, event_date, group_link, updated_at)
-         VALUES (1, $1, $2, now())
-         ON CONFLICT (id) DO UPDATE SET event_date = EXCLUDED.event_date, group_link = EXCLUDED.group_link, updated_at = now()`,
-        [eventDate, groupLink],
+        `INSERT INTO public.extrarendz_settings (id, event_date, group_link, pixel_id, pixel_enabled, updated_at)
+         VALUES (1, $1, $2, $3, $4, now())
+         ON CONFLICT (id) DO UPDATE SET event_date = EXCLUDED.event_date, group_link = EXCLUDED.group_link,
+           pixel_id = EXCLUDED.pixel_id, pixel_enabled = EXCLUDED.pixel_enabled, updated_at = now()`,
+        [eventDate, groupLink, pixelId, pixelEnabled],
       );
-      res.json({ success: true, event_date: eventDate, group_link: groupLink });
+      res.json({ success: true, event_date: eventDate, group_link: groupLink, pixel_id: pixelId, pixel_enabled: pixelEnabled });
       return true;
     }
 

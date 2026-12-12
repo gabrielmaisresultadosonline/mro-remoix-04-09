@@ -7,6 +7,8 @@ import {
   formatExtraRendzEventDate,
   isValidExtraRendzEventDate,
   isValidExtraRendzGroupLink,
+  isValidExtraRendzPixelId,
+  isExtraRendzLeadEligible,
   parseExtraRendzRegistration,
 } from "../server/src/extrarendz/rules";
 
@@ -53,12 +55,24 @@ describe("Extra Rendz", () => {
     expect(parseExtraRendzRegistration({ ...valid, tem_computador: "sim" })).toBeNull();
   });
 
+  test("o Lead exige cadastro salvo e computador, sem depender do link do grupo", () => {
+    expect(isExtraRendzLeadEligible(true, true)).toBe(true);
+    expect(isExtraRendzLeadEligible(false, true)).toBe(false);
+    expect(isExtraRendzLeadEligible(true, false)).toBe(false);
+  });
+
+  test("valida o Pixel da Meta com 5 a 30 números", () => {
+    expect(isValidExtraRendzPixelId("569414052132145")).toBe(true);
+    expect(isValidExtraRendzPixelId("1234")).toBe(false);
+    expect(isValidExtraRendzPixelId("pixel12345")).toBe(false);
+  });
+
   test("usa exatamente a logo informada", () => {
     expect(EXTRA_RENDZ_LOGO_URL).toBe("https://maisresultadosonline.com.br/assets/logo-mro-Cqe3By7y.png");
   });
 });
 
-let settings = { event_date: EXTRA_RENDZ_DEFAULT_EVENT_DATE, group_link: "https://chat.whatsapp.com/teste" };
+let settings = { event_date: EXTRA_RENDZ_DEFAULT_EVENT_DATE, group_link: "https://chat.whatsapp.com/teste", pixel_id: "569414052132145", pixel_enabled: true };
 let sqlCalls: Array<{ sql: string; params: unknown[] }> = [];
 const adminQuery = mock(async (sql: string, params: unknown[] = []) => {
   sqlCalls.push({ sql, params });
@@ -98,7 +112,7 @@ const validRegistration = {
 
 describe("API nativa Extra Rendz", () => {
   beforeEach(() => {
-    settings = { event_date: EXTRA_RENDZ_DEFAULT_EVENT_DATE, group_link: "https://chat.whatsapp.com/teste" };
+    settings = { event_date: EXTRA_RENDZ_DEFAULT_EVENT_DATE, group_link: "https://chat.whatsapp.com/teste", pixel_id: "569414052132145", pixel_enabled: true };
     sqlCalls = [];
   });
 
@@ -106,7 +120,7 @@ describe("API nativa Extra Rendz", () => {
     const result = response();
     await handleNativeExtraRendz(request({ action: "public_settings" }), result.res);
     expect(result.value.status).toBe(200);
-    expect(result.value.body).toEqual({ success: true, event_date: "2026-12-15" });
+    expect(result.value.body).toEqual({ success: true, event_date: "2026-12-15", pixel_id: "569414052132145", pixel_enabled: true });
     expect(result.value.body).not.toHaveProperty("group_link");
   });
 
@@ -154,9 +168,11 @@ describe("API nativa Extra Rendz", () => {
       action: "save_settings",
       event_date: "2026-12-22",
       group_link: "https://chat.whatsapp.com/novo-grupo",
+      pixel_id: "123456789",
+      pixel_enabled: true,
     }, createAdminSession("admin@exemplo.com").token), result.res);
     expect(result.value.status).toBe(200);
     const save = sqlCalls.find((call) => call.sql.includes("ON CONFLICT (id) DO UPDATE"));
-    expect(save?.params).toEqual(["2026-12-22", "https://chat.whatsapp.com/novo-grupo"]);
+    expect(save?.params).toEqual(["2026-12-22", "https://chat.whatsapp.com/novo-grupo", "123456789", true]);
   });
 });

@@ -44,6 +44,14 @@ export function isValidExtraRendzGroupLink(value: unknown): value is string {
   }
 }
 
+export function isValidExtraRendzPixelId(value: unknown): value is string {
+  return typeof value === "string" && /^\d{5,30}$/.test(value);
+}
+
+export function isExtraRendzLeadEligible(hasComputer: boolean, registrationSaved: boolean): boolean {
+  return hasComputer && registrationSaved;
+}
+
 function cleanText(value: unknown, max: number): string {
   return typeof value === "string" ? value.replace(/[<>]/g, "").trim().slice(0, max) : "";
 }

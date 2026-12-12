@@ -33,6 +33,8 @@ export interface ExtraRendzStats {
   visits: ExtraRendzVisit[];
   event_date: string;
   group_link: string;
+  pixel_id: string;
+  pixel_enabled: boolean;
 }
 
 export async function extraRendzCall<T = Record<string, unknown>>(

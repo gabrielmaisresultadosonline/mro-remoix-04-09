@@ -12,6 +12,7 @@ import {
   formatExtraRendzEventDate,
   isValidExtraRendzEventDate,
   isValidExtraRendzGroupLink,
+  isValidExtraRendzPixelId,
 } from "../../server/src/extrarendz/rules";
 import logoMro from "@/assets/logo-mro.png";
 
@@ -33,6 +34,8 @@ export default function ExtraRendzAdmin() {
   const [stats, setStats] = useState<ExtraRendzStats | null>(null);
   const [eventDate, setEventDate] = useState(EXTRA_RENDZ_DEFAULT_EVENT_DATE);
   const [groupLink, setGroupLink] = useState("");
+  const [pixelId, setPixelId] = useState("569414052132145");
+  const [pixelEnabled, setPixelEnabled] = useState(true);
   const [tab, setTab] = useState<Tab>("cadastros");
   const [search, setSearch] = useState("");
   const [deviceFilter, setDeviceFilter] = useState<"todos" | "computador" | "sem-computador">("todos");
@@ -45,6 +48,8 @@ export default function ExtraRendzAdmin() {
       setStats(data);
       setEventDate(isValidExtraRendzEventDate(data.event_date) ? data.event_date : EXTRA_RENDZ_DEFAULT_EVENT_DATE);
       setGroupLink(typeof data.group_link === "string" ? data.group_link : "");
+      setPixelId(typeof data.pixel_id === "string" ? data.pixel_id : "569414052132145");
+      setPixelEnabled(data.pixel_enabled === true);
       setLastUpdate(new Date());
     } catch (error) {
       const message = error instanceof Error ? error.message : "Erro ao carregar os dados";
@@ -98,11 +103,17 @@ export default function ExtraRendzAdmin() {
       toast.error("Use um link de grupo válido começando com https://");
       return;
     }
+    const cleanPixelId = pixelId.trim();
+    if (!isValidExtraRendzPixelId(cleanPixelId)) {
+      toast.error("Informe um ID de Pixel válido com 5 a 30 números.");
+      return;
+    }
     setSaving(true);
     try {
-      await extraRendzCall({ action: "save_settings", event_date: eventDate, group_link: cleanLink }, true);
+      await extraRendzCall({ action: "save_settings", event_date: eventDate, group_link: cleanLink, pixel_id: cleanPixelId, pixel_enabled: pixelEnabled }, true);
       setGroupLink(cleanLink);
-      toast.success("Data e link do grupo salvos no banco.");
+      setPixelId(cleanPixelId);
+      toast.success("Data, grupo e Pixel salvos no banco.");
       await load(true);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível salvar");
@@ -165,14 +176,13 @@ export default function ExtraRendzAdmin() {
   }
 
   const totals = stats?.totals;
-  const conversion = totals?.visits ? ((totals.leads / totals.visits) * 100).toFixed(1) : "0,0";
   const cards = [
     { label: "Visitas", value: totals?.visits, icon: Eye },
     { label: "Visitantes únicos", value: totals?.unique_visitors, icon: Users },
     { label: "Cadastros", value: totals?.leads, icon: UserCheck },
     { label: "Com computador", value: totals?.with_computer, icon: UserCheck },
     { label: "Links liberados", value: totals?.group_released, icon: ExternalLink },
-    { label: "Conversão", value: `${conversion}%`, icon: CalendarDays },
+    { label: "Sem computador", value: totals ? totals.leads - totals.with_computer : undefined, icon: Users },
   ];
 
   return (
@@ -207,7 +217,7 @@ export default function ExtraRendzAdmin() {
         <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 sm:flex sm:w-fit">
           <Button variant={tab === "cadastros" ? "default" : "ghost"} onClick={() => { setTab("cadastros"); setSearch(""); }}>Cadastros</Button>
           <Button variant={tab === "visitas" ? "default" : "ghost"} onClick={() => { setTab("visitas"); setSearch(""); }}>Visitas</Button>
-          <Button variant={tab === "configuracoes" ? "default" : "ghost"} className="col-span-2" onClick={() => { setTab("configuracoes"); setSearch(""); }}>Data e grupo</Button>
+          <Button variant={tab === "configuracoes" ? "default" : "ghost"} className="col-span-2" onClick={() => { setTab("configuracoes"); setSearch(""); }}>Configurações</Button>
         </div>
 
         {tab !== "configuracoes" && (
@@ -276,7 +286,15 @@ export default function ExtraRendzAdmin() {
               <label className="block text-sm font-bold">Link do grupo do WhatsApp
                 <Input type="url" value={groupLink} onChange={(event) => setGroupLink(event.target.value)} placeholder="https://chat.whatsapp.com/…" className="mt-2 h-12 bg-secondary" />
               </label>
-              <p className="rounded-lg bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">Você pode deixar o link vazio e adicioná-lo depois. Os cadastros continuam sendo salvos; o grupo só é liberado automaticamente para quem tem computador quando há um link configurado.</p>
+              <div className="border-t border-border pt-5">
+                <h3 className="font-extrabold">Pixel da Meta</h3>
+                <p className="mt-1 text-sm text-muted-foreground">O evento Lead é enviado somente após salvar o cadastro de quem tem computador. Quem não tem fica apenas no banco, sem Lead.</p>
+                <label className="mt-4 block text-sm font-bold">ID do Pixel
+                  <Input inputMode="numeric" value={pixelId} onChange={(event) => setPixelId(event.target.value.replace(/\D/g, "").slice(0, 30))} className="mt-2 h-12 bg-secondary" />
+                </label>
+                <label className="mt-4 flex items-center gap-3 text-sm font-semibold"><input type="checkbox" checked={pixelEnabled} onChange={(event) => setPixelEnabled(event.target.checked)} className="h-4 w-4 accent-primary" /> Ativar Pixel nesta página</label>
+              </div>
+              <p className="rounded-lg bg-secondary p-3 text-xs leading-relaxed text-muted-foreground">Você pode deixar o link vazio e adicioná-lo depois. Os cadastros continuam sendo salvos; o grupo só é liberado automaticamente para quem tem computador quando há um link configurado. O Pixel respeita bloqueio regional, recusa e o sinal de privacidade do navegador.</p>
               <Button type="submit" disabled={saving} className="h-12 w-full font-extrabold sm:w-auto sm:px-8">{saving ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />} Salvar no banco</Button>
             </form>
             <aside className="h-fit rounded-xl border border-primary/40 bg-card p-5 text-card-foreground sm:p-6">

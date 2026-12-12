@@ -185,3 +185,11 @@
 - [x] Implementar tabelas e API nativa no PostgreSQL da VPS sem alterar páginas existentes
 - [x] Testar regras, cadastro, configurações e telas desktop/mobile (12 testes e navegador com serviços simulados)
 - [ ] Aplicar migração 036 na VPS e confirmar dados reais (depende do deploy)
+
+## Pixel e filtros Extra Rendz
+- [x] Isolar o Pixel da página e enviar Lead somente após cadastro salvo de quem tem computador
+- [x] Manter todos os cadastros no PostgreSQL e confirmar totais/filtros por dispositivo
+- [x] Adicionar configuração do Pixel no admin e consentimento regional/opt-out sem banner, confirmado pelo usuário
+- [x] Testar envio permitido, bloqueios e jornada no navegador (14 testes; requisições Pixel interceptadas, sem confirmar recebimento Meta)
+- [ ] Aplicar migração 037 na VPS e validar com o banco real (depende do deploy)
+- [ ] Confirmar recebimento e definição de conversão no Gerenciador de Eventos (conta Meta não conectada)

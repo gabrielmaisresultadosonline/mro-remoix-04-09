@@ -2,6 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Globe2, Laptop, Loader2, Monitor, Radio, Users } from "lucide-react";
 import logoMro from "@/assets/logo-mro.png";
 import { extraRendzCall } from "@/lib/extraRendzClient";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  allowExtraRendzAdvertising,
+  hasExtraRendzOptOut,
+  initializeExtraRendzPixel,
+  isExtraRendzLeadEligible,
+  refuseExtraRendzAdvertising,
+  reportExtraRendzLead,
+} from "@/lib/extraRendzPixel";
 import {
   EXTRA_RENDZ_DEFAULT_EVENT_DATE,
   EXTRA_RENDZ_LOGO_URL,
@@ -30,10 +39,20 @@ export default function ExtraRendz() {
   const [groupLink, setGroupLink] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [advertisingRefused, setAdvertisingRefused] = useState(hasExtraRendzOptOut);
   const submitting = useRef(false);
 
   useEffect(() => {
     document.title = "Extra Rendz | Evento online gratuito MRO";
+    void initializeExtraRendzPixel();
+    const syncAdvertisingChoice = () => {
+      const refused = hasExtraRendzOptOut();
+      setAdvertisingRefused(refused);
+      if (refused) window.fbq?.("consent", "revoke");
+      else void initializeExtraRendzPixel();
+    };
+    window.addEventListener("storage", syncAdvertisingChoice);
     void extraRendzCall<{ event_date?: string }>({ action: "public_settings" })
       .then((data) => {
         if (data.event_date && isValidExtraRendzEventDate(data.event_date)) setEventDate(data.event_date);
@@ -55,6 +74,7 @@ export default function ExtraRendz() {
     } catch {
       // Navegação privada pode bloquear armazenamento; o quiz continua funcionando.
     }
+    return () => window.removeEventListener("storage", syncAdvertisingChoice);
   }, []);
 
   const goTo = (next: Step) => {
@@ -94,6 +114,9 @@ export default function ExtraRendz() {
       });
       setGroupLink(hasComputer && typeof data.group_link === "string" ? data.group_link : "");
       setStep(hasComputer ? "final" : "sem-computador");
+      if (isExtraRendzLeadEligible(hasComputer, true)) {
+        void reportExtraRendzLead(crypto.randomUUID());
+      }
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Não conseguimos salvar seu cadastro. Tente novamente.");
     } finally {
@@ -264,8 +287,40 @@ export default function ExtraRendz() {
             </section>
           </div>
         )}
-        <footer className="pt-4 text-center text-[11px] text-muted-foreground">MRO · Mais Resultados Online</footer>
+        <footer className="pt-4 text-center text-[11px] text-muted-foreground">
+          <p>MRO · Mais Resultados Online</p>
+          <button type="button" onClick={() => setPrivacyOpen(true)} className="mt-1 underline decoration-border underline-offset-4 transition hover:text-primary">Privacidade e cookies</button>
+        </footer>
       </div>
+
+      <Dialog open={privacyOpen} onOpenChange={setPrivacyOpen}>
+        <DialogContent className="extrarendz-theme max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl border-border bg-card text-card-foreground">
+          <DialogHeader>
+            <DialogTitle>Privacidade e medição de publicidade</DialogTitle>
+            <DialogDescription className="text-muted-foreground">Você pode mudar sua escolha nesta tela quando quiser.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 text-sm leading-relaxed text-muted-foreground">
+            <p>Seu nome, e-mail e WhatsApp ficam salvos no banco de dados do site para organizar o evento e o contato. Esses dados do formulário não são enviados à Meta.</p>
+            <p>Quando a medição é permitida, a Meta recebe os eventos PageView e Lead para medir e otimizar a publicidade. O Lead é enviado somente depois que o cadastro de quem tem notebook, computador de mesa ou MacBook é salvo com sucesso.</p>
+            <p>O Pixel fica bloqueado nas regiões que exigem consentimento prévio, quando a região não pode ser identificada, após uma recusa e quando o navegador envia um sinal global de privacidade. A recusa registra a data, a versão deste aviso e a região conhecida; os eventos bloqueados não são reenviados depois.</p>
+            {(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true && <p className="font-semibold text-primary">O sinal de privacidade global do seu navegador está ativo e prevalece sobre qualquer escolha.</p>}
+          </div>
+          <button
+            type="button"
+            className="w-full rounded-lg border border-border bg-secondary px-4 py-3 text-sm font-bold text-secondary-foreground transition hover:border-primary"
+            onClick={() => {
+              if (advertisingRefused) {
+                void allowExtraRendzAdvertising().finally(() => setAdvertisingRefused(hasExtraRendzOptOut()));
+              } else {
+                refuseExtraRendzAdvertising();
+                setAdvertisingRefused(true);
+              }
+            }}
+          >
+            {advertisingRefused ? "Permitir medição de anúncios neste navegador" : "Não permitir medição de anúncios"}
+          </button>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
