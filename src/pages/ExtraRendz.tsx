@@ -266,11 +266,14 @@ export default function ExtraRendz() {
                     <p className="mt-3 text-muted-foreground">Obrigado, {form.nome.trim().split(" ")[0]}! Seu lugar no evento foi registrado.</p>
                   </div>
                   {groupLink ? (
-                    <a href={groupLink} target="_blank" rel="noopener noreferrer" className={primaryButton}><Users className="h-5 w-5" /> ENTRAR NO GRUPO DO EVENTO</a>
+                    <div className="space-y-3">
+                      <p className="text-sm text-muted-foreground">Seu cadastro foi salvo. Clique abaixo para entrar no grupo e participar do evento!</p>
+                      <a href={groupLink} target="_blank" rel="noopener noreferrer" className={primaryButton}><Users className="h-5 w-5 shrink-0" /> ENTRAR NO GRUPO DO EVENTO</a>
+                    </div>
                   ) : (
                     <div className="rounded-xl border border-primary/30 bg-primary/10 p-4">
                       <p className="font-bold text-primary">Seu cadastro foi salvo.</p>
-                      <p className="mt-1 text-sm text-muted-foreground">O link do grupo será enviado pelo WhatsApp informado.</p>
+                      <p className="mt-1 text-sm text-muted-foreground">O grupo do evento ainda não foi configurado. Assim que estiver disponível, o botão para participar aparecerá aqui após o cadastro.</p>
                     </div>
                   )}
                   <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><CalendarDays className="h-4 w-4 text-primary" /> {formatExtraRendzEventDate(eventDate)}</p>

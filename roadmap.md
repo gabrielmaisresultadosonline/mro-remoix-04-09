@@ -180,6 +180,9 @@
 - [x] Aplicar confirmação do usuário: vitalício 12×R$100 e anúncio sem juros durante as duas campanhas
 
 ## Evento Extra Rendz
+- [x] Destacar botão imediato do grupo configurado após cadastro e remover promessa de envio por WhatsApp
+- [x] Reforçar reflexos contínuos no botão inicial
+- [x] Conferir confirmação com e sem grupo e reflexos no computador/celular (serviço simulado; 14 testes passaram)
 - [x] Criar /extrarendz com apresentação da live e quiz completo, responsivo e isolado
 - [x] Criar /extrarendz/admin com cadastros, visitas e edição da data e do grupo
 - [x] Implementar tabelas e API nativa no PostgreSQL da VPS sem alterar páginas existentes
