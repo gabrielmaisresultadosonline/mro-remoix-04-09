@@ -178,3 +178,10 @@
 - [x] Exibir 12×R$33 anual e 12×R$100 vitalício com anúncio sem juros, preservando preços à vista, contas e demais páginas
 - [x] Validar datas e preços com 12 testes e conferir página, celular e abertura da compra no navegador
 - [x] Aplicar confirmação do usuário: vitalício 12×R$100 e anúncio sem juros durante as duas campanhas
+
+## Evento Extra Rendz
+- [x] Criar /extrarendz com apresentação da live e quiz completo, responsivo e isolado
+- [x] Criar /extrarendz/admin com cadastros, visitas e edição da data e do grupo
+- [x] Implementar tabelas e API nativa no PostgreSQL da VPS sem alterar páginas existentes
+- [x] Testar regras, cadastro, configurações e telas desktop/mobile (12 testes e navegador com serviços simulados)
+- [ ] Aplicar migração 036 na VPS e confirmar dados reais (depende do deploy)

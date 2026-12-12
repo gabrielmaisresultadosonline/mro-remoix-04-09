@@ -27,6 +27,7 @@ import { handleNativeMroToolLogin } from "./mro-tool-login-native.js";
 import { handleNativeIgOnline } from "./ig-online-native.js";
 import { handleNativeFerramentassVisitors } from "./ferramentass-visitors-native.js";
 import { handleNativeEuroPageAdmin } from "./euro-page-admin-native.js";
+import { handleNativeExtraRendz } from "./extrarendz-native.js";
 import { handleIngless } from "../ingless/api.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -286,6 +287,10 @@ functionsRouter.all("/:name", async (req, res) => {
   }
 
   if (name === "euro-page-admin" && await handleNativeEuroPageAdmin(req, res)) {
+    return;
+  }
+
+  if (name === "extrarendz-api" && await handleNativeExtraRendz(req, res)) {
     return;
   }
 
