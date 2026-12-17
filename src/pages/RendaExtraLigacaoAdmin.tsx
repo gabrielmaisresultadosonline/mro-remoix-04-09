@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { ArrowLeft, Save, Upload, Play, Pause, LogOut, Users, XCircle, BarChart3, RefreshCw } from 'lucide-react';
 
-const DEFAULT_EMAIL = 'mro@gmail.com';
-const DEFAULT_PASSWORD = 'Ga145523@';
 
 interface Lead {
   nome: string;
@@ -41,8 +40,8 @@ const RendaExtraLigacaoAdmin = () => {
     groupLink: 'https://chat.whatsapp.com/KIDNoL8cBlnFrHlifBqU7X',
   });
 
-  const handleLogin = () => {
-    if (loginEmail === DEFAULT_EMAIL && loginPassword === DEFAULT_PASSWORD) {
+  const handleLogin = async () => {
+    if ((await loginAdmin(loginEmail, loginPassword)).success) {
       setIsAuthenticated(true);
       toast.success('Login realizado com sucesso!');
     } else {

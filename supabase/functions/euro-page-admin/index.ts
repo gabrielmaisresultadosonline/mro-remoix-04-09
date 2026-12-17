@@ -10,8 +10,9 @@ const corsHeaders = {
 };
 
 // Mesmas credenciais administrativas usadas pelos demais painéis (validadas só no servidor).
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
+import { resolveMroAdminCredentials } from "../_shared/mro-admin-credentials.ts";
+// Credenciais lidas somente do ambiente do servidor; nunca ficam no código.
+const { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } = resolveMroAdminCredentials();
 const RETENTION_DAYS = 90;
 const GEO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const geoCache = new Map<string, { country: string | null; region: string | null; city: string | null; at: number }>();

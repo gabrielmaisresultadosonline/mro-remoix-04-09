@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { toast } from "sonner";
+import { loginAdmin } from "@/lib/adminConfig";
 import { supabase } from "@/integrations/supabase/client";
 import { Mail, MessageSquare, Phone, User, Calendar, Trash2, Settings, Save } from 'lucide-react';
 import { format } from 'date-fns';
@@ -16,6 +17,7 @@ const CreatorDevAdmin = () => {
   const [isUpdatingEmail, setIsUpdatingEmail] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('');
 
   useEffect(() => {
     const auth = sessionStorage.getItem('creatordev_admin_auth');
@@ -48,10 +50,10 @@ const CreatorDevAdmin = () => {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simple password check as requested "admin" style
-    if (password === 'admin123') { // Replace with a more secure way if needed, but for now this is the requested flow
+    // A senha é conferida somente no servidor.
+    if ((await loginAdmin(email, password)).success) {
       sessionStorage.setItem('creatordev_admin_auth', 'true');
       setIsAuthenticated(true);
       fetchData();
@@ -98,6 +100,16 @@ const CreatorDevAdmin = () => {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin} className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-sm">E-mail</label>
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="bg-white/5 border-white/10"
+                  placeholder="Digite o e-mail admin"
+                />
+              </div>
               <div className="space-y-2">
                 <label className="text-sm">Senha de Acesso</label>
                 <Input 

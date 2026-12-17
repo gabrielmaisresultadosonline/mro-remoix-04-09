@@ -1,12 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { ArrowLeft, Save, Upload, Play, Pause, LogOut } from 'lucide-react';
 
-const DEFAULT_EMAIL = 'mro@gmail.com';
-const DEFAULT_PASSWORD = 'Ga145523@';
 
 const IAVendeMaisAdmin = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -27,8 +26,8 @@ const IAVendeMaisAdmin = () => {
     profileUsername: '@iavendemais',
   });
 
-  const handleLogin = () => {
-    if (loginEmail === DEFAULT_EMAIL && loginPassword === DEFAULT_PASSWORD) {
+  const handleLogin = async () => {
+    if ((await loginAdmin(loginEmail, loginPassword)).success) {
       setIsAuthenticated(true);
       toast.success('Login realizado com sucesso!');
     } else {

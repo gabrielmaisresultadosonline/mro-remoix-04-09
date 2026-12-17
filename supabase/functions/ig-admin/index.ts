@@ -23,7 +23,6 @@ import {
 } from "../_shared/ig-core.ts";
 import {
   CANONICAL_ADMIN_EMAIL,
-  CANONICAL_ADMIN_PASSWORD,
   isMroAdminLogin,
   resolveMroAdminCredentials,
 } from "../_shared/mro-admin-credentials.ts";
@@ -46,7 +45,7 @@ Deno.serve(async (req) => {
   // dos painéis MRO, para o acesso administrativo nunca ficar indisponível.
   const ADMIN_EMAIL = (Deno.env.get("IG_ADMIN_EMAIL") ?? mro.email ?? CANONICAL_ADMIN_EMAIL).toLowerCase();
   const sessionSecret = Deno.env.get("IG_ADMIN_SESSION_SECRET")?.trim() || mro.sessionSecret;
-  const initialPassword = Deno.env.get("IG_ADMIN_INITIAL_PASSWORD")?.trim() || mro.password || CANONICAL_ADMIN_PASSWORD;
+  const initialPassword = Deno.env.get("IG_ADMIN_INITIAL_PASSWORD")?.trim() || mro.password;
 
 
   try {

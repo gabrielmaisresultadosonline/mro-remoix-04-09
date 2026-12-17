@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { loginAdmin } from '@/lib/adminConfig';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,8 +14,6 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import logoMro from '@/assets/logo-mro.png';
 
-const ADMIN_EMAIL = 'mro@gmail.com';
-const ADMIN_PASSWORD = 'Ga145523@';
 const ADMIN_STORAGE_KEY = 'promo33_admin_session';
 
 interface Promo33User {
@@ -47,9 +46,9 @@ export default function Promo33Admin() {
     }
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && password === ADMIN_PASSWORD) {
+    if ((await loginAdmin(email, password)).success) {
       localStorage.setItem(ADMIN_STORAGE_KEY, 'authenticated');
       setIsAuthenticated(true);
       loadUsers();

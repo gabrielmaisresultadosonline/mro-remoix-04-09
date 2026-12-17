@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { loginAdmin, getAdminSessionToken, isAdminLoggedIn } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,8 +8,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { Lock, Mail, AlertCircle, Copy, Trash2, KeyRound, LogOut } from "lucide-react";
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
 const STORAGE_KEY = "tokenia_authenticated";
 
 const SUPABASE_URL = "https://adljdeekwifwcdcgbpit.supabase.co";
@@ -34,7 +33,7 @@ const TokenIA = () => {
   const [description, setDescription] = useState("");
 
   useEffect(() => {
-    if (sessionStorage.getItem(STORAGE_KEY) === "true") setAuthed(true);
+    if (sessionStorage.getItem(STORAGE_KEY) === "true" && isAdminLoggedIn()) setAuthed(true);
   }, []);
 
   const load = async () => {
@@ -43,7 +42,7 @@ const TokenIA = () => {
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` },
-        body: JSON.stringify({ action: "list", admin_password: ADMIN_PASSWORD }),
+        body: JSON.stringify({ action: "list", admin_token: getAdminSessionToken() }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Erro");
@@ -59,9 +58,9 @@ const TokenIA = () => {
     if (authed) load();
   }, [authed]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.trim().toLowerCase() === ADMIN_EMAIL && pwd === ADMIN_PASSWORD) {
+    if ((await loginAdmin(email, pwd)).success) {
       sessionStorage.setItem(STORAGE_KEY, "true");
       setAuthed(true);
     } else setError("Credenciais inválidas");
@@ -76,7 +75,7 @@ const TokenIA = () => {
       const res = await fetch(ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` },
-        body: JSON.stringify({ key: key.trim(), value: value.trim(), description, admin_password: ADMIN_PASSWORD }),
+        body: JSON.stringify({ key: key.trim(), value: value.trim(), description, admin_token: getAdminSessionToken() }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Erro");
@@ -94,7 +93,7 @@ const TokenIA = () => {
     const res = await fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: ANON_KEY, Authorization: `Bearer ${ANON_KEY}` },
-      body: JSON.stringify({ action: "delete", key: k, admin_password: ADMIN_PASSWORD }),
+      body: JSON.stringify({ action: "delete", key: k, admin_token: getAdminSessionToken() }),
     });
     if (res.ok) {
       toast({ title: "Excluído" });

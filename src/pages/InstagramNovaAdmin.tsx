@@ -1,3 +1,4 @@
+import { verifyAdminPassword } from '@/lib/adminConfig';
 import { useState, useEffect, useRef } from "react";
 import { EuroAttemptsBanner } from "@/components/admin/EuroAttemptsBanner";
 import { Button } from "@/components/ui/button";
@@ -1387,7 +1388,7 @@ Participe também do nosso GRUPO DE AVISOS
       if (!pass) return; // Cancelou
       
       // Validar senha
-      if (pass !== loginPassword && pass !== "mroadmin") {
+      if (!(await verifyAdminPassword(pass, loginEmail))) {
         toast.error("Senha incorreta. Reenvio cancelado.");
         return;
       }

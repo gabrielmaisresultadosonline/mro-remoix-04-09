@@ -16,6 +16,7 @@
  *   POST /admin/limits       {user_id, max_streams} (admin)
  */
 import crypto from "node:crypto";
+import { adminSessionSecret, matchesConfiguredAdminLogin } from "../admin-credentials.js";
 import fs from "node:fs";
 import path from "node:path";
 import { spawn, type ChildProcess } from "node:child_process";
@@ -26,9 +27,7 @@ import { env } from "../env.js";
 
 const MAX_PLAYLIST_BYTES = 100 * 1024 * 1024;
 const MAX_VIDEOS = 20;
-const ADMIN_EMAIL = (process.env.MRO_ADMIN_EMAIL?.trim() || "mro@gmail.com").toLowerCase();
-const ADMIN_PASSWORD = process.env.MRO_ADMIN_PASSWORD?.trim() || "Ga145523@";
-const SECRET = process.env.MRO_ADMIN_SESSION_SECRET?.trim() || "mro-admin-session-fallback-secret";
+const SECRET = adminSessionSecret();
 const ROOT = path.join(env.storage.root, "aovivo");
 
 interface Session { kind: "admin" | "user"; userId: string | null; label: string; exp: number }
@@ -197,7 +196,7 @@ aovivoRouter.post("/login", jsonParser, async (req, res) => {
     res.status(400).json({ success: false, error: "Informe usuário/e-mail e senha." }); return;
   }
   const exp = Date.now() + 12 * 60 * 60 * 1000;
-  if (identifier === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+  if (matchesConfiguredAdminLogin(identifier, password)) {
     res.json({ success: true, token: sign({ kind: "admin", userId: null, label: "Admin MRO", exp }), kind: "admin", label: "Admin MRO" });
     return;
   }

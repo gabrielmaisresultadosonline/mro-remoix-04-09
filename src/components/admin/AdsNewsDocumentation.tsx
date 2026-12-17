@@ -108,7 +108,7 @@ const AdsNewsDocumentation = () => {
           <h4 className="font-bold text-white mt-4">Credenciais Admin:</h4>
           <div className="bg-slate-800 rounded-lg p-4">
             <InfoRow label="Email" value="mro@gmail.com" copyable />
-            <InfoRow label="Senha" value="Ga145523@" copyable />
+            <InfoRow label="Senha" value="Definida apenas no servidor (não exibida)" />
           </div>
         </div>
       )

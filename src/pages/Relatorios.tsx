@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { loginAdmin } from '@/lib/adminConfig';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -6,8 +7,6 @@ import { Badge } from "@/components/ui/badge";
 import { Building2, DollarSign, Lock, TrendingUp, Users, BarChart3, Activity } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, AreaChart, Area, PieChart, Pie, Cell } from "recharts";
 
-const CORRECT_EMAIL = "mro@gmail.com";
-const CORRECT_PASSWORD = "Ga145523@";
 
 const empresas = [
   { nome: "Pizzaria Bella Napoli", nicho: "Pizzaria", valor: 600 },
@@ -58,9 +57,9 @@ const Relatorios = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === CORRECT_EMAIL && password === CORRECT_PASSWORD) {
+    if ((await loginAdmin(email, password)).success) {
       setIsAuthenticated(true);
       setError("");
     } else {

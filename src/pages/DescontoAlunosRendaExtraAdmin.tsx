@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,10 +16,6 @@ const DescontoAlunosRendaExtraAdmin = () => {
   const [isActive, setIsActive] = useState(true);
   const [loginData, setLoginData] = useState({ email: "", password: "" });
 
-  const CREDENTIALS = {
-    email: "mro@gmail.com",
-    password: "Ga145523@"
-  };
 
   useEffect(() => {
     const session = localStorage.getItem("desconto_alunos_admin_session");
@@ -46,9 +43,9 @@ const DescontoAlunosRendaExtraAdmin = () => {
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginData.email === CREDENTIALS.email && loginData.password === CREDENTIALS.password) {
+    if ((await loginAdmin(loginData.email, loginData.password)).success) {
       setIsLoggedIn(true);
       localStorage.setItem("desconto_alunos_admin_session", "active");
       fetchSettings();

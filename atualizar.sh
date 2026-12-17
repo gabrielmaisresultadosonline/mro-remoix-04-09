@@ -81,6 +81,13 @@ fi
 DB_PRONTO=false
 if [ -f server/.env ]; then
   set -a; . ./server/.env; set +a
+  # A senha do admin e o segredo das sessões ficam somente no server/.env.
+  # O código não tem mais valor reserva: sem eles o painel não aceita login,
+  # então paramos aqui, antes de publicar, e a versão atual segue no ar.
+  [ -n "${MRO_ADMIN_PASSWORD:-}" ] \
+    || fail "MRO_ADMIN_PASSWORD não está em server/.env. Adicione a linha MRO_ADMIN_PASSWORD=<senha do admin> e rode de novo."
+  [ -n "${MRO_ADMIN_SESSION_SECRET:-}" ] \
+    || fail "MRO_ADMIN_SESSION_SECRET não está em server/.env. Adicione uma linha com um valor longo e aleatório (ex.: openssl rand -hex 32) e rode de novo."
   if [ -n "${DATABASE_URL:-}" ] && command -v psql >/dev/null 2>&1; then
     step "3/7 Aplicando a estrutura do PostgreSQL local"
 

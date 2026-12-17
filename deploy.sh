@@ -66,6 +66,11 @@ done
 [ "$CUTOVER" != true ] || command -v pm2 >/dev/null 2>&1 \
   || fail "PM2 não encontrado. O corte foi bloqueado porque a API ficaria fora do ar."
 [ -f server/.env ] || fail "server/.env não existe. Copie de server/.env.example e preencha."
+# Senha do admin e segredo das sessões existem só no server/.env (sem reserva no código).
+for required_admin_var in MRO_ADMIN_PASSWORD MRO_ADMIN_SESSION_SECRET; do
+  grep -Eq "^${required_admin_var}=.+" server/.env \
+    || fail "${required_admin_var} não está em server/.env. Preencha antes de publicar; sem ele o login do admin é negado."
+done
 install_deno() {
   local arch asset tmp_dir
   case "$(uname -m)" in

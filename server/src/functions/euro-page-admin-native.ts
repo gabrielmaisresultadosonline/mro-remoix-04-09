@@ -1,13 +1,11 @@
 import crypto from "node:crypto";
+import { adminSessionSecret, matchesConfiguredAdminLogin } from "../admin-credentials.js";
 import type { Request, Response } from "express";
 import { adminQuery } from "../db.js";
 import { hasValidAdminSession } from "../admin-session.js";
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
 const RETENTION_DAYS = 90;
 const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
-const FALLBACK_ADMIN_SESSION_SECRET = "mro-admin-session-fallback-secret";
 const GEO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const geoCache = new Map<string, { country: string | null; region: string | null; city: string | null; at: number }>();
 
@@ -196,7 +194,7 @@ function clip(value: unknown, max: number): string | null {
 
 function verifyTokenString(token: string | null | undefined): boolean {
   if (!token) return false;
-  const secret = process.env.MRO_ADMIN_SESSION_SECRET?.trim() || FALLBACK_ADMIN_SESSION_SECRET;
+  const secret = adminSessionSecret();
   const parts = token.trim().split(".");
   if (parts.length !== 2) return false;
   try {
@@ -222,10 +220,7 @@ function isAuthorizedAdmin(req: Request, body: Record<string, unknown>): boolean
   if (hasValidAdminSession(req)) return true;
   const bodyToken = typeof body.admin_token === "string" ? body.admin_token : null;
   if (verifyTokenString(bodyToken)) return true;
-  return (
-    String(body.email || "").trim().toLowerCase() === ADMIN_EMAIL &&
-    String(body.password || "") === ADMIN_PASSWORD
-  );
+  return matchesConfiguredAdminLogin(body.email, body.password);
 }
 
 function extractIp(req: Request): string | null {

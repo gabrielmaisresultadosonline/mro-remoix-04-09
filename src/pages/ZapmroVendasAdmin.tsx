@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,8 +19,6 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
 const MEMBER_LINK = "https://maisresultadosonline.com.br/areademembros";
 const GROUP_LINK = "https://chat.whatsapp.com/JdEHa4jeLSUKTQFCNp7YXi";
 
@@ -82,8 +81,8 @@ export default function ZapmroVendasAdmin() {
     e.preventDefault();
     setLoginLoading(true);
     
-    setTimeout(() => {
-      if (loginEmail === ADMIN_EMAIL && loginPassword === ADMIN_PASSWORD) {
+    setTimeout(async () => {
+      if ((await loginAdmin(loginEmail, loginPassword)).success) {
         setIsAuthenticated(true);
         localStorage.setItem("zapmro_admin_auth", "true");
         toast.success("Login realizado com sucesso!");

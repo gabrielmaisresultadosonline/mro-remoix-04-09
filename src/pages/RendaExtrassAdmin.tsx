@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -7,8 +8,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Loader2, LogOut, RefreshCw, Search, Download, CheckCircle2, XCircle, Trash2, Lock, Unlock } from 'lucide-react';
 
-const ADMIN_EMAIL = 'mro@gmail.com';
-const ADMIN_PASS = 'Ga145523@';
 const SESSION_KEY = 'renda-extrass:admin-session';
 
 type Lead = {
@@ -60,9 +59,9 @@ const RendaExtrassAdmin = () => {
     if (authed) load();
   }, [authed]);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email.trim().toLowerCase() === ADMIN_EMAIL && password === ADMIN_PASS) {
+    if ((await loginAdmin(email, password)).success) {
       sessionStorage.setItem(SESSION_KEY, '1');
       setAuthed(true);
       toast.success('Bem-vindo!');

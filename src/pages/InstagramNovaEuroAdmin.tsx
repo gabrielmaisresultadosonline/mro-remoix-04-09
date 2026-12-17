@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { loginAdmin, getAdminSessionToken, isAdminLoggedIn } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,8 +48,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
 
 // Configurações do template de mensagem
 const MEMBER_LINK = "https://maisresultadosonline.com.br/instagram";
@@ -136,7 +135,7 @@ export default function InstagramNovaEuroAdmin() {
   // Check if already authenticated
   useEffect(() => {
     const auth = localStorage.getItem("mro_euro_admin_auth");
-    if (auth === "true") {
+    if (auth === "true" && isAdminLoggedIn()) {
       setIsAuthenticated(true);
       loadOrders();
     }
@@ -163,8 +162,8 @@ export default function InstagramNovaEuroAdmin() {
     e.preventDefault();
     setLoginLoading(true);
 
-    setTimeout(() => {
-      if (loginEmail === ADMIN_EMAIL && loginPassword === ADMIN_PASSWORD) {
+    setTimeout(async () => {
+      if ((await loginAdmin(loginEmail, loginPassword)).success) {
         localStorage.setItem("mro_euro_admin_auth", "true");
         setIsAuthenticated(true);
         loadOrders();
@@ -190,7 +189,7 @@ export default function InstagramNovaEuroAdmin() {
     setLoading(true);
     try {
       const { data: res, error: fnErr } = await supabase.functions.invoke("euro-page-admin", {
-        body: { action: "list_orders", email: ADMIN_EMAIL, password: ADMIN_PASSWORD },
+        body: { action: "list_orders", admin_token: getAdminSessionToken() },
       });
       const error = fnErr || (res?.success ? null : new Error(res?.error || "Erro"));
       const data = (res?.orders || []) as EuroOrder[];
@@ -470,7 +469,7 @@ ${GROUP_LINK}`;
     
     try {
       const { data: delRes, error: delErr } = await supabase.functions.invoke("euro-page-admin", {
-        body: { action: "delete_order", email: ADMIN_EMAIL, password: ADMIN_PASSWORD, id: order.id },
+        body: { action: "delete_order", admin_token: getAdminSessionToken(), id: order.id },
       });
       const error = delErr || (delRes?.success ? null : new Error(delRes?.error || "Erro"));
 
@@ -812,7 +811,7 @@ ${GROUP_LINK}`;
           </div>
         </div>
 
-        <EuroPageManager creds={{ email: ADMIN_EMAIL, password: ADMIN_PASSWORD }} />
+        <EuroPageManager creds={{ admin_token: getAdminSessionToken() ?? undefined }} />
 
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">

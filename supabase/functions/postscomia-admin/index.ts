@@ -7,8 +7,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
+import { resolveMroAdminCredentials } from "../_shared/mro-admin-credentials.ts";
+// Credenciais lidas somente do ambiente do servidor; nunca ficam no código.
+const { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } = resolveMroAdminCredentials();
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {

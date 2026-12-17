@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import type { Request } from 'express';
+import { adminSessionSecret } from './admin-credentials.js';
 
 interface AdminSessionPayload {
   email?: string;
@@ -15,15 +16,12 @@ function decodeBase64Url(value: string): Buffer {
   return Buffer.from(value.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
 }
 
-/** Mesmo fallback usado em supabase/functions/_shared/mro-admin-credentials.ts. */
-const FALLBACK_ADMIN_SESSION_SECRET = 'mro-admin-session-fallback-secret';
-
 /** Emite uma sessão compatível com as Edge Functions administrativas. */
 export function createAdminSession(email: string, scope = 'mro-main-admin'): {
   token: string;
   expiresAt: number;
 } {
-  const secret = process.env.MRO_ADMIN_SESSION_SECRET?.trim() || FALLBACK_ADMIN_SESSION_SECRET;
+  const secret = adminSessionSecret();
   const expiresAt = Date.now() + 12 * 60 * 60 * 1000;
   const payload = Buffer.from(JSON.stringify({ email, scope, exp: expiresAt }), 'utf8');
   const signature = crypto.createHmac('sha256', secret).update(payload).digest();
@@ -32,7 +30,7 @@ export function createAdminSession(email: string, scope = 'mro-main-admin'): {
 
 /** Valida o mesmo token HMAC emitido pela função lovablack-api. */
 export function hasValidAdminSession(req: Request): boolean {
-  const secret = process.env.MRO_ADMIN_SESSION_SECRET?.trim() || FALLBACK_ADMIN_SESSION_SECRET;
+  const secret = adminSessionSecret();
   const token = req.header('x-admin-token')?.trim();
   if (!token) return false;
 

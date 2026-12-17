@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isMroAdminLogin } from "../_shared/mro-admin-credentials.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
@@ -94,7 +95,7 @@ serve(async (req) => {
 
     if (action === "login") {
       const { email, password } = body as any;
-      if (email === "mro@gmail.com" && password === "Ga145523@") {
+      if (isMroAdminLogin(email, password)) {
         return json({ success: true, token: "zapzap-admin-" + Date.now() });
       }
       return json({ success: false, error: "Credenciais inválidas" }, 401);

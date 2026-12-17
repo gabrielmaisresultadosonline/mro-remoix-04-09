@@ -8,8 +8,9 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
+import { resolveMroAdminCredentials } from "../_shared/mro-admin-credentials.ts";
+// Credenciais lidas somente do ambiente do servidor; nunca ficam no código.
+const { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } = resolveMroAdminCredentials();
 const DISCOUNT_PATH = "/descontoalunosrendaextrasss";
 const VIDEO_DISCOUNT_PATH = "/rendaextradesconto";
 const buildDiscountLink = (token: string, source?: string | null) => {

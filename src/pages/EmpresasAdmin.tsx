@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,8 +15,6 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
 
 interface Lead {
   id: string;
@@ -81,9 +80,9 @@ const EmpresasAdmin = () => {
     if (sessionStorage.getItem("empresas-admin-auth") === "1") setAuth(true);
   }, []);
 
-  const login = (e: React.FormEvent) => {
+  const login = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+    if ((await loginAdmin(email, password)).success) {
       sessionStorage.setItem("empresas-admin-auth", "1");
       setAuth(true);
     } else toast.error("Credenciais inválidas");

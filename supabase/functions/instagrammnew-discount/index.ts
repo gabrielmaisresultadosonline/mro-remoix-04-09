@@ -8,8 +8,9 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
+import { resolveMroAdminCredentials } from "../_shared/mro-admin-credentials.ts";
+// Credenciais lidas somente do ambiente do servidor; nunca ficam no código.
+const { email: ADMIN_EMAIL, password: ADMIN_PASSWORD } = resolveMroAdminCredentials();
 const SITE_URL = "https://maisresultadosonline.com.br";
 const PAGE_PATH = "/instagrammnew";
 const CRON_SECRET = "instagrammnew-cron-2026-secure";

@@ -28,6 +28,7 @@ import { getSession, updateAnalysis, clearStrategies } from '@/lib/storage';
 import { syncSessionToPersistent, persistProfileData, clearPersistedStrategyDates } from '@/lib/persistentStorage';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { verifyAdminPassword } from '@/lib/adminConfig';
 import { dashboardTutorial, strategyTutorial } from '@/hooks/useTutorial';
 
 interface UserHeaderProps {
@@ -37,13 +38,12 @@ interface UserHeaderProps {
   activeTab?: string;
 }
 
-const ADMIN_PASSWORD = 'Ga145523@';
-
 export const UserHeader = ({ onLogout, onReanalysisComplete, tutorial, activeTab }: UserHeaderProps) => {
   const user = getCurrentUser();
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [showEmailModal, setShowEmailModal] = useState(false);
   const [adminPassword, setAdminPassword] = useState('');
+  const [adminEmail, setAdminEmail] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [nicheInput, setNicheInput] = useState('');
   const [isReanalyzing, setIsReanalyzing] = useState(false);
@@ -62,8 +62,8 @@ export const UserHeader = ({ onLogout, onReanalysisComplete, tutorial, activeTab
     }
   };
 
-  const handleAdminAccess = () => {
-    if (adminPassword === ADMIN_PASSWORD) {
+  const handleAdminAccess = async () => {
+    if (await verifyAdminPassword(adminPassword, adminEmail)) {
       setIsAuthenticated(true);
       setPasswordError(false);
     } else {
@@ -305,6 +305,19 @@ export const UserHeader = ({ onLogout, onReanalysisComplete, tutorial, activeTab
               </div>
               
               <div className="space-y-2">
+                <label className="text-sm font-medium">E-mail Admin</label>
+                <Input
+                  type="email"
+                  placeholder="Digite o e-mail de admin"
+                  value={adminEmail}
+                  onChange={(e) => {
+                    setAdminEmail(e.target.value);
+                    setPasswordError(false);
+                  }}
+                />
+              </div>
+
+              <div className="space-y-2">
                 <label className="text-sm font-medium">Senha Admin</label>
                 <Input
                   type="password"
@@ -318,7 +331,7 @@ export const UserHeader = ({ onLogout, onReanalysisComplete, tutorial, activeTab
                   className={passwordError ? 'border-red-500' : ''}
                 />
                 {passwordError && (
-                  <p className="text-xs text-red-500">Senha incorreta!</p>
+                  <p className="text-xs text-red-500">E-mail ou senha incorretos!</p>
                 )}
               </div>
 

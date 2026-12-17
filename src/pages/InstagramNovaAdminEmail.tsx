@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,8 +36,6 @@ import { Label } from "@/components/ui/label";
 import WhatsAppMigrationBroadcast from "@/components/admin/WhatsAppMigrationBroadcast";
 import { MessageCircle } from "lucide-react";
 
-const ADMIN_EMAIL = "mro@gmail.com";
-const ADMIN_PASSWORD = "Ga145523@";
 
 interface UserEmail {
   id: string;
@@ -242,7 +241,7 @@ export default function InstagramNovaAdminEmail() {
     
     await new Promise(r => setTimeout(r, 500));
     
-    if (loginEmail === ADMIN_EMAIL && loginPassword === ADMIN_PASSWORD) {
+    if ((await loginAdmin(loginEmail, loginPassword)).success) {
       setIsAuthenticated(true);
       localStorage.setItem("mro_admin_email_auth", "true");
       toast.success("Login realizado com sucesso!");

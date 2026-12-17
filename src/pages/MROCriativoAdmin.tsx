@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { loginAdmin } from '@/lib/adminConfig';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,9 +23,9 @@ const MROCriativoAdmin = () => {
     setSettings(data.settings);
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === "mro@gmail.com" && password === "Ga145523@") {
+    if ((await loginAdmin(email, password)).success) {
       setIsAuthenticated(true);
       toast.success("Bem-vindo, Administrador!");
     } else {

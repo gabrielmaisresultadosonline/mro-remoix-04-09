@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { getAdminSessionToken } from '@/lib/adminConfig';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,8 +8,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { KeyRound, Trash2, RefreshCw, Loader2 } from 'lucide-react';
-
-const ADMIN_PASSWORD = 'Ga145523@';
 
 interface TokenRow {
   key: string;
@@ -31,7 +30,7 @@ const TokensPanel: React.FC = () => {
 
   const call = useCallback(async (payload: Record<string, unknown>) => {
     const { data, error } = await supabase.functions.invoke('api-token', {
-      body: { ...payload, admin_password: ADMIN_PASSWORD },
+      body: { ...payload, admin_token: getAdminSessionToken() },
     });
     if (error) throw new Error(error.message || 'Falha na requisição');
     const result = data as { error?: string } | null;

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { adminSessionSecret } from "../admin-credentials.js";
 import type { Request, Response } from "express";
 import { adminQuery } from "../db.js";
 import { hasValidAdminSession } from "../admin-session.js";
@@ -11,7 +12,6 @@ const VALID_EVENTS = new Set([
   "site_whatsapp",
 ]);
 
-const FALLBACK_ADMIN_SESSION_SECRET = "mro-admin-session-fallback-secret";
 const GEO_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const geoCache = new Map<string, { country: string | null; region: string | null; city: string | null; at: number }>();
 
@@ -54,7 +54,7 @@ function clip(value: unknown, max: number): string | null {
 
 function verifyTokenString(token: string | null | undefined): boolean {
   if (!token) return false;
-  const secret = process.env.MRO_ADMIN_SESSION_SECRET?.trim() || FALLBACK_ADMIN_SESSION_SECRET;
+  const secret = adminSessionSecret();
   const parts = token.trim().split(".");
   if (parts.length !== 2) return false;
   try {

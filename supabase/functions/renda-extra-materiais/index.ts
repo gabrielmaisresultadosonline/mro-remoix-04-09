@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isMroAdminLogin } from "../_shared/mro-admin-credentials.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -33,7 +34,7 @@ serve(async (req) => {
     }
 
     // Admin actions require auth
-    if (email !== 'mro@gmail.com' || password !== 'Ga145523@') {
+    if (!isMroAdminLogin(email, password)) {
       return new Response(JSON.stringify({ success: false, error: 'Credenciais inválidas' }), {
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401,
       });

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { loginAdmin } from '@/lib/adminConfig';
 import { TutorialModule, ModuleContent, ModuleVideo, ModuleText, ModuleButton, ModuleSection, ModuleColor, getYoutubeThumbnail, loadModulesFromCloud } from '@/lib/adminConfig';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,8 +7,6 @@ import { Play, X, ChevronLeft, ChevronRight, Type, Loader2, ExternalLink, Gift, 
 import { toast } from 'sonner';
 import ModuleManager from '@/components/admin/ModuleManager';
 
-const ADMIN_EMAIL = 'mro@gmail.com';
-const ADMIN_PASSWORD = 'Ga145523@';
 
 const moduleColorClasses: Record<ModuleColor, { border: string; bg: string; accent: string }> = {
   default: { border: 'border-border', bg: 'bg-card', accent: 'bg-muted' },
@@ -55,8 +54,8 @@ export const EstruturaTutoriais = ({ onBack }: EstruturaTutoriaisProps) => {
     loadData();
   }, []);
 
-  const handleAdminLogin = () => {
-    if (adminEmail === ADMIN_EMAIL && adminPass === ADMIN_PASSWORD) {
+  const handleAdminLogin = async () => {
+    if ((await loginAdmin(adminEmail, adminPass)).success) {
       setIsAdmin(true);
       setShowAdminLogin(false);
       toast.success('Admin autenticado!');

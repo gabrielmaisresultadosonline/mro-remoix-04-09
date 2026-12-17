@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { loginAdmin } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -128,9 +129,9 @@ export default function VenderAdmin() {
     checkAuth();
   }, []);
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (adminAuth.email === 'mro@gmail.com' && adminAuth.password === 'Ga145523@') {
+    if ((await loginAdmin(adminAuth.email, adminAuth.password)).success) {
       setIsLoggedIn(true);
       localStorage.setItem('vender_admin_auth', 'true');
       fetchData();

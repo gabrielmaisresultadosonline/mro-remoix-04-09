@@ -897,6 +897,27 @@ export const loginAdmin = async (email: string, password: string): Promise<{ suc
   }
 };
 
+// Confere a senha do admin no servidor sem criar nem trocar a sessão atual.
+// Usado em confirmações (ex.: reenvio protegido); nada é comparado no navegador.
+export const verifyAdminPassword = async (password: string, email?: string): Promise<boolean> => {
+  let adminEmail = (email || '').trim();
+  if (!adminEmail) {
+    try {
+      const session = JSON.parse(localStorage.getItem('mro_admin_session') || '{}') as { email?: unknown };
+      if (typeof session.email === 'string') adminEmail = session.email;
+    } catch { /* sem sessão salva */ }
+  }
+  if (!adminEmail || !password) return false;
+  try {
+    const { data, error } = await supabase.functions.invoke('lovablack-api', {
+      body: { action: 'admin_login', email: adminEmail, password },
+    });
+    return !error && data?.success === true && Boolean(data?.token);
+  } catch {
+    return false;
+  }
+};
+
 // Logout admin - clears localStorage session
 export const logoutAdmin = async (): Promise<void> => {
   localStorage.removeItem('mro_admin_session');

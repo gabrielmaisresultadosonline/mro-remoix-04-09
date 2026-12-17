@@ -8,7 +8,8 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
 
-const ADMIN_PASSWORD = "Ga145523@";
+import { isAdminRequest } from "../_shared/require-admin.ts";
+import { isMroAdminPassword } from "../_shared/mro-admin-credentials.ts";
 
 const supabase = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -48,7 +49,9 @@ Deno.serve(async (req) => {
     if (req.method === "POST") {
       const body = await req.json();
       const { key, value, description, admin_password, action } = body || {};
-      if (admin_password !== ADMIN_PASSWORD) {
+      // Sessão administrativa emitida pelo servidor; a senha digitada só é
+      // aceita por compatibilidade e é comparada com o valor do ambiente.
+      if (!(await isAdminRequest(req, body)) && !isMroAdminPassword(admin_password)) {
         return new Response(JSON.stringify({ error: "unauthorized" }), {
           status: 401,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
