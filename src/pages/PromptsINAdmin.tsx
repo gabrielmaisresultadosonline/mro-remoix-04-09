@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { savePanelAdminToken } from "@/lib/adminRequestToken";
 import { Users, Layers, LogOut, RefreshCw, Search, ShoppingCart, CheckCircle, Clock, XCircle, Trash2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -67,6 +68,7 @@ const PromptsINAdmin = () => {
     e.preventDefault();
     const data = await callAdmin('login', { email, password });
     if (data.success) {
+      savePanelAdminToken("promptsin-admin", data.admin_token, data.expires_at);
       setIsAuth(true);
       toast.success("Login successful!");
     } else {

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { savePanelAdminToken } from "@/lib/adminRequestToken";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,7 @@ const LicencaAdmin = () => {
         toast.error(data?.error || "Erro ao fazer login");
         return;
       }
+      savePanelAdminToken("license-admin", data?.admin_token, data?.expires_at);
       setIsLoggedIn(true);
       toast.success("Login realizado!");
       fetchLicenses();

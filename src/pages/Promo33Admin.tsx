@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { loginAdmin } from '@/lib/adminConfig';
+import { loginAdmin, isAdminLoggedIn } from '@/lib/adminConfig';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,7 +40,7 @@ export default function Promo33Admin() {
 
   useEffect(() => {
     const adminSession = localStorage.getItem(ADMIN_STORAGE_KEY);
-    if (adminSession === 'authenticated') {
+    if (adminSession === 'authenticated' && isAdminLoggedIn()) {
       setIsAuthenticated(true);
       loadUsers();
     }

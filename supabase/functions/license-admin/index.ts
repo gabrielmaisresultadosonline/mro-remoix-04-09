@@ -1,8 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 function generateLicenseKey(): string {
@@ -47,9 +48,15 @@ Deno.serve(async (req) => {
         });
       }
 
-      return new Response(JSON.stringify({ success: true }), {
+      const session = await issuePanelAdminToken(email, "license-admin");
+      return new Response(JSON.stringify({ success: true, admin_token: session.token, expires_at: session.expires_at }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    // A validação usada pela extensão continua pública; o gerenciamento exige login.
+    if (action !== "validate" && !(await isPanelAdminRequest(req, "license-admin"))) {
+      return adminDenied(corsHeaders);
     }
 
     // CREATE LICENSE

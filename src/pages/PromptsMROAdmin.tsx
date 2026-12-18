@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { savePanelAdminToken } from "@/lib/adminRequestToken";
 import { Upload, Trash2, Eye, EyeOff, Users, Layers, LogOut, RefreshCw, Search, AlertTriangle, Filter, ShoppingCart, CheckCircle, Clock, XCircle, Copy, Loader2, Pencil, Save, X, Image, Mail, Send } from "lucide-react";
 import JSZip from "jszip";
 import * as pdfjsLib from "pdfjs-dist";
@@ -162,6 +163,7 @@ const PromptsMROAdmin = () => {
     e.preventDefault();
     const data = await callAdmin('login', { email, password });
     if (data.success) {
+      savePanelAdminToken("prompts-mro-admin", data.admin_token, data.expires_at);
       setIsAuth(true);
       toast.success("Login realizado!");
     } else {

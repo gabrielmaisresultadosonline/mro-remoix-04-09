@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
 };
 
 serve(async (req) => {
@@ -31,8 +32,12 @@ serve(async (req) => {
       if (!settings || settings.admin_email !== email || settings.admin_password !== password) {
         return new Response(JSON.stringify({ error: 'Credenciais inválidas' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
-      return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      const session = await issuePanelAdminToken(email, "prompts-mro-admin");
+      return new Response(JSON.stringify({ success: true, admin_token: session.token, expires_at: session.expires_at }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
+
+    // Todas as demais ações são do painel: exigem a sessão emitida no login.
+    if (!(await isPanelAdminRequest(req, "prompts-mro-admin"))) return adminDenied(corsHeaders);
 
     // Upload single image to storage
     if (action === 'upload-image') {

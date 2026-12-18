@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import "./index.css";
+import { installAdminTokenFetch } from "./lib/adminRequestToken";
 import "@fontsource/archivo-black/400.css";
 import "@fontsource/hind/400.css";
 import "@fontsource/hind/600.css";
@@ -8,6 +9,9 @@ import "@fontsource/sora/800.css";
 import "@fontsource/manrope/400.css";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/700.css";
+
+// Anexa a sessão de administrador às chamadas dos serviços protegidos.
+installAdminTokenFetch();
 
 const rootElement = document.getElementById("root");
 

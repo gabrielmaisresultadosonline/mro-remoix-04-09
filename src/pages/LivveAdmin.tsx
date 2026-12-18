@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { savePanelAdminToken, resolveAdminTokenFor, clearPanelAdminToken } from "@/lib/adminRequestToken";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -127,6 +128,7 @@ const LiveAdmin = () => {
         body: { action: "login", email, password },
       });
       if (data?.success) {
+        savePanelAdminToken("livve-admin", data.admin_token, data.expires_at);
         setAuthenticated(true);
         sessionStorage.setItem("live_admin_auth", "true");
       } else {
@@ -140,7 +142,7 @@ const LiveAdmin = () => {
   };
 
   useEffect(() => {
-    if (sessionStorage.getItem("live_admin_auth") === "true") {
+    if (sessionStorage.getItem("live_admin_auth") === "true" && resolveAdminTokenFor("livve-admin")) {
       setAuthenticated(true);
     }
   }, []);
@@ -463,7 +465,7 @@ const LiveAdmin = () => {
           <Button variant={tab === "settings" ? "default" : "ghost"} size="sm" onClick={() => setTab("settings")}>
             <Settings className="w-4 h-4 mr-1" /> Config
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => { sessionStorage.removeItem("live_admin_auth"); setAuthenticated(false); }}>
+          <Button variant="ghost" size="sm" onClick={() => { sessionStorage.removeItem("live_admin_auth"); clearPanelAdminToken("livve-admin"); setAuthenticated(false); }}>
             <LogOut className="w-4 h-4" />
           </Button>
         </div>

@@ -11,7 +11,7 @@
  * Nenhuma senha volta para o navegador e nenhuma senha trafega novamente.
  */
 
-import { verifyAdminSessionToken } from "./admin-session.ts";
+import { createAdminSessionToken, verifyAdminSessionToken } from "./admin-session.ts";
 import { resolveMroAdminCredentials } from "./mro-admin-credentials.ts";
 
 /** Escopos emitidos hoje pelos painéis administrativos. */
@@ -71,4 +71,51 @@ export async function isAdminRequest(
   scopes: readonly string[] = ADMIN_SCOPES,
 ): Promise<boolean> {
   return (await resolveAdminSession(req, body, scopes)) !== null;
+}
+
+/**
+ * Chamadas internas entre funções (webhooks que disparam e-mails, por exemplo)
+ * se identificam com a service key do próprio servidor, que nunca vai ao navegador.
+ */
+export function isServiceRequest(req: Request): boolean {
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim();
+  if (!serviceKey) return false;
+  const bearer = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") ?? "")?.[1]?.trim();
+  return Boolean(bearer) && bearer === serviceKey;
+}
+
+const PANEL_SESSION_TTL_MS = 12 * 60 * 60 * 1000;
+
+/** Escopo de um painel com login próprio (senha salva nas configurações dele). */
+export function panelScope(panel: string): string {
+  return `panel:${panel}`;
+}
+
+/**
+ * Emite a sessão de um painel com login próprio. O escopo é restrito ao
+ * painel, então a senha de um painel nunca abre os demais nem o /admin.
+ */
+export async function issuePanelAdminToken(
+  email: string,
+  panel: string,
+): Promise<{ token: string; expires_at: number }> {
+  const { sessionSecret } = resolveMroAdminCredentials();
+  const expires_at = Date.now() + PANEL_SESSION_TTL_MS;
+  const token = await createAdminSessionToken(
+    { email: String(email || "admin").toLowerCase(), scope: panelScope(panel), exp: expires_at },
+    sessionSecret,
+  );
+  return { token, expires_at };
+}
+
+/** Aceita a sessão do próprio painel ou a sessão administrativa geral. */
+export function isPanelAdminRequest(req: Request, panel: string): Promise<boolean> {
+  return isAdminRequest(req, null, [...ADMIN_SCOPES, panelScope(panel)]);
+}
+
+export function adminDenied(corsHeaders: Record<string, string>): Response {
+  return new Response(
+    JSON.stringify({ success: false, error: "Não autorizado. Faça login novamente." }),
+    { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
 }

@@ -3,9 +3,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const log = (m: string, d?: unknown) =>
@@ -67,6 +68,9 @@ function buildHtml(campaign: string, nome: string, groupLink: string) {
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  // Serviço administrativo: exige a sessão emitida pelo servidor.
+  if (!(await isAdminRequest(req, null))) return adminDenied(corsHeaders);
 
   try {
     const supabase = createClient(

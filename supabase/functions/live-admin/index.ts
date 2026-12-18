@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 serve(async (req) => {
@@ -82,10 +83,14 @@ serve(async (req) => {
         });
       }
 
-      return new Response(JSON.stringify({ success: true }), {
+      const session = await issuePanelAdminToken(email, "live-admin");
+      return new Response(JSON.stringify({ success: true, admin_token: session.token, expires_at: session.expires_at }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // Daqui para baixo só ações do painel: exigem a sessão emitida no login.
+    if (!(await isPanelAdminRequest(req, "live-admin"))) return adminDenied(corsHeaders);
 
     if (action === "createLive") {
       const { title, video_url, fake_viewers_min, fake_viewers_max, whatsapp_group_link, cta_title, cta_description, cta_button_text, cta_button_link } = params;

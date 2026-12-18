@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
 };
 
 const callAdmin = async (supabase: any, action: string, req: Request) => {
@@ -17,7 +18,8 @@ const callAdmin = async (supabase: any, action: string, req: Request) => {
     if (!settings || email !== settings.admin_email || password !== settings.admin_password) {
       return { error: 'Invalid credentials' };
     }
-    return { success: true };
+    const session = await issuePanelAdminToken(email, "promptsin-admin");
+    return { success: true, admin_token: session.token, expires_at: session.expires_at };
   }
 
   // Get users
@@ -113,6 +115,9 @@ serve(async (req) => {
     if (!action) {
       return new Response(JSON.stringify({ error: 'No action provided' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
+
+    // Fora o login, toda ação é do painel e exige a sessão emitida por ele.
+    if (action !== 'login' && !(await isPanelAdminRequest(req, "promptsin-admin"))) return adminDenied(corsHeaders);
 
     const result = await callAdmin(supabase, action, req);
     return new Response(JSON.stringify(result), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

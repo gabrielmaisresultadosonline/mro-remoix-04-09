@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loginAdmin } from '@/lib/adminConfig';
+import { loginAdmin, isAdminLoggedIn } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -77,7 +77,7 @@ const EmpresasAdmin = () => {
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    if (sessionStorage.getItem("empresas-admin-auth") === "1") setAuth(true);
+    if (sessionStorage.getItem("empresas-admin-auth") === "1" && isAdminLoggedIn()) setAuth(true);
   }, []);
 
   const login = async (e: React.FormEvent) => {

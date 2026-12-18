@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { loginAdmin } from '@/lib/adminConfig';
+import { loginAdmin, isAdminLoggedIn } from '@/lib/adminConfig';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -117,7 +117,7 @@ export default function VenderAdmin() {
   useEffect(() => {
     const checkAuth = () => {
       const saved = localStorage.getItem('vender_admin_auth');
-      if (saved === 'true') {
+      if (saved === 'true' && isAdminLoggedIn()) {
         setIsLoggedIn(true);
         fetchData();
         fetchSettings();
