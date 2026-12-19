@@ -281,8 +281,8 @@ async function sendProConfirmationEmail(email: string, name: string, password: s
         <p style="text-align:center;color:#ccc;font-size:16px;">Seu plano <strong style="color:#22c55e;">${planLabel}</strong> foi ativado com sucesso!</p>
         <div style="background:#111;padding:20px;border-radius:12px;margin:20px 0;border:1px solid #22c55e33;">
           <p style="margin:8px 0;"><strong style="color:#22c55e;">👤 Nome:</strong> ${escapeHtml(name)}</p>
-          <p style="margin:8px 0;"><strong style="color:#22c55e;">📧 E-mail:</strong> ${email}</p>
-          <p style="margin:8px 0;"><strong style="color:#22c55e;">🔑 Senha:</strong> ${password}</p>
+          <p style="margin:8px 0;"><strong style="color:#22c55e;">📧 E-mail:</strong> ${escapeHtml(email)}</p>
+          <p style="margin:8px 0;"><strong style="color:#22c55e;">🔑 Senha:</strong> ${escapeHtml(password)}</p>
           <p style="margin:8px 0;"><strong style="color:#22c55e;">⭐ Plano:</strong> ${planLabel} - Acesso Ilimitado por ${planDuration}</p>
         </div>
         <div style="text-align:center;margin:24px 0;">
