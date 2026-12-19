@@ -1,3 +1,4 @@
+import { savePanelAdminToken, resolveAdminTokenFor, clearPanelAdminToken } from "@/lib/adminRequestToken";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,7 +66,8 @@ const InteligenciaFotosAdmin = () => {
 
   useEffect(() => {
     const adminAuth = sessionStorage.getItem("inteligencia_fotos_admin");
-    if (adminAuth) {
+    // Sem a sessão emitida pelo servidor o painel pede o login de novo.
+    if (adminAuth && resolveAdminTokenFor("inteligencia-fotos-manage")) {
       setIsAuthenticated(true);
       loadData();
     } else {
@@ -90,6 +92,7 @@ const InteligenciaFotosAdmin = () => {
         throw new Error(data?.error || "Credenciais inválidas");
       }
 
+      savePanelAdminToken("inteligencia-fotos-manage", data.admin_token, data.expires_at);
       sessionStorage.setItem("inteligencia_fotos_admin", "true");
       setIsAuthenticated(true);
       loadData();
@@ -289,6 +292,7 @@ const InteligenciaFotosAdmin = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem("inteligencia_fotos_admin");
+    clearPanelAdminToken("inteligencia-fotos-manage");
     setIsAuthenticated(false);
   };
 

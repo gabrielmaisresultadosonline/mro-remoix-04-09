@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { escapeHtml } from "../_shared/email-encode.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
@@ -279,7 +280,7 @@ async function sendProConfirmationEmail(email: string, name: string, password: s
         <h1 style="color:#22c55e;text-align:center;font-size:24px;">🎉 Pagamento Confirmado!</h1>
         <p style="text-align:center;color:#ccc;font-size:16px;">Seu plano <strong style="color:#22c55e;">${planLabel}</strong> foi ativado com sucesso!</p>
         <div style="background:#111;padding:20px;border-radius:12px;margin:20px 0;border:1px solid #22c55e33;">
-          <p style="margin:8px 0;"><strong style="color:#22c55e;">👤 Nome:</strong> ${name}</p>
+          <p style="margin:8px 0;"><strong style="color:#22c55e;">👤 Nome:</strong> ${escapeHtml(name)}</p>
           <p style="margin:8px 0;"><strong style="color:#22c55e;">📧 E-mail:</strong> ${email}</p>
           <p style="margin:8px 0;"><strong style="color:#22c55e;">🔑 Senha:</strong> ${password}</p>
           <p style="margin:8px 0;"><strong style="color:#22c55e;">⭐ Plano:</strong> ${planLabel} - Acesso Ilimitado por ${planDuration}</p>

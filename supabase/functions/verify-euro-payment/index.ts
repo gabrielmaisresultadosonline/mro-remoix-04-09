@@ -1,11 +1,12 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { fulfillEuroOrder } from "../_shared/euro-fulfillment.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const log = (step: string, details?: unknown) => {
@@ -69,6 +70,11 @@ serve(async (req) => {
     const { session_id, order_id, manual_approve } = body;
     
     log("Request body received", { session_id, order_id, manual_approve });
+
+    // Aprovar manualmente libera acesso pago: só o administrador logado.
+    if (manual_approve === true && !(await isAdminRequest(req, body))) {
+      return adminDenied(corsHeaders);
+    }
 
     if (!session_id && !order_id) {
       return new Response(

@@ -1,10 +1,11 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { callTextAi, recordAiGeneration, resolveTextAiKey } from "../_shared/ai-text.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
 };
 
 const supabase = createClient(
@@ -86,6 +87,10 @@ serve(async (req) => {
 
     // CRM CRM Strategy branch
     if (contactId) {
+      // Estratégia de contato do CRM: só o administrador logado ou o próprio servidor.
+      if (!isServiceRequest(req) && !(await isAdminRequest(req, null))) {
+        return adminDenied(corsHeaders);
+      }
       console.log('Gerando estratégia para CRM contact:', contactId);
       
       const { data: contact } = await supabase

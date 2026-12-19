@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
 };
 
 serve(async (req) => {
@@ -24,6 +25,11 @@ serve(async (req) => {
     // Admin data is stored as a single file
     const filePath = 'admin/sync-data.json';
     console.log(`[admin-data-storage] Action: ${action}`);
+
+    // Só o administrador logado pode substituir os dados de sincronização.
+    if (action === 'save' && !(await isAdminRequest(req, null))) {
+      return adminDenied(corsHeaders);
+    }
 
     if (action === 'save') {
       // Save admin sync data as JSON file

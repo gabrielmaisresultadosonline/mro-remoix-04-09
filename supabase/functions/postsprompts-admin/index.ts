@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { isServiceRequest } from "../_shared/require-admin.ts";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const corsHeaders = {
@@ -108,6 +109,8 @@ Deno.serve(async (req) => {
 
     // Internal: invoked by kiwify-webhook (uses service role)
     if (action === "send_access_internal") {
+      // Só o próprio servidor (confirmação de compra) dispara este e-mail.
+      if (!isServiceRequest(req)) return json({ success: false, error: "Não autorizado" }, 401);
       const email = (body.email || "").toString().trim().toLowerCase();
       const result = await sendAccessEmail(email, body.name);
       return json({ success: result.ok, error: result.error });

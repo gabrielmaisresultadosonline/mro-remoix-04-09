@@ -59,6 +59,25 @@ describe("Serviços administrativos exigem a sessão do login", () => {
     }
   });
 
+  test("ações de painel dentro de serviços mistos ficam atrás da sessão", () => {
+    const read = (name: string) => fs.readFileSync(path.join("supabase/functions", name, "index.ts"), "utf8");
+    // Aprovação manual e forçar liberação nunca valem para chamadas sem sessão.
+    expect(read("verify-euro-payment")).toMatch(/manual_approve === true && !\(await isAdminRequest/);
+    expect(read("check-zapmro-payment")).toMatch(/force_webhook === true && \(isServiceRequest\(req\) \|\| await isAdminRequest/);
+    expect(read("zapmro-upgrade-fee")).toMatch(/action === "approve_manual"\) && !\(await isAdminRequest/);
+    // Tokens "adivinháveis" e valores reserva não existem mais.
+    expect(read("comercialaaf-register")).not.toMatch(/startsWith\("aaf-admin-"\)/);
+    expect(read("zapzap-register")).not.toMatch(/startsWith\("zapzap-admin-"\)/);
+    expect(read("lovable-extension-license")).not.toContain("lvb-admin-2026-mro");
+    expect(fs.readFileSync("src/components/admin/LovableExtensionPanel.tsx", "utf8")).not.toContain("lvb-admin");
+  });
+
+  test("nome vindo do público não vira marcação no e-mail", async () => {
+    const { escapeHtml } = await import("../supabase/functions/_shared/email-encode");
+    expect(escapeHtml('<a href="x">Ana</a> & Cia')).toBe("&lt;a href=&quot;x&quot;&gt;Ana&lt;/a&gt; &amp; Cia");
+    expect(escapeHtml("Maria D'Ávila")).toBe("Maria D&#39;Ávila");
+  });
+
   test("a sessão só é anexada aos serviços protegidos", async () => {
     const store = new Map<string, string>();
     const storage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) };
@@ -68,7 +87,7 @@ describe("Serviços administrativos exigem a sessão do login", () => {
     lib.savePanelAdminToken("live-admin", "token-do-painel", Date.now() + 60_000);
     expect(lib.resolveAdminTokenFor("live-admin")).toBe("token-do-painel");
     expect(lib.resolveAdminTokenFor("license-admin")).toBeNull();
-    expect(lib.resolveAdminTokenFor("mro-tool-api")).toBeNull();
+    expect(lib.resolveAdminTokenFor("ig-online-api")).toBeNull();
     lib.savePanelAdminToken("license-admin", "vencido", Date.now() - 1);
     expect(lib.resolveAdminTokenFor("license-admin")).toBeNull();
     expect(lib.functionNameFromUrl("https://site.com/functions/v1/promo33-admin?action=x")).toBe("promo33-admin");

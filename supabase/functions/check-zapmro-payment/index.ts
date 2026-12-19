@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isAdminRequest, isServiceRequest } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const INFINITEPAY_HANDLE = "paguemro";
@@ -65,7 +66,9 @@ serve(async (req) => {
     log("Checking ZAPMRO payment");
 
     const body = await req.json();
-    const { nsu_order, transaction_nsu, slug, force_webhook } = body;
+    const { nsu_order, transaction_nsu, slug } = body;
+    // Forçar a liberação sem pagamento confirmado só vale para o administrador ou o próprio servidor.
+    const force_webhook = body.force_webhook === true && (isServiceRequest(req) || await isAdminRequest(req, body));
 
     log("Request params", { nsu_order, transaction_nsu, slug, force_webhook });
 

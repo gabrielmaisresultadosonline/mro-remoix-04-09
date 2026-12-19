@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 serve(async (req) => {
@@ -18,6 +19,15 @@ serve(async (req) => {
 
     const body = await req.json();
     const { action } = body;
+
+    // Modelos, clientes e configurações (inclui a chave da IA): só o painel logado.
+    const FOTOS_ADMIN_ACTIONS = new Set([
+      "get_all_templates", "get_all_users", "create_template", "update_template", "delete_template",
+      "get_settings", "save_setting",
+    ]);
+    if (FOTOS_ADMIN_ACTIONS.has(action) && !(await isPanelAdminRequest(req, "inteligencia-fotos-manage"))) {
+      return adminDenied(corsHeaders);
+    }
 
     // Get all templates (admin only)
     if (action === "get_all_templates") {

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { escapeHtml } from "../_shared/email-encode.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
@@ -83,7 +84,7 @@ const baseHtml = (title: string, bodyHtml: string, ctaLabel: string, link: strin
 
 const WELCOME = (nome: string, link: string) => baseHtml(
   "🚀 Acesso liberado — Sistema MRO",
-  `<p>Olá <strong>${nome}</strong>,</p>
+  `<p>Olá <strong>${escapeHtml(nome)}</strong>,</p>
    <p>Seu acesso ao <strong>Sistema MRO</strong> foi liberado. Com ele você consegue mais vendas, clientes e engajamento usando <strong>prospecção ativa</strong> — sem precisar gastar nenhum real com anúncios.</p>
    <p>Assista a aula completa pelo botão abaixo e veja como nossos clientes estão escalando o Instagram puxando público diretamente do concorrente.</p>`,
   "▶️ ASSISTIR AGORA", link, "#7c3aed",
@@ -95,7 +96,7 @@ const FOLLOWUPS: Array<{ subject: string; build: (n: string, l: string) => strin
     subject: "💡 Por que o MRO bate qualquer estratégia de anúncio",
     build: (n, l) => baseHtml(
       "Pare de gastar com anúncios",
-      `<p><strong>${n}</strong>, lembra do sistema MRO que você liberou?</p>
+      `<p><strong>${escapeHtml(n)}</strong>, lembra do sistema MRO que você liberou?</p>
        <p>Enquanto anúncios pagos sobem cada vez mais de preço, com o MRO você faz <strong>prospecção ativa</strong> 24h por dia — curte, segue e interage com a audiência certa do seu concorrente.</p>
        <p>Resultado: clientes chegam no seu Direct sem você pagar nada por isso.</p>`,
       "▶️ VER A AULA", l, "#0ea5e9",
@@ -106,7 +107,7 @@ const FOLLOWUPS: Array<{ subject: string; build: (n: string, l: string) => strin
     subject: "🔥 Vai aumentar suas vendas: pega o sistema agora",
     build: (n, l) => baseHtml(
       "Hora de virar a chave",
-      `<p><strong>${n}</strong>, você já viu a proposta do MRO.</p>
+      `<p><strong>${escapeHtml(n)}</strong>, você já viu a proposta do MRO.</p>
        <p>Quem usa começa a colher clientes <strong>na primeira semana</strong> — porque a ferramenta puxa público qualificado direto do concorrente para o seu perfil.</p>
        <p>Garanta seu acesso e comece hoje:</p>`,
       "🚀 QUERO ACESSAR O SISTEMA", l, "#f59e0b",
@@ -117,7 +118,7 @@ const FOLLOWUPS: Array<{ subject: string; build: (n: string, l: string) => strin
     subject: "⚡ Roubando o público do concorrente — você dentro?",
     build: (n, l) => baseHtml(
       "Seu concorrente está perdendo seguidores pra você",
-      `<p><strong>${n}</strong>, o MRO trabalha pra você enquanto dorme.</p>
+      `<p><strong>${escapeHtml(n)}</strong>, o MRO trabalha pra você enquanto dorme.</p>
        <p>Imagina acordar com <strong>perfis novos</strong> falando contigo no Direct todos os dias — alunos que já usam relatam isso.</p>
        <p>Aproveita e libera seu acesso agora mesmo:</p>`,
       "💼 LIBERAR MEU ACESSO", l, "#dc2626",
@@ -128,7 +129,7 @@ const FOLLOWUPS: Array<{ subject: string; build: (n: string, l: string) => strin
     subject: "📈 Investindo pouco, vendendo muito — case real",
     build: (n, l) => baseHtml(
       "Mais vendas, com pouco investimento",
-      `<p><strong>${n}</strong>, faz uma semana que liberamos pra você o acesso ao MRO.</p>
+      `<p><strong>${escapeHtml(n)}</strong>, faz uma semana que liberamos pra você o acesso ao MRO.</p>
        <p>Com um <strong>investimento muito pequeno</strong> (menor que 1 anúncio patrocinado de R$ 200), você tem o sistema rodando o ano inteiro trazendo público qualificado.</p>
        <p>Se aumentar suas vendas é prioridade, esse é o caminho.</p>`,
       "💸 ATIVAR MEU MRO", l, "#10b981",
@@ -139,7 +140,7 @@ const FOLLOWUPS: Array<{ subject: string; build: (n: string, l: string) => strin
     subject: "🎁 Liberei um desconto exclusivo pra você",
     build: (n, _l) => baseHtml(
       "Última chamada — desconto pra fechar",
-      `<p><strong>${n}</strong>, vi que você ainda não pegou o MRO.</p>
+      `<p><strong>${escapeHtml(n)}</strong>, vi que você ainda não pegou o MRO.</p>
        <p>Como você está na nossa base, vou liberar um <strong>desconto especial</strong> hoje. É a oportunidade pra entrar e parar de depender de anúncios pagos pra vender.</p>
        <p>Clique no botão abaixo pra falar comigo no WhatsApp e pegar o cupom:</p>`,
       "💬 QUERO MEU DESCONTO NO WHATSAPP", `${SITE_URL}/whatsappvxlinkdireto`, "#ec4899",
@@ -158,32 +159,32 @@ const VIDEO_TPL: Record<string, { subject: string; html: (n: string, l: string) 
   access: {
     subject: "👀 Vi que você acessou o sistema MRO",
     html: (n, l) => baseHtml("Você acabou de entrar 👀",
-      `<p>Olá <strong>${n}</strong>, notei que você acessou a aula do <strong>Sistema MRO</strong>.</p>
+      `<p>Olá <strong>${escapeHtml(n)}</strong>, notei que você acessou a aula do <strong>Sistema MRO</strong>.</p>
        <p>Assista até o final — em poucos minutos você vai entender como nossos clientes batem mais vendas <strong>sem gastar com anúncios</strong>.</p>`,
       "▶️ VOLTAR PRO VÍDEO", l, "#7c3aed"),
   },
   "25": {
     subject: "🎬 Continue assistindo — a parte boa começa agora",
     html: (n, l) => baseHtml("Você assistiu 25% — continue!",
-      `<p><strong>${n}</strong>, você começou a aula mas parou cedo. A parte que mostra o passo a passo da prospecção ativa vem depois dos 50%.</p>`,
+      `<p><strong>${escapeHtml(n)}</strong>, você começou a aula mas parou cedo. A parte que mostra o passo a passo da prospecção ativa vem depois dos 50%.</p>`,
       "▶️ CONTINUAR ASSISTINDO", l, "#0ea5e9"),
   },
   "50": {
     subject: "🔥 Passou da metade — vai garantir seu MRO?",
     html: (n, l) => baseHtml("Metade do vídeo concluída 🔥",
-      `<p><strong>${n}</strong>, você passou dos 50% — sinal que tá curtindo o conteúdo. Libera teu acesso ao sistema MRO e começa hoje a trazer público do concorrente.</p>`,
+      `<p><strong>${escapeHtml(n)}</strong>, você passou dos 50% — sinal que tá curtindo o conteúdo. Libera teu acesso ao sistema MRO e começa hoje a trazer público do concorrente.</p>`,
       "🔓 LIBERAR ACESSO", l, "#f59e0b"),
   },
   "100": {
     subject: "✅ Assistiu tudo — bora ativar o sistema?",
     html: (n, l) => baseHtml("Você assistiu 100% ✅",
-      `<p><strong>${n}</strong>, você mostrou interesse real — assistiu a aula inteira. Esse é o momento certo pra ativar o MRO e começar a vender mais sem depender de anúncios.</p>`,
+      `<p><strong>${escapeHtml(n)}</strong>, você mostrou interesse real — assistiu a aula inteira. Esse é o momento certo pra ativar o MRO e começar a vender mais sem depender de anúncios.</p>`,
       "💸 ATIVAR MEU MRO", l, "#10b981"),
   },
   abandon: {
     subject: "⏰ Você saiu sem terminar — o acesso ainda tá ativo",
     html: (n, l) => baseHtml("Você não terminou a aula",
-      `<p>Olá <strong>${n}</strong>, sem problema — acontece. Mas se você quer mesmo aumentar suas vendas sem gastar com anúncios, vale terminar de assistir.</p>`,
+      `<p>Olá <strong>${escapeHtml(n)}</strong>, sem problema — acontece. Mas se você quer mesmo aumentar suas vendas sem gastar com anúncios, vale terminar de assistir.</p>`,
       "▶️ TERMINAR AULA", l, "#1f2937"),
   },
 };

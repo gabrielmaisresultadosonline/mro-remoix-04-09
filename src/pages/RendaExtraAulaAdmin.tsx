@@ -1,3 +1,4 @@
+import { savePanelAdminToken } from "@/lib/adminRequestToken";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -52,6 +53,7 @@ const RendaExtraAulaAdmin = () => {
         body: { action: "adminLogin", email, password }
       });
       if (error || !data?.success) throw new Error(data?.error || "Credenciais inválidas");
+      savePanelAdminToken("renda-extra-aula-register", data.admin_token, data.expires_at);
       setIsLoggedIn(true);
       loadData();
     } catch (err: any) {

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { issuePanelAdminToken, isAdminRequest, panelScope, ADMIN_SCOPES } from "../_shared/require-admin.ts";
 import { isMroAdminLogin } from "../_shared/mro-admin-credentials.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
@@ -49,7 +50,8 @@ serve(async (req) => {
     if (action === "login") {
       const { email, password } = body;
       if (isMroAdminLogin(email, password)) {
-        return new Response(JSON.stringify({ success: true, token: "aaf-admin-" + Date.now() }),
+        const session = await issuePanelAdminToken(email, "comercialaaf-register");
+        return new Response(JSON.stringify({ success: true, token: session.token, expires_at: session.expires_at }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       return new Response(JSON.stringify({ success: false, error: "Credenciais inválidas" }),
@@ -59,7 +61,9 @@ serve(async (req) => {
     // Admin list
     if (action === "list") {
       const { token } = body;
-      if (!token || !String(token).startsWith("aaf-admin-")) {
+      // O token é a sessão assinada no login; não dá para inventar um.
+      const allowed = await isAdminRequest(req, { admin_token: token }, [...ADMIN_SCOPES, panelScope("comercialaaf-register")]);
+      if (!allowed) {
         return new Response(JSON.stringify({ success: false, error: "Unauthorized" }),
           { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }

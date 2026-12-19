@@ -65,7 +65,8 @@ serve(async (req) => {
       );
     }
 
-    if (!username || username.length < 4) {
+    // O usuário aparece no e-mail de acesso: não pode conter marcação nem espaços.
+    if (!username || username.length < 4 || username.length > 60 || /[<>"'&`\s]/.test(String(username).trim())) {
       return new Response(
         JSON.stringify({ error: "Nome de usuário inválido" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
@@ -107,7 +108,17 @@ serve(async (req) => {
 
 
     // Redirect URL para página de obrigado (InfiniPay adiciona parâmetros automaticamente)
-    const redirectUrl = redirectTo && typeof redirectTo === "string" && redirectTo.startsWith("https://")
+    // Só aceita retorno para o próprio site; qualquer outro endereço cai na página padrão.
+    const isOwnSite = (value: unknown): value is string => {
+      if (typeof value !== "string") return false;
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" && /^(www\.)?maisresultadosonline\.com\.br$/i.test(url.hostname);
+      } catch {
+        return false;
+      }
+    };
+    const redirectUrl = isOwnSite(redirectTo)
       ? redirectTo
       : `https://maisresultadosonline.com.br/mroobrigado`;
     

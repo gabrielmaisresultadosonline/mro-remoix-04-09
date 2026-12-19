@@ -36,3 +36,12 @@ export const htmlToPlainText = (h: string): string =>
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+
+/** Texto vindo do público (nome, usuário) nunca entra como marcação num e-mail em HTML. */
+export const escapeHtml = (value: unknown): string =>
+  String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");

@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { issuePanelAdminToken } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -110,8 +111,9 @@ serve(async (req) => {
         );
       }
 
+      const adminSession = await issuePanelAdminToken(admin.email, "inteligencia-fotos-manage");
       return new Response(
-        JSON.stringify({ success: true, admin }),
+        JSON.stringify({ success: true, admin, admin_token: adminSession.token, expires_at: adminSession.expires_at }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

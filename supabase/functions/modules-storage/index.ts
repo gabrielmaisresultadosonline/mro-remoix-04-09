@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
 };
 
 serve(async (req) => {
@@ -38,6 +39,11 @@ serve(async (req) => {
     const callSettingsPath = 'admin/call-settings.json';
     
     console.log(`[modules-storage] Action: ${action}, Platform: ${platform || 'mro'}, Path: ${filePath}, Backup: ${isBackup || false}`);
+
+    // Leitura continua pública (área de membros e páginas); gravação só pelo administrador.
+    if ((action === 'save' || action === 'save-call-settings') && !(await isAdminRequest(req, null))) {
+      return adminDenied(corsHeaders);
+    }
 
     if (action === 'save') {
       // Save modules data as JSON file

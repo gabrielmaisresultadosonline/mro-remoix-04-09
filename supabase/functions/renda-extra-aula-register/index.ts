@@ -1,11 +1,12 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
-import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
+import { sanitizeEmailSubject, htmlToPlainText, escapeHtml } from "../_shared/email-encode.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const sendEmailViaSMTP = async (to: string, subject: string, html: string) => {
@@ -80,7 +81,7 @@ serve(async (req) => {
 <h1 style="color:#000000;margin:15px 0 0;font-size:22px;font-weight:bold;">&#127916; Sua Aula Gr&aacute;tis!</h1>
 </td></tr>
 <tr><td style="padding:30px 25px;">
-<p style="font-size:16px;color:#333333;margin:0 0 15px;">Ol&aacute; <strong>${nome}</strong>!</p>
+<p style="font-size:16px;color:#333333;margin:0 0 15px;">Ol&aacute; <strong>${escapeHtml(nome)}</strong>!</p>
 <p style="font-size:16px;color:#333333;margin:0 0 25px;line-height:1.5;">Sua aula gr&aacute;tis j&aacute; est&aacute; dispon&iacute;vel. Assista agora e descubra como faturar no m&iacute;nimo R$5.000/m&ecirc;s com a ferramenta MRO!</p>
 <div style="text-align:center;margin:30px 0;">
 <a href="${aulaLink}" target="_blank" style="display:inline-block;background:linear-gradient(135deg,#FFD700,#FFA500);color:#000000;text-decoration:none;padding:15px 40px;border-radius:30px;font-size:18px;font-weight:bold;">&#127916; ASSISTIR AULA AGORA</a>
@@ -111,13 +112,17 @@ serve(async (req) => {
       const { data: settings } = await supabase.from("renda_extra_aula_settings").select("admin_email, admin_password").limit(1).single();
       if (!settings) return new Response(JSON.stringify({ success: false, error: "Configurações não encontradas" }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       if (body.email === settings.admin_email && body.password === settings.admin_password) {
-        return new Response(JSON.stringify({ success: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        const adminSession = await issuePanelAdminToken(body.email, "renda-extra-aula-register");
+        return new Response(JSON.stringify({ success: true, admin_token: adminSession.token, expires_at: adminSession.expires_at }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       return new Response(JSON.stringify({ success: false, error: "Credenciais inválidas" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
     // Admin get data
     if (action === "adminGetData") {
+      if (!(await isPanelAdminRequest(req, "renda-extra-aula-register"))) {
+        return adminDenied(corsHeaders);
+      }
       const { data: leads } = await supabase.from("renda_extra_aula_leads").select("*").order("created_at", { ascending: false });
       const { data: orders } = await supabase.from("mro_orders").select("*").order("created_at", { ascending: false });
       

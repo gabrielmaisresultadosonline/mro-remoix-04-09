@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const INFINITEPAY_HANDLE = "paguemro";
@@ -163,6 +164,11 @@ serve(async (req) => {
     }
 
     const action = String(body.action || "webhook");
+
+    // Listar taxas e aprovar manualmente: só o administrador logado.
+    if ((action === "list" || action === "approve_manual") && !(await isAdminRequest(req, body))) {
+      return adminDenied(corsHeaders);
+    }
     const username = body.username ? String(body.username).toLowerCase().trim() : "";
 
     // ---------- STATUS: verifica se o usuário já pagou a taxa ----------

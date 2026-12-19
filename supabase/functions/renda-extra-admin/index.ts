@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const handler = async (req: Request): Promise<Response> => {
@@ -47,8 +48,9 @@ const handler = async (req: Request): Promise<Response> => {
       }
 
       if (email === settingsData.admin_email && password === settingsData.admin_password) {
+        const adminSession = await issuePanelAdminToken(email, "renda-extra-admin");
         return new Response(
-          JSON.stringify({ success: true }),
+          JSON.stringify({ success: true, admin_token: adminSession.token, expires_at: adminSession.expires_at }),
           { headers: { "Content-Type": "application/json", ...corsHeaders } }
         );
       }
@@ -57,6 +59,11 @@ const handler = async (req: Request): Promise<Response> => {
         JSON.stringify({ success: false, error: "Credenciais inválidas" }),
         { headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
+    }
+
+    // Daqui em diante só com a sessão emitida no login deste painel.
+    if (!(await isPanelAdminRequest(req, "renda-extra-admin"))) {
+      return adminDenied(corsHeaders);
     }
 
     // Get all data action

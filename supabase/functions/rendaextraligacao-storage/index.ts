@@ -1,11 +1,13 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { escapeHtml } from "../_shared/email-encode.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { encode as base64Encode } from "https://deno.land/std@0.190.0/encoding/base64.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const log = (msg: string, data?: any) => {
@@ -47,7 +49,7 @@ const sendEmailViaSMTP = async (to: string, nome: string, groupLink: string) => 
 
 <tr><td style="padding:30px;">
 
-<p style="font-size:16px;color:#333;margin:0 0 20px;">Ola <strong>${nome}</strong>,</p>
+<p style="font-size:16px;color:#333;margin:0 0 20px;">Ola <strong>${escapeHtml(nome)}</strong>,</p>
 
 <p style="font-size:16px;color:#333;margin:0 0 15px;">Ficamos muito felizes em receber seu cadastro! Agora voce tem acesso ao nosso grupo exclusivo da <strong>Live de Sexta-Feira</strong>.</p>
 
@@ -118,6 +120,11 @@ serve(async (req) => {
     const FILE_PATH = "rendaextraligacao/settings.json";
     const LEADS_PATH = "rendaextraligacao/leads.json";
     const STATS_PATH = "rendaextraligacao/stats.json";
+
+    // Configurações e lista de cadastros: só o administrador logado altera ou lê.
+    if ((action === "save" || action === "load_leads") && !(await isAdminRequest(req, null))) {
+      return adminDenied(corsHeaders);
+    }
 
     if (action === "load") {
       const { data, error } = await supabase.storage

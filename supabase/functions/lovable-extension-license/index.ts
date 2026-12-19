@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,7 +12,7 @@ function generateLicenseKey(): string {
   const parts: string[] = [];
   for (let i = 0; i < 4; i++) {
     let part = "";
-    for (let j = 0; j < 5; j++) part += chars[Math.floor(Math.random() * chars.length)];
+    for (let j = 0; j < 5; j++) part += chars[crypto.getRandomValues(new Uint32Array(1))[0] % chars.length];
     parts.push(part);
   }
   return "LVB-" + parts.join("-");
@@ -33,7 +34,8 @@ function planToExpiry(plan: string): { expires_at: string | null; credits: numbe
   }
 }
 
-const ADMIN_TOKEN = Deno.env.get("LOVABLE_EXT_ADMIN_TOKEN") || "lvb-admin-2026-mro";
+// Sem valor reserva: vale a sessão do administrador ou o token configurado no servidor.
+const ADMIN_TOKEN = Deno.env.get("LOVABLE_EXT_ADMIN_TOKEN")?.trim() || "";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -104,8 +106,9 @@ Deno.serve(async (req) => {
 
     // ============ ADMIN ACTIONS ============
     const authToken = req.headers.get("x-admin-token") || body.admin_token;
-    if (authToken !== ADMIN_TOKEN) {
-      return json({ error: "Não autorizado" }, 401);
+    const envTokenOk = Boolean(ADMIN_TOKEN) && authToken === ADMIN_TOKEN;
+    if (!envTokenOk && !(await isAdminRequest(req, body))) {
+      return adminDenied(corsHeaders);
     }
 
     if (action === "list") {

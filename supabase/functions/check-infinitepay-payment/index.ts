@@ -126,7 +126,19 @@ serve(async (req) => {
     });
 
     const body = await req.json();
-    const { order_nsu, transaction_nsu, slug, table, email, product_prefix } = body;
+    const { order_nsu, transaction_nsu, slug, email, product_prefix } = body;
+    // Só tabelas de pedidos conhecidas; qualquer outro nome é recusado.
+    const ORDER_TABLES = new Set([
+      "mro_orders", "zapmro_orders", "corretor_orders", "metodo_seguidor_orders",
+      "ads_orders", "payment_orders", "vender_pagamentos",
+    ]);
+    const table = typeof body.table === "string" && body.table ? body.table : undefined;
+    if (table && !ORDER_TABLES.has(table)) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Tabela inválida" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
+      );
+    }
 
     // Se não tiver order_nsu, buscar pedidos pendentes recentes
     if (!order_nsu) {

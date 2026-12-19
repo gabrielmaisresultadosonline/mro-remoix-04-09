@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { executeVisualNode, processStep } from "../_shared/flow-executor.ts"
 
@@ -385,7 +386,7 @@ async function handleProcessWebhook(supabase: any, entry: any, skipSave = false)
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version, x-admin-token',
 }
 
 const jsonResponse = (data: unknown, status = 200) => new Response(JSON.stringify(data), {
@@ -966,6 +967,13 @@ serve(async (req) => {
 
   try {
     const { action, ...params } = await req.json()
+
+    // Só o CRM do administrador logado ou o próprio servidor (webhook e fluxos) usam este serviço.
+    // As rotinas agendadas não recebem destinatário nem conteúdo de fora e seguem liberadas.
+    const scheduledRoutine = action === 'processScheduled' || action === 'processInactivity';
+    if (!scheduledRoutine && !isServiceRequest(req) && !(await isAdminRequest(req, null))) {
+      return adminDenied(corsHeaders);
+    }
     if (action === 'processScheduled') {
       console.log('Processing scheduled flow nodes...');
       const now = new Date().toISOString();

@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const json = (body: unknown, status = 200) =>
@@ -84,6 +85,11 @@ serve(async (req) => {
       body = {};
     }
     const action = String(body.action || "");
+
+    // Tudo que é do painel (admin_*) exige a sessão do login de administrador.
+    if (action.startsWith("admin_") && !(await isAdminRequest(req, body))) {
+      return adminDenied(corsHeaders);
+    }
 
     // ================= LOGIN =================
     if (action === "login") {

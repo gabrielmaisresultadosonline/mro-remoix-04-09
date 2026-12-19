@@ -1,5 +1,6 @@
 import { teste002AddAccount, teste002ExtensionLogin } from "../_shared/teste002.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.2";
 
 function createCorsHeaders(req: Request): Record<string, string> {
@@ -226,6 +227,17 @@ serve(async (req) => {
     }
 
     const action = String(body.action || "");
+
+    // Ações do painel exigem a sessão do administrador (cabeçalho x-admin-token).
+    // Login, verificação e cadastro de contas usados pela extensão seguem como estavam.
+    const MRO_ADMIN_ACTIONS = new Set([
+      "list_users", "sync_emails", "sync_credentials", "send_access", "upsert_user", "set_extras",
+      "delete_user", "list_deleted_users", "restore_user", "admin_add_account", "reset_trials",
+      "bulk_import", "get_user_logs",
+    ]);
+    if (MRO_ADMIN_ACTIONS.has(action) && !isServiceRequest(req) && !(await isAdminRequest(req, body))) {
+      return adminDenied(corsHeaders);
+    }
 
     /** Busca usuário por username OU email. */
     async function findUser(identifier: string): Promise<MroUserRow | null> {

@@ -1,9 +1,10 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 const json = (body: unknown, status = 200) =>
@@ -114,6 +115,16 @@ serve(async (req) => {
 
     const action = String(body.action || "");
     log("Request", { action });
+
+    // Ações do painel: só o administrador logado ou o próprio servidor (pós-pagamento).
+    const ZAPMRO_ADMIN_ACTIONS = new Set([
+      "list_users", "upsert_user", "bulk_import_users", "sync_credentials", "make_all_lifetime",
+      "send_access", "delete_user", "remove_whatsapp", "list_announcements", "save_announcement",
+      "delete_announcement", "list_sessions", "revoke_session", "revoke_all_sessions", "block_ip", "unblock_ip",
+    ]);
+    if (ZAPMRO_ADMIN_ACTIONS.has(action) && !isServiceRequest(req) && !(await isAdminRequest(req, body))) {
+      return adminDenied(corsHeaders);
+    }
 
     /** Client IP from proxy headers. */
     const clientIp =

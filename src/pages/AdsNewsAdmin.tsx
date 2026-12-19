@@ -1,3 +1,4 @@
+import { savePanelAdminToken, resolveAdminTokenFor, clearPanelAdminToken } from "@/lib/adminRequestToken";
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -132,7 +133,8 @@ const AdsNewsAdmin = () => {
 
   useEffect(() => {
     const storedAdmin = localStorage.getItem('ads_admin');
-    if (storedAdmin) {
+    // Sem a sessão emitida pelo servidor o painel pede o login de novo.
+    if (storedAdmin && resolveAdminTokenFor('ads-auth')) {
       setIsAdmin(true);
       loadAllData();
     } else {
@@ -175,6 +177,7 @@ const AdsNewsAdmin = () => {
       if (error) throw error;
 
       if (data.success) {
+        savePanelAdminToken('ads-auth', data.admin_token, data.expires_at);
         localStorage.setItem('ads_admin', JSON.stringify(data.admin));
         setIsAdmin(true);
         await loadAllData();
@@ -199,6 +202,7 @@ const AdsNewsAdmin = () => {
 
   const handleLogout = () => {
     localStorage.removeItem('ads_admin');
+    clearPanelAdminToken('ads-auth');
     setIsAdmin(false);
   };
 

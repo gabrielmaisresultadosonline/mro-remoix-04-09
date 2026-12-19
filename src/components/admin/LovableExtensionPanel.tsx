@@ -12,9 +12,7 @@ import { supabase } from '@/integrations/supabase/client';
 
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
 const FN_URL = `${SUPABASE_URL}/functions/v1/lovable-extension-license`;
-// Token público apenas para o painel — protege contra acessos casuais.
-// Para produção, troque pelo secret LOVABLE_EXT_ADMIN_TOKEN configurado na edge function.
-const ADMIN_TOKEN = 'lvb-admin-2026-mro';
+// O painel usa a sessão do login de administrador (enviada automaticamente); nenhum token fica no código.
 
 type Plan = 'teste' | '30d' | '90d' | 'vitalicio';
 
@@ -49,7 +47,7 @@ export default function LovableExtensionPanel() {
 
   const call = async (action: string, payload: Record<string, unknown> = {}) => {
     const { data, error } = await supabase.functions.invoke('lovable-extension-license', {
-      body: { action, admin_token: ADMIN_TOKEN, ...payload },
+      body: { action, ...payload },
     });
     if (error) throw new Error(error.message || 'Erro ao conectar com o backend');
     if (data?.error) throw new Error(data.error);

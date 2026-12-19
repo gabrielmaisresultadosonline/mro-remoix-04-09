@@ -30,6 +30,21 @@ export const ADMIN_PROTECTED_FUNCTIONS = new Set([
   'license-admin',
   'prompts-mro-admin',
   'promptsin-admin',
+  'hub-api',
+  'zapmro-api',
+  'mro-tool-api',
+  'ads-auth',
+  'inteligencia-fotos-manage',
+  'admin-data-storage',
+  'load-admin-data',
+  'modules-storage',
+  'verify-euro-payment',
+  'rendaextraligacao-storage',
+  'lovable-extension-license',
+  'meta-whatsapp-crm',
+  'generate-strategy',
+  'zapmro-upgrade-fee',
+  'renda-extra-aula-register',
 ]);
 
 type PanelTokens = Record<string, { token: string; expiresAt?: number }>;

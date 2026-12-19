@@ -1,8 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { issuePanelAdminToken, isAdminRequest, panelScope, ADMIN_SCOPES } from "../_shared/require-admin.ts";
 import { isMroAdminLogin } from "../_shared/mro-admin-credentials.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
-import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
+import { sanitizeEmailSubject, htmlToPlainText, escapeHtml } from "../_shared/email-encode.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,7 +61,7 @@ function buildHtml(nome: string, link: string) {
 <p style="color:#e6fff0;margin:8px 0 0;font-size:14px;">Zero risco de banimento • Teste 02 dias grátis</p>
 </td></tr>
 <tr><td style="padding:30px;">
-<p style="font-size:16px;">Olá <strong style="color:#25D366;">${nome}</strong>, seu acesso ao grupo está liberado!</p>
+<p style="font-size:16px;">Olá <strong style="color:#25D366;">${escapeHtml(nome)}</strong>, seu acesso ao grupo está liberado!</p>
 ${cta}
 <h2 style="font-size:17px;color:#25D366;margin:26px 0 10px;">Resumo da ferramenta</h2>
 <ul style="font-size:15px;line-height:1.7;color:#cbd5e1;padding-left:20px;margin:0;">
@@ -91,12 +92,15 @@ serve(async (req) => {
 
     const body = await req.json().catch(() => ({} as Record<string, unknown>));
     const action = String((body as any)?.action ?? "register");
-    const isAdmin = (t: unknown) => typeof t === "string" && t.startsWith("zapzap-admin-");
+    // O token é a sessão assinada no login; não dá para inventar um.
+    const isAdmin = (t: unknown) =>
+      isAdminRequest(req, { admin_token: t }, [...ADMIN_SCOPES, panelScope("zapzap-register")]);
 
     if (action === "login") {
       const { email, password } = body as any;
       if (isMroAdminLogin(email, password)) {
-        return json({ success: true, token: "zapzap-admin-" + Date.now() });
+        const session = await issuePanelAdminToken(email, "zapzap-register");
+        return json({ success: true, token: session.token, expires_at: session.expires_at });
       }
       return json({ success: false, error: "Credenciais inválidas" }, 401);
     }
@@ -113,7 +117,7 @@ serve(async (req) => {
 
     if (action === "save_settings") {
       const { token, grupo_link } = body as any;
-      if (!isAdmin(token)) return json({ success: false, error: "Unauthorized" }, 401);
+      if (!(await isAdmin(token))) return json({ success: false, error: "Unauthorized" }, 401);
       const link = clean(grupo_link);
       if (link.length > 500) return json({ success: false, error: "Link inválido" }, 400);
       const { data: existing } = await supabase
@@ -135,7 +139,7 @@ serve(async (req) => {
 
     if (action === "list") {
       const { token } = body as any;
-      if (!isAdmin(token)) return json({ success: false, error: "Unauthorized" }, 401);
+      if (!(await isAdmin(token))) return json({ success: false, error: "Unauthorized" }, 401);
       const { data, error } = await supabase
         .from("zapzap_leads")
         .select("*")

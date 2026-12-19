@@ -51,7 +51,8 @@ serve(async (req) => {
       );
     }
 
-    if (!username || username.length < 4) {
+    // O usuário aparece no e-mail de acesso: não pode conter marcação nem espaços.
+    if (!username || username.length < 4 || username.length > 60 || /[<>"'&`\s]/.test(String(username).trim())) {
       return new Response(
         JSON.stringify({ error: "Nome de usuário inválido" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }

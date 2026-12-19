@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
@@ -6,7 +7,7 @@ import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
 import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
 };
 
 const log = (step: string, details?: unknown) => {
@@ -96,6 +97,15 @@ serve(async (req) => {
     const body = await req.json();
     const { action, email, password } = body;
     log('Request received', { action, email });
+
+    // Ações do painel de anúncios: só com a sessão emitida no login do painel.
+    const ADS_ADMIN_ACTIONS = new Set([
+      'get-all-users', 'get-all-orders', 'update-user-status', 'update-order-status', 'verify-payment',
+      'resend-access-email', 'save-sales-page', 'enable-renewal', 'expire-user', 'activate-ads', 'confirm-balance',
+    ]);
+    if (ADS_ADMIN_ACTIONS.has(action) && !(await isPanelAdminRequest(req, 'ads-auth'))) {
+      return adminDenied(corsHeaders);
+    }
 
     if (action === 'login') {
       // Login user - fetch by email only
@@ -207,9 +217,12 @@ serve(async (req) => {
       }
 
       log('Admin login successful', { adminId: admin.id });
+      const adminSession = await issuePanelAdminToken(admin.email, 'ads-auth');
       return new Response(
         JSON.stringify({ 
-          success: true, 
+          success: true,
+          admin_token: adminSession.token,
+          expires_at: adminSession.expires_at, 
           admin: {
             id: admin.id,
             name: admin.name,
