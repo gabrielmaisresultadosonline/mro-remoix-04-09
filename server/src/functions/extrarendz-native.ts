@@ -67,6 +67,13 @@ export async function handleNativeExtraRendz(req: Request, res: Response): Promi
       return true;
     }
 
+    // Link do grupo para o botão público "Participar do Grupo" da página de vendas MRO.
+    if (action === "group_link") {
+      const settings = await getSettings();
+      res.json({ success: true, group_link: settings.group_link || "" });
+      return true;
+    }
+
     if (action === "visit") {
       const visitorId = typeof body.visitor_id === "string" ? body.visitor_id.trim() : "";
       if (!/^[a-zA-Z0-9-]{8,100}$/.test(visitorId)) {

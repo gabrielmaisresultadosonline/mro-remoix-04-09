@@ -2,6 +2,7 @@ import { MroIntelligentIntro } from '@/components/sales/MroIntelligentIntro';
 import { MroIntelligentFeatures } from '@/components/sales/MroIntelligentFeatures';
 import { MroContentAutomation } from '@/components/sales/MroContentAutomation';
 import FloatingWhatsAppCta from '@/components/FloatingWhatsAppCta';
+import { extraRendzCall } from '@/lib/extraRendzClient';
 import { useState, useEffect, useRef } from "react";
 import Hls from "hls.js";
 
@@ -307,6 +308,36 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   // Countdown para promoção - 8 horas a partir do primeiro acesso
   const [promoTimeLeft, setPromoTimeLeft] = useState({ hours: 8, minutes: 0, seconds: 0, expired: false });
   const pricingRef = useRef<HTMLDivElement>(null);
+  // /ferramentamropromo: o restante da página só abre em "Saber dos valores?".
+  const [valuesRevealed, setValuesRevealed] = useState(false);
+  const showRest = !blackPromo || valuesRevealed;
+  const [groupLink, setGroupLink] = useState("");
+  const [reachedPricing, setReachedPricing] = useState(false);
+
+  useEffect(() => {
+    if (!blackPromo) return;
+    extraRendzCall<{ group_link?: string }>({ action: "group_link" })
+      .then((d) => setGroupLink(typeof d.group_link === "string" ? d.group_link : ""))
+      .catch(() => {});
+  }, [blackPromo]);
+
+  // O WhatsApp flutuante só aparece depois que o visitante chega aos valores.
+  useEffect(() => {
+    if (!blackPromo || !showRest || reachedPricing) return;
+    const el = pricingRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { setReachedPricing(true); io.disconnect(); }
+    }, { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [blackPromo, showRest, reachedPricing]);
+
+  const revealValues = () => {
+    track("cta_click", { source: "saber-dos-valores" });
+    setValuesRevealed(true);
+    setTimeout(() => pricingRef.current?.scrollIntoView({ behavior: "smooth" }), 80);
+  };
   
   // Modal de cadastro
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
@@ -564,14 +595,38 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
           </div>
 
           {/* CTA Button */}
+          {blackPromo ? (
+            <div className="mt-8 sm:mt-10 mx-auto flex w-full max-w-md flex-col items-stretch gap-3 sm:gap-4">
+              <Button
+                onClick={revealValues}
+                className="bg-gradient-to-r from-card to-background hover:from-card hover:to-background text-foreground font-bold text-base sm:text-xl px-6 sm:px-10 py-6 sm:py-7 rounded-full shadow-lg shadow-primary/30"
+              >
+                Saber dos valores? <ArrowRight className="ml-2 w-5 h-5" />
+              </Button>
+              {groupLink && (
+                <a
+                  href={groupLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => { trackLead('Grupo WhatsApp - Ferramenta MRO Promo'); track("cta_click", { source: "grupo-whatsapp" }); }}
+                  className="mro-group-cta inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 sm:px-10 py-4 sm:py-5 text-base sm:text-xl font-bold text-primary-foreground shadow-lg shadow-primary/40 transition-transform hover:scale-[1.02]"
+                >
+                  <MessageCircle className="w-5 h-5 shrink-0" /> Participar do Grupo no WhatsApp!
+                </a>
+              )}
+            </div>
+          ) : (
           <Button 
             onClick={scrollToPricing}
             className="mt-8 sm:mt-10 bg-gradient-to-r from-card to-background hover:from-card hover:to-background text-foreground font-bold text-sm sm:text-lg px-6 sm:px-10 py-5 sm:py-6 rounded-full shadow-lg shadow-primary/30"
           >
-            {promotionalOffer || blackPromo ? t.heroCtaPromo : t.heroCta} <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
+            {promotionalOffer ? t.heroCtaPromo : t.heroCta} <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
           </Button>
+          )}
         </div>
       </section>
+
+      {showRest && (<>
 
 
 
@@ -966,9 +1021,10 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
       )}
 
       {children}
+      </>)}
 
       {/* Floating WhatsApp contact */}
-      {showWhatsApp && (
+      {showWhatsApp && (!blackPromo || reachedPricing) && (
         <FloatingWhatsAppCta
           phone="555192835863"
           message={t.waMessage}
