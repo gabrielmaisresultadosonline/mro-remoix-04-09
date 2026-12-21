@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { loginAdmin } from '@/lib/adminConfig';
+import { loginAdmin, getAdminCredentials } from '@/lib/adminConfig';
+import { EuroPageManager } from '@/components/admin/EuroPageManager';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -88,6 +89,8 @@ const DescontoAlunosRendaExtraAdmin = () => {
       setSaveLoading(false);
     }
   };
+
+  const adminCreds = isLoggedIn ? getAdminCredentials() : null;
 
   if (!isLoggedIn) {
     return (
@@ -188,6 +191,20 @@ const DescontoAlunosRendaExtraAdmin = () => {
             </Button>
           </CardContent>
         </Card>
+
+        <div className="mt-6">
+          <h2 className="text-xl font-bold">Vídeo principal da página</h2>
+          <p className="text-gray-400 text-sm mb-4">
+            Envie um MP4: ele é convertido aqui mesmo e passa a aparecer no lugar do vídeo do YouTube. Sem vídeo enviado, a página continua com o do YouTube.
+          </p>
+          {adminCreds ? (
+            <EuroPageManager creds={adminCreds} page="descontoalunos" pageLabel="/descontoalunosrendaextra" showVisits={false} />
+          ) : (
+            <div role="alert" className="rounded-xl border border-gray-700 bg-gray-900 p-4 text-sm text-gray-300">
+              Sua sessão expirou. Clique em Sair e entre de novo para enviar o vídeo.
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

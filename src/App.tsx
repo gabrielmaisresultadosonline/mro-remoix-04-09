@@ -220,6 +220,7 @@ import MotionMro from "./pages/MotionMro";
 import CadastroRendAdmin from "./pages/CadastroRendAdmin";
 import ExtraRendz from "./pages/ExtraRendz";
 import ExtraRendzAdmin from "./pages/ExtraRendzAdmin";
+import ExtraOficialRend from "./pages/ExtraOficialRend";
 import Teste002 from "./pages/Teste002";
 import Teste002Dashboard from "./pages/Teste002Dashboard";
 import Teste002Admin from "./pages/Teste002Admin";
@@ -508,6 +509,7 @@ const App = () => (
           <Route path="/cadastrorend" element={<CadastroRend />} />
           <Route path="/motionmro" element={<MotionMro />} />
           <Route path="/cadastrorend/admin" element={<CadastroRendAdmin />} />
+          <Route path="/extraoficialrend" element={<ExtraOficialRend />} />
           <Route path="/extrarendz" element={<ExtraRendz />} />
           <Route path="/extrarendz/admin" element={<ExtraRendzAdmin />} />
           <Route path="/teste002" element={<Teste002 />} />

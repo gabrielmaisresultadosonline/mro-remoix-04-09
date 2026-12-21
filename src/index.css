@@ -1322,3 +1322,15 @@
 .mro-intelligent-sales.mro-light-palette .mro-checkout-overlay { background: hsl(var(--foreground) / .85); backdrop-filter: blur(2px); }
 /* Seta "role até os valores" da /ferramentamropromo: botões da página são verdes por padrão, esta é só a seta verde, sem fundo. */
 .mro-intelligent-sales button.mro-scroll-arrow { background: transparent; box-shadow: none; color: hsl(var(--cta)); filter: drop-shadow(0 0 3px hsl(var(--background))) drop-shadow(0 6px 10px hsl(var(--foreground) / .55)); }
+
+/* /extraoficialrend: reflexo passando em loop no botão principal. */
+.r27-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, hsl(var(--background) / .55) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: extrarendz-shine-move 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .r27-shine::after { animation: none; } }

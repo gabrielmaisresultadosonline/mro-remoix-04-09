@@ -17,7 +17,7 @@ interface Visit { id: string; ip: string | null; country: string | null; region:
 interface ServerVideo { name: string; hls_url?: string; url?: string; ready?: boolean; status?: string }
 
 /** Vídeo próprio e acessos da página /instagram-nova-euro (reaproveita o servidor de vídeo e transcodificação existentes). */
-export function EuroPageManager({ creds, page = "euro", pageLabel = "/instagram-nova-euro", showVisits = true }: { creds: AdminCreds; page?: "euro" | "renddx"; pageLabel?: string; showVisits?: boolean }) {
+export function EuroPageManager({ creds, page = "euro", pageLabel = "/instagram-nova-euro", showVisits = true }: { creds: AdminCreds; page?: "euro" | "renddx" | "descontoalunos"; pageLabel?: string; showVisits?: boolean }) {
   const [visits, setVisits] = useState<Visit[]>([]);
   const [loadingVisits, setLoadingVisits] = useState(false);
   const [hlsUrl, setHlsUrl] = useState("");

@@ -43,6 +43,7 @@ import WhitelabelPanel from '@/components/admin/WhitelabelPanel';
 import IgOnlinesPanel from '@/components/admin/IgOnlinesPanel';
 import FerramentassVisitorsPanel from '@/components/admin/FerramentassVisitorsPanel';
 import SiteOficialPanel from '@/components/admin/SiteOficialPanel';
+import Renda2027Panel from '@/components/admin/Renda2027Panel';
 import EuroVisitorsPanel from '@/components/admin/EuroVisitorsPanel';
 
 import {
@@ -59,6 +60,7 @@ import {
   ServerCog,
   KeyRound,
   Globe,
+  Laptop,
 } from 'lucide-react';
 
 import { 
@@ -81,7 +83,7 @@ import { storageAssetUrl } from '@/lib/assetUrl';
 
 const PostsComIAAdmin = lazy(() => import('@/pages/PostsComIAAdmin'));
 
-type Tab = 'users' | 'calls' | 'tutorials' | 'zapmro' | 'zapmro_taxas' | 'estrutura' | 'tickets' | 'announcements' | 'pixel' | 'settings' | 'userlist' | 'whatsapp' | 'partners' | 'hub' | 'postscomia' | 'merges' | 'lovablack' | 'renddx_leads' | 'lotargrupos' | 'dump' | 'migracao' | 'tokens' | 'whitelabel' | 'igonlines' | 'affiliates' | 'visitors' | 'siteoficial' | 'euro';
+type Tab = 'users' | 'calls' | 'tutorials' | 'zapmro' | 'zapmro_taxas' | 'estrutura' | 'tickets' | 'announcements' | 'pixel' | 'settings' | 'userlist' | 'whatsapp' | 'partners' | 'hub' | 'postscomia' | 'merges' | 'lovablack' | 'renddx_leads' | 'lotargrupos' | 'dump' | 'migracao' | 'tokens' | 'whitelabel' | 'igonlines' | 'affiliates' | 'visitors' | 'siteoficial' | 'renda2027' | 'euro';
 type UserFilter = 'all' | 'instagram' | 'connected';
 
 const Admin = () => {
@@ -261,6 +263,7 @@ const Admin = () => {
     { id: 'igonlines', label: 'IG Onlines', icon: <Instagram className="w-4 h-4" /> },
     { id: 'visitors', label: 'Visitantes', icon: <Eye className="w-4 h-4" /> },
     { id: 'siteoficial', label: 'Site Oficial', icon: <Globe className="w-4 h-4" /> },
+    { id: 'renda2027', label: 'Renda 2027', icon: <Laptop className="w-4 h-4" /> },
     { id: 'euro', label: 'Euro', icon: <Euro className="w-4 h-4" /> },
   ];
 
@@ -1195,6 +1198,7 @@ const Admin = () => {
         {activeTab === 'igonlines' && <IgOnlinesPanel />}
         {activeTab === 'visitors' && <FerramentassVisitorsPanel />}
         {activeTab === 'siteoficial' && <SiteOficialPanel />}
+        {activeTab === 'renda2027' && <Renda2027Panel />}
         {activeTab === 'euro' && <EuroVisitorsPanel />}
 
           </main>

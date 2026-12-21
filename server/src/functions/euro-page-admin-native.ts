@@ -360,7 +360,7 @@ export async function handleNativeEuroPageAdmin(req: Request, res: Response): Pr
   if (req.method !== "POST") return false;
   const body = parseBody(req.body);
   const action = String(body.action ?? "");
-  const pageKey = body.page === "renddx" ? "renddx" : "euro";
+  const pageKey = body.page === "renddx" ? "renddx" : body.page === "descontoalunos" ? "descontoalunos" : "euro";
 
   try {
     await ensureTables();

@@ -59,8 +59,8 @@ export interface PromoHlsVideoProps {
   onWatched?: () => void;
   /** Exibido se nenhum vídeo estiver configurado. */
   fallback?: React.ReactNode;
-  /** "euro" usa o vídeo próprio de /instagram-nova-euro e não grava métricas da promo. */
-  source?: "promo" | "euro";
+  /** "euro" e "descontoalunos" usam o vídeo próprio da página e não gravam métricas da promo. */
+  source?: "promo" | "euro" | "descontoalunos";
   /** Antes do play, o vídeo roda mudo e em loop ao fundo (30% de opacidade) com botão vermelho pulsante. */
   backgroundPreview?: boolean;
 }
@@ -73,7 +73,7 @@ const fmt = (s: number) => {
 
 /** Player HLS adaptativo (várias qualidades) compartilhado por /ferramentamropromo e /promo/:afiliado. */
 export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, source = "promo", backgroundPreview = false }: PromoHlsVideoProps) {
-  const isEuro = source === "euro";
+  const isEuro = source !== "promo";
   const trackPromoVideo = (event_type: string, extra?: Record<string, unknown>) => {
     if (!isEuro) trackPromoVideoEvent(event_type, extra);
   };
@@ -89,17 +89,29 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
   const [muted, setMuted] = useState(false);
   const [time, setTime] = useState(0);
   const [dur, setDur] = useState(0);
+  // Na prévia ao fundo os controles somem enquanto o vídeo toca e voltam com o mouse por cima ou com um toque.
+  const autoHide = backgroundPreview;
+  const [controlsShown, setControlsShown] = useState(true);
+  const hideTimer = useRef<number>();
+  const revealControls = () => {
+    if (!autoHide) return;
+    setControlsShown(true);
+    window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setControlsShown(false), 2500);
+  };
+  useEffect(() => () => window.clearTimeout(hideTimer.current), []);
+  const controlsVisible = !autoHide || controlsShown || !playing;
 
   useEffect(() => {
     if (trackPageView) trackPromoVideo("page_view");
     supabase.functions
-      .invoke(isEuro ? "euro-page-admin" : "ferramentamropromo-video", { body: { action: "get_video" } })
+      .invoke(isEuro ? "euro-page-admin" : "ferramentamropromo-video", { body: { action: "get_video", ...(source === "descontoalunos" ? { page: source } : {}) } })
       .then(({ data }) => {
         setCfg({ video_url: data?.video_url ?? null, hls_url: data?.hls_url ?? null });
         setPs({ ...DEFAULT_PLAYER_SETTINGS, ...(data?.player_settings || {}) });
       })
       .catch(() => setCfg({ video_url: null, hls_url: null }));
-  }, [trackPageView, isEuro]);
+  }, [trackPageView, isEuro, source]);
 
   useEffect(() => {
     const video = ref.current;
@@ -205,6 +217,7 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
       try { v.currentTime = 0; } catch { /* ainda sem metadados */ }
       maxTimeRef.current = 0;
     }
+    revealControls();
     v.volume = 1; v.muted = false;
     v.play().catch(() => { v.muted = true; setMuted(true); v.play().catch(() => {}); });
   };
@@ -229,7 +242,11 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
 
   return (
     <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-background ring-1 ring-ring/30 shadow-lg">
-      <div className="promo-video-stage relative aspect-video">
+      <div
+        className="promo-video-stage relative aspect-video"
+        onPointerMove={(e) => { if (e.pointerType === "mouse") revealControls(); }}
+        onPointerLeave={(e) => { if (autoHide && e.pointerType === "mouse") { window.clearTimeout(hideTimer.current); setControlsShown(false); } }}
+      >
         <video
           ref={ref}
           className={`w-full h-full bg-background transition-opacity duration-500 ${backgroundPreview && !started ? "opacity-30" : "opacity-100"}`}
@@ -239,7 +256,7 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
           disablePictureInPicture
           controlsList="nodownload noplaybackrate"
           onContextMenu={(e) => e.preventDefault()}
-          onClick={started ? togglePlay : undefined}
+          onClick={started ? () => { if (controlsVisible) togglePlay(); revealControls(); } : undefined}
         />
         {!started && (
           <button onClick={start} className={`absolute inset-0 flex items-center justify-center ${backgroundPreview ? "" : "bg-background/40"}`} aria-label="Reproduzir">
@@ -258,7 +275,12 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
           </button>
         )}
         {started && (
-          <div className="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-background/80 to-transparent space-y-2">
+          <div
+            data-testid="promo-video-controls"
+            onPointerDown={revealControls}
+            onFocus={revealControls}
+            className={`absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-background/80 to-transparent space-y-2 transition-opacity duration-300 ${controlsVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+          >
             {showBar && (
               <div className="flex items-center gap-2 text-xs text-foreground">
                 <span>{fmt(time)}</span>

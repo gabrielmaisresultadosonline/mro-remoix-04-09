@@ -49,6 +49,10 @@ import logoMro from "@/assets/logo-mro.png";
 import bonus5mil from "@/assets/bonus-5mil.png";
 import ActiveClientsSection from "@/components/ActiveClientsSection";
 import { RendaExtraAgencyProposal } from "@/components/sales/RendaExtraAgencyProposal";
+import { PromoHlsVideo } from "@/components/sales/PromoHlsVideo";
+import { MroAutomaticManagement } from "@/components/sales/MroAutomaticManagement";
+import { MroContentAutomation } from "@/components/sales/MroContentAutomation";
+import { MroServiceBonus } from "@/components/sales/MroServiceBonus";
 
 const DescontoAlunosRendaExtra = () => {
   const [showVideoModal, setShowVideoModal] = useState(false);
@@ -387,17 +391,24 @@ const DescontoAlunosRendaExtra = () => {
 
           {/* Main Video */}
           <div className="mt-8 sm:mt-10 max-w-4xl mx-auto">
-            <div className="relative rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl border border-yellow-500/30">
-              <div className="aspect-video">
-                <iframe 
-                  src="https://www.youtube.com/embed/WQwnAHNvSMU?rel=0&modestbranding=1" 
-                  title="Video MRO"
-                  className="w-full h-full" 
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                  allowFullScreen 
-                />
-              </div>
-            </div>
+            {/* Vídeo enviado em /descontoalunosrendaextra/admin; sem vídeo próprio, continua o do YouTube. */}
+            <PromoHlsVideo
+              source="descontoalunos"
+              trackPageView={false}
+              fallback={
+                <div className="relative rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl border border-yellow-500/30">
+                  <div className="aspect-video">
+                    <iframe
+                      src="https://www.youtube.com/embed/WQwnAHNvSMU?rel=0&modestbranding=1"
+                      title="Video MRO"
+                      className="w-full h-full"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                </div>
+              }
+            />
           </div>
 
           {/* CTA Button with arrows */}
@@ -414,6 +425,12 @@ const DescontoAlunosRendaExtra = () => {
         </div>
       </section>
 
+
+      {/* === TUDO AUTOMÁTICO: gestão de marketing completa e criação de conteúdo === */}
+      <div className="mro-intelligent-sales">
+        <MroAutomaticManagement onCta={scrollToPricing} />
+        <MroContentAutomation />
+      </div>
 
       {/* === PASSO A PASSO PARA FATURAR 5 MIL === */}
       <section className="py-16 sm:py-20 px-3 sm:px-4 bg-gradient-to-b from-black to-gray-950">
@@ -563,6 +580,10 @@ const DescontoAlunosRendaExtra = () => {
 
 
       {/* Nova proposta MRO Inteligente — apresentação apenas */}
+      <div className="mro-intelligent-sales">
+        <MroServiceBonus onCta={scrollToPricing} />
+      </div>
+
       <RendaExtraAgencyProposal onCta={scrollToPricing} />
 
       <section ref={pricingRef} className="py-10 sm:py-16 px-3 sm:px-4 bg-gradient-to-b from-gray-950 to-black">

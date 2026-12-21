@@ -115,7 +115,7 @@ serve(async (req) => {
       String(body.email || "").trim().toLowerCase() === ADMIN_EMAIL && String(body.password || "") === ADMIN_PASSWORD;
     const isAdmin = async () => hasLegacyCreds() || (await isAdminRequest(req, body));
 
-    const pageKey = body.page === "renddx" ? "renddx" : "euro";
+    const pageKey = body.page === "renddx" ? "renddx" : body.page === "descontoalunos" ? "descontoalunos" : "euro";
 
     if (action === "admin_login") return (await isAdmin()) ? json({ success: true }) : json({ success: false }, 401);
 

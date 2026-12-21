@@ -27,6 +27,7 @@ import { handleNativeMroToolLogin } from "./mro-tool-login-native.js";
 import { handleNativeIgOnline } from "./ig-online-native.js";
 import { handleNativeFerramentassVisitors } from "./ferramentass-visitors-native.js";
 import { handleNativeSiteOficial } from "./site-oficial-native.js";
+import { handleNativeRenda2027 } from "./renda2027-native.js";
 import { handleNativeEuroPageAdmin } from "./euro-page-admin-native.js";
 import { handleNativeExtraRendz } from "./extrarendz-native.js";
 import { handleIngless } from "../ingless/api.js";
@@ -288,6 +289,10 @@ functionsRouter.all("/:name", async (req, res) => {
   }
 
   if (name === "site-oficial-api" && await handleNativeSiteOficial(req, res)) {
+    return;
+  }
+
+  if (name === "renda2027-api" && await handleNativeRenda2027(req, res)) {
     return;
   }
 
