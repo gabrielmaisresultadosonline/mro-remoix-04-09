@@ -313,7 +313,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   const [valuesRevealed, setValuesRevealed] = useState(false);
   const showRest = !blackPromo || valuesRevealed;
   // Link fixo da comunidade no WhatsApp para o botão abaixo do vídeo.
-  const groupLink = "https://chat.whatsapp.com/JdEHa4jeLSUKTQFCNp7YXi";
+  const groupLink = "https://chat.whatsapp.com/HQIRZucVCpo1504xK7OZhL";
   const [reachedPricing, setReachedPricing] = useState(false);
 
   // O WhatsApp flutuante só aparece depois que o visitante chega aos valores.
@@ -606,7 +606,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
                   onClick={() => { trackLead('Grupo WhatsApp - Ferramenta MRO Promo'); track("cta_click", { source: "grupo-whatsapp" }); }}
                   className="mro-group-cta inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 sm:px-10 py-4 sm:py-5 text-base sm:text-xl font-bold text-primary-foreground shadow-lg shadow-primary/40 transition-transform hover:scale-[1.02]"
                 >
-                  <MessageCircle className="w-5 h-5 shrink-0" /> Participe da nossa comunidade!
+                  <MessageCircle className="w-5 h-5 shrink-0" /> Participe do grupo grátis!
                 </a>
               )}
             </div>
