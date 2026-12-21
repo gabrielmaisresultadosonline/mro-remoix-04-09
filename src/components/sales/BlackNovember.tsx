@@ -90,8 +90,7 @@ export function BlackNovemberTopBar() {
   );
 }
 
-/** Faixa fixa no topo fora da Black Friday: prazo diário no horário do próprio visitante. */
-export function DailyDeadlineTopBar() {
+function useDailyDeadline() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000);
@@ -100,6 +99,40 @@ export function DailyDeadlineTopBar() {
   const end = nextDailyDeadline(now);
   const { h, m, s } = splitTimeLeft(end.getTime() - now.getTime());
   const label = deadlineIsTomorrow(now, end) ? 'Finaliza amanhã' : 'Finaliza hoje';
+  return { h, m, s, label };
+}
+
+/** Cronômetro do prazo diário junto dos valores (grande no título, compacto dentro de cada plano). */
+export function DailyDeadlineTimer({ compact = false }: { compact?: boolean }) {
+  const { h, m, s, label } = useDailyDeadline();
+  if (compact) {
+    return (
+      <p className="mro-deadline-chip mt-3 inline-flex items-center justify-center gap-2 rounded-full px-3 py-1 text-xs sm:text-sm font-bold" data-testid="daily-deadline-plan">
+        <Clock className="h-3.5 w-3.5" /> {label} · <span className="font-mono tabular-nums">{pad(h)}:{pad(m)}:{pad(s)}</span>
+      </p>
+    );
+  }
+  const cells: [string, string][] = [[pad(h), 'horas'], [pad(m), 'min'], [pad(s), 'seg']];
+  return (
+    <div className="mt-5 flex flex-col items-center gap-2" data-testid="daily-deadline-pricing">
+      <span className="inline-flex items-center gap-2 text-xs sm:text-sm font-black uppercase tracking-[0.2em]">
+        <Clock className="h-4 w-4" /> {label} às {pad(DAILY_DEADLINE_HOUR)}h
+      </span>
+      <div className="flex items-start gap-2 sm:gap-3">
+        {cells.map(([value, unit]) => (
+          <div key={unit} className="mro-deadline-cell flex w-16 sm:w-20 flex-col items-center rounded-xl py-2 sm:py-3">
+            <span className="font-mono text-2xl sm:text-4xl font-black tabular-nums leading-none">{value}</span>
+            <span className="mt-1 text-[10px] sm:text-xs font-bold uppercase tracking-widest">{unit}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Faixa fixa no topo fora da Black Friday: prazo diário no horário do próprio visitante. */
+export function DailyDeadlineTopBar() {
+  const { h, m, s, label } = useDailyDeadline();
   return (
     <div className="sticky top-0 z-[60] bg-primary text-primary-foreground border-b border-primary" data-testid="daily-deadline-bar">
       <div className="flex items-center justify-center gap-2 sm:gap-3 px-3 py-2 flex-wrap">
@@ -244,6 +277,7 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
         <p className="text-muted-foreground mt-3 text-base sm:text-lg">
           {black ? 'Valores exclusivos da Black Friday de 28/11 até 30/11 às 14h. Depois voltam para R$397 anual e R$1.200 vitalício.' : campaign ? campaign.validity : 'Os 5 testes mensais continuam iguais.'}
         </p>
+        {!black && <DailyDeadlineTimer />}
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
@@ -281,6 +315,7 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                   </p>
                   <p className="text-muted-foreground text-xs sm:text-sm mt-1">{info.period}</p>
                   {campaign && <p className="text-primary text-xs mt-2 font-semibold">{campaign.title} · {campaign.validity}</p>}
+                  {!black && <DailyDeadlineTimer compact />}
                 </div>
 
                 <div className="bn-divider" aria-hidden />

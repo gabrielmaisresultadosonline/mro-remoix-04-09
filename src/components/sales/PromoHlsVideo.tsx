@@ -229,7 +229,7 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
 
   return (
     <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-background ring-1 ring-ring/30 shadow-lg">
-      <div className="relative aspect-video">
+      <div className="promo-video-stage relative aspect-video">
         <video
           ref={ref}
           className={`w-full h-full bg-background transition-opacity duration-500 ${backgroundPreview && !started ? "opacity-30" : "opacity-100"}`}

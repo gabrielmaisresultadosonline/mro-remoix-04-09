@@ -491,7 +491,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   ];
 
   return (
-    <div className={`mro-intelligent-sales min-h-screen bg-background text-foreground overflow-x-hidden ${blackActive ? 'mro-black-november' : ''}`}>
+    <div className={`mro-intelligent-sales min-h-screen bg-background text-foreground overflow-x-hidden ${blackActive ? 'mro-black-november' : ''} ${blackPromo && !blackActive ? 'mro-light-palette' : ''}`}>
       {blackPromo && seasonal && <SeasonalPromoBanner />}
       {blackActive && <BlackNovemberTopBar />}
       {blackPromo && !blackActive && <DailyDeadlineTopBar />}

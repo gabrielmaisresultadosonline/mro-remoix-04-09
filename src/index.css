@@ -1264,3 +1264,56 @@
 :root { --play-alert: 0 84% 50%; --play-alert-foreground: 0 0% 100%; }
 .promo-play-red { background: hsl(var(--play-alert)); box-shadow: 0 0 32px hsl(var(--play-alert) / .6); }
 .promo-play-red-icon { color: hsl(var(--play-alert-foreground)); }
+
+/* Cronômetro do prazo diário junto dos valores. */
+.mro-intelligent-sales .mro-deadline-cell { background: hsl(var(--foreground)); color: hsl(var(--primary)); }
+.mro-intelligent-sales .mro-deadline-chip { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+
+/* ===== Paleta clara da /ferramentamropromo (somente esta página) =====
+   Creme #FFFDF5 · Amarelo #F5C542 · Verde compra #20A464 · Preto #171717 · Branco #FFFFFF · Verde suave #DDF3E5 */
+.mro-intelligent-sales.mro-light-palette {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 9%;
+  --card: 48 100% 98%;
+  --card-foreground: 0 0% 9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 9%;
+  --secondary: 142 48% 91%;
+  --secondary-foreground: 0 0% 9%;
+  --muted: 48 100% 96%;
+  --muted-foreground: 0 0% 30%;
+  --primary: 44 90% 61%;
+  --primary-foreground: 0 0% 9%;
+  --cta: 151 67% 38%;
+  --cta-hover: 151 70% 31%;
+  --cta-foreground: 0 0% 100%;
+  --accent: 142 48% 91%;
+  --accent-foreground: 0 0% 9%;
+  --border: 44 45% 82%;
+  --input: 44 45% 82%;
+  --ring: 151 67% 38%;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+/* Amarelo não lê sobre branco: textos de destaque ficam pretos e ícones/valores no verde de compra. */
+.mro-intelligent-sales.mro-light-palette .text-primary { color: hsl(var(--foreground)); }
+.mro-intelligent-sales.mro-light-palette svg.text-primary,
+.mro-intelligent-sales.mro-light-palette .bn-value-box .text-primary { color: hsl(var(--cta)); }
+.mro-intelligent-sales.mro-light-palette .bg-primary .text-primary,
+.mro-intelligent-sales.mro-light-palette .bg-background.text-primary { color: hsl(var(--foreground)); }
+.mro-intelligent-sales.mro-light-palette .bn-value-box { background: linear-gradient(180deg, hsl(var(--secondary)), hsl(var(--background))); }
+.mro-intelligent-sales.mro-light-palette .bn-value-box::before {
+  background: linear-gradient(110deg, hsl(var(--cta) / .25) 25%, hsl(var(--cta)) 42%, hsl(var(--primary)) 50%, hsl(var(--cta)) 58%, hsl(var(--cta) / .25) 75%);
+  background-size: 260% 100%;
+}
+.mro-intelligent-sales.mro-light-palette .bn-glow-card { box-shadow: 0 18px 50px hsl(var(--primary) / .28); }
+.mro-intelligent-sales.mro-light-palette .bn-glow-card::after {
+  background: linear-gradient(115deg, hsl(var(--primary) / .5) 30%, hsl(var(--primary)) 47%, hsl(var(--cta)) 52%, hsl(var(--primary) / .5) 70%);
+  background-size: 300% 100%;
+}
+.mro-intelligent-sales.mro-light-palette .bn-glow-inner { background: hsl(var(--card)); }
+.mro-intelligent-sales.mro-light-palette .mro-deadline-cell { color: hsl(var(--primary)); }
+/* Logo branca vira preta e o palco do vídeo continua escuro na paleta clara. */
+.mro-intelligent-sales.mro-light-palette .mro-brand-logo { filter: brightness(0); }
+.mro-intelligent-sales.mro-light-palette .promo-video-stage,
+.mro-intelligent-sales.mro-light-palette .promo-video-stage video { background: hsl(var(--foreground)); }

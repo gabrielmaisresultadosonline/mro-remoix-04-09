@@ -20,7 +20,7 @@ export function MroIntelligentIntro({ branding, lang = 'pt' }: MroIntelligentInt
   }, []);
 
   return <>
-    {branding || <img src={logoMro} alt="MRO — Mais Resultados Online" width={180} height={90} className="h-16 md:h-20 w-auto object-contain mx-auto mb-10" />}
+    {branding || <img src={logoMro} alt="MRO — Mais Resultados Online" width={180} height={90} className="mro-brand-logo h-16 md:h-20 w-auto object-contain mx-auto mb-10" />}
     <p className="text-primary text-sm font-bold uppercase mb-4">{t.eyebrow}</p>
     <h1 className="mro-sales-title text-[1.7rem] sm:text-4xl md:text-7xl text-foreground uppercase leading-tight mb-4">
       {(() => {
