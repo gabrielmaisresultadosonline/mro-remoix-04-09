@@ -312,13 +312,14 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   const featuresRef = useRef<HTMLDivElement>(null);
   const [valuesRevealed, setValuesRevealed] = useState(false);
   const showRest = !blackPromo || valuesRevealed;
-  const [groupLink, setGroupLink] = useState("");
+  // Link do grupo: usa este por padrão; se houver outro salvo em /extrarendz/admin, ele prevalece.
+  const [groupLink, setGroupLink] = useState("https://chat.whatsapp.com/HQIRZucVCpo1504xK7OZhL");
   const [reachedPricing, setReachedPricing] = useState(false);
 
   useEffect(() => {
     if (!blackPromo) return;
     extraRendzCall<{ group_link?: string }>({ action: "group_link" })
-      .then((d) => setGroupLink(typeof d.group_link === "string" ? d.group_link : ""))
+      .then((d) => { if (typeof d.group_link === "string" && d.group_link) setGroupLink(d.group_link); })
       .catch(() => {});
   }, [blackPromo]);
 
