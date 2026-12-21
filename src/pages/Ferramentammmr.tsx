@@ -902,7 +902,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
 
       {/* Checkout Modal */}
       {showCheckoutModal && (
-        <div className="fixed inset-0 z-[100] bg-background/90 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div className="mro-checkout-overlay fixed inset-0 z-[100] bg-background/90 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
           <div className="bg-card border border-border/30 rounded-xl sm:rounded-2xl max-w-md w-full p-4 sm:p-6 relative my-4">
             <button 
               onClick={() => setShowCheckoutModal(false)}
