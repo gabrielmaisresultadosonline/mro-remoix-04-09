@@ -70,7 +70,6 @@ import {
   DailyDeadlineTopBar,
   useBlackPromoActive,
   useSeasonalPromo,
-  SeasonalPromoBanner,
 } from "@/components/sales/BlackNovember";
 import { MRO_BLACK_PROMO_SOURCE } from "../../supabase/functions/_shared/mro-black-promo";
 
@@ -126,7 +125,7 @@ export interface FerramentammmrProps {
 const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, branding, pricingContent, children, lang = "pt", showWhatsApp = true, blackPromo = false, showServiceBonus = false }: FerramentammmrProps) => {
   const blackLive = useBlackPromoActive();
   const blackActive = blackPromo && blackLive;
-  const seasonal = useSeasonalPromo();
+  useSeasonalPromo(); // mantém os valores atualizados na virada do mês
   const t = pageCopy[lang];
   const annualAmount = promotionalOffer ? 300 : 397;
   const annualInstallments = promotionalOffer ? '12x de R$30' : '12x de R$ 40,00';
@@ -492,7 +491,6 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
 
   return (
     <div className={`mro-intelligent-sales min-h-screen bg-background text-foreground overflow-x-hidden ${blackActive ? 'mro-black-november' : ''} ${blackPromo && !blackActive ? 'mro-light-palette' : ''}`}>
-      {blackPromo && seasonal && <SeasonalPromoBanner />}
       {blackActive && <BlackNovemberTopBar />}
       {blackPromo && !blackActive && <DailyDeadlineTopBar />}
       {blackActive && <BlackNovemberSparkles />}
@@ -582,8 +580,8 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
       {blackPromo && (
         <PromoCtaBand
           label="APROVEITAR PROMO"
-          eyebrow={blackActive ? "Desconto Black Friday" : seasonal?.title ?? "Oferta MRO"}
-          caption={blackActive ? "Garanta seu acesso com o desconto Black Friday de 28/11 até 30/11 às 14h" : seasonal?.validity ?? "Garanta seu acesso à Ferramenta MRO agora"}
+          eyebrow={blackActive ? "Desconto Black Friday" : "Oferta MRO"}
+          caption={blackActive ? "Garanta seu acesso com o desconto Black Friday de 28/11 até 30/11 às 14h" : "Finaliza hoje às 00h — garanta seu acesso agora"}
           onCta={() => promoCta("apos-funcionalidades")}
         />
       )}
@@ -594,13 +592,12 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
         <PromoCtaBand
           variant="inline"
           label="ADQUIRIR AGORA"
-          eyebrow={seasonal?.title ?? "Oferta MRO"}
-          caption={seasonal?.validity}
+          eyebrow="Oferta MRO"
+          caption="Finaliza hoje às 00h"
           onCta={() => promoCta("apos-conteudo")}
         />
       )}
 
-      {blackPromo && seasonal && <SeasonalPromoBanner compact />}
       {blackActive && <BlackNovemberBadge />}
       {blackActive && <BlackNovemberTapes />}
 
@@ -646,8 +643,8 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
         <PromoCtaBand
           variant="inline"
           label="ADQUIRIR AGORA"
-          eyebrow={seasonal?.title ?? "Oferta MRO"}
-          caption={seasonal?.validity}
+          eyebrow="Oferta MRO"
+          caption="Finaliza hoje às 00h"
           onCta={() => promoCta("antes-dos-precos")}
         />
       )}

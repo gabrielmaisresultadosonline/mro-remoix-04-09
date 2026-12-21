@@ -262,7 +262,7 @@ export function blackPlanSelection(plan: MroBlackPromoPlan): BlackPlanSelection 
 /** Cartões de preço da Black November (anual e vitalício). */
 export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanSelection) => void }) {
   const black = useBlackPromoActive();
-  const campaign = useSeasonalPromo();
+  useSeasonalPromo(); // atualiza os valores na virada do mês
   const PLAN_INFO = planInfo(black);
   return (
     <div className="max-w-6xl mx-auto relative z-10">
@@ -273,10 +273,10 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
           </span>
         )}
         <h2 className="mro-sales-title text-3xl sm:text-4xl md:text-6xl uppercase mt-4">
-          {black ? <>Preços <span className="bn-shimmer-text">Black</span></> : campaign ? campaign.title : 'Escolha seu plano'}
+          {black ? <>Preços <span className="bn-shimmer-text">Black</span></> : 'Escolha seu plano'}
         </h2>
         <p className="text-muted-foreground mt-3 text-base sm:text-lg">
-          {black ? 'Valores exclusivos da Black Friday de 28/11 até 30/11 às 14h. Depois voltam para R$397 anual e R$1.200 vitalício.' : campaign ? campaign.validity : 'Os 5 testes mensais continuam iguais.'}
+          {black ? 'Valores exclusivos da Black Friday de 28/11 até 30/11 às 14h. Depois voltam para R$397 anual e R$1.200 vitalício.' : 'Os 5 testes mensais continuam iguais.'}
         </p>
         {!black && <DailyDeadlineTimer />}
       </div>
@@ -315,7 +315,6 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                     ou <span className="text-foreground font-bold">{brl(o.price)} à vista</span>
                   </p>
                   <p className="text-muted-foreground text-xs sm:text-sm mt-1">{info.period}</p>
-                  {campaign && <p className="text-primary text-xs mt-2 font-semibold">{campaign.title} · {campaign.validity}</p>}
                   {!black && <DailyDeadlineTimer compact />}
                 </div>
 
