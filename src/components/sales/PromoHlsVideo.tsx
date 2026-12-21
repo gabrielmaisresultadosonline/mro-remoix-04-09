@@ -61,6 +61,8 @@ export interface PromoHlsVideoProps {
   fallback?: React.ReactNode;
   /** "euro" usa o vídeo próprio de /instagram-nova-euro e não grava métricas da promo. */
   source?: "promo" | "euro";
+  /** Antes do play, o vídeo roda mudo e em loop ao fundo (30% de opacidade) com botão vermelho pulsante. */
+  backgroundPreview?: boolean;
 }
 
 const fmt = (s: number) => {
@@ -70,7 +72,7 @@ const fmt = (s: number) => {
 };
 
 /** Player HLS adaptativo (várias qualidades) compartilhado por /ferramentamropromo e /promo/:afiliado. */
-export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, source = "promo" }: PromoHlsVideoProps) {
+export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, source = "promo", backgroundPreview = false }: PromoHlsVideoProps) {
   const isEuro = source === "euro";
   const trackPromoVideo = (event_type: string, extra?: Record<string, unknown>) => {
     if (!isEuro) trackPromoVideoEvent(event_type, extra);
@@ -82,6 +84,7 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
   const [cfg, setCfg] = useState<{ video_url: string | null; hls_url: string | null } | null>(null);
   const [ps, setPs] = useState<PromoPlayerSettings>(DEFAULT_PLAYER_SETTINGS);
   const [started, setStarted] = useState(false);
+  const startedRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [time, setTime] = useState(0);
@@ -108,6 +111,19 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
     const fullHls = full(hlsC);
     const fullVideo = full(direct);
     const loadDirect = () => { if (fullVideo) video.src = fullVideo; };
+    // Prévia ao fundo: muda, em loop, sem contar como visualização. Navegadores só liberam autoplay mudo.
+    const playPreview = () => {
+      if (!backgroundPreview || startedRef.current) return;
+      video.muted = true;
+      video.loop = true;
+      video.play().catch(() => {});
+    };
+    if (backgroundPreview && !startedRef.current) {
+      video.muted = true;
+      video.loop = true;
+      video.addEventListener("loadedmetadata", playPreview);
+      video.addEventListener("canplay", playPreview);
+    }
 
     if (fullHls && Hls.isSupported()) {
       // Começa na menor qualidade e sobe conforme a internet permite: não trava em conexão lenta.
@@ -119,8 +135,12 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
     } else if (fullHls && video.canPlayType("application/vnd.apple.mpegurl")) {
       video.src = fullHls;
     } else loadDirect();
-    return () => { hlsRef.current?.destroy(); hlsRef.current = null; };
-  }, [cfg]);
+    return () => {
+      video.removeEventListener("loadedmetadata", playPreview);
+      video.removeEventListener("canplay", playPreview);
+      hlsRef.current?.destroy(); hlsRef.current = null;
+    };
+  }, [cfg, backgroundPreview]);
 
   useEffect(() => {
     const v = ref.current;
@@ -178,7 +198,13 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
   const start = () => {
     const v = ref.current; if (!v) return;
     setStarted(true);
+    startedRef.current = true;
     trackPromoVideo("video_start");
+    if (backgroundPreview) {
+      v.loop = false;
+      try { v.currentTime = 0; } catch { /* ainda sem metadados */ }
+      maxTimeRef.current = 0;
+    }
     v.volume = 1; v.muted = false;
     v.play().catch(() => { v.muted = true; setMuted(true); v.play().catch(() => {}); });
   };
@@ -206,8 +232,9 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
       <div className="relative aspect-video">
         <video
           ref={ref}
-          className="w-full h-full bg-background"
+          className={`w-full h-full bg-background transition-opacity duration-500 ${backgroundPreview && !started ? "opacity-30" : "opacity-100"}`}
           playsInline
+          muted={backgroundPreview && !started ? true : undefined}
           preload="metadata"
           disablePictureInPicture
           controlsList="nodownload noplaybackrate"
@@ -215,10 +242,19 @@ export function PromoHlsVideo({ trackPageView = true, onWatched, fallback, sourc
           onClick={started ? togglePlay : undefined}
         />
         {!started && (
-          <button onClick={start} className="absolute inset-0 flex items-center justify-center bg-background/40" aria-label="Reproduzir">
-            <span className="w-20 h-20 rounded-full bg-primary flex items-center justify-center shadow-2xl animate-pulse">
-              <Play className="w-10 h-10 text-primary-foreground ml-1" fill="currentColor" />
-            </span>
+          <button onClick={start} className={`absolute inset-0 flex items-center justify-center ${backgroundPreview ? "" : "bg-background/40"}`} aria-label="Reproduzir">
+            {backgroundPreview ? (
+              <span className="relative flex w-20 h-20 sm:w-24 sm:h-24 items-center justify-center">
+                <span className="absolute inset-0 rounded-full promo-play-red opacity-70 animate-ping" aria-hidden />
+                <span className="relative w-full h-full rounded-full promo-play-red flex items-center justify-center shadow-2xl animate-pulse">
+                  <Play className="w-10 h-10 sm:w-12 sm:h-12 promo-play-red-icon ml-1" fill="currentColor" />
+                </span>
+              </span>
+            ) : (
+              <span className="w-20 h-20 rounded-full bg-primary flex items-center justify-center shadow-2xl animate-pulse">
+                <Play className="w-10 h-10 text-primary-foreground ml-1" fill="currentColor" />
+              </span>
+            )}
           </button>
         )}
         {started && (

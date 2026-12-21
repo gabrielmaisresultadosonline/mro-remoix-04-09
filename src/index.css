@@ -1259,3 +1259,8 @@
     animation: none;
   }
 }
+
+/* Botão de play vermelho pulsante sobre a prévia muda do vídeo (/ferramentamropromo). */
+:root { --play-alert: 0 84% 50%; --play-alert-foreground: 0 0% 100%; }
+.promo-play-red { background: hsl(var(--play-alert)); box-shadow: 0 0 32px hsl(var(--play-alert) / .6); }
+.promo-play-red-icon { color: hsl(var(--play-alert-foreground)); }

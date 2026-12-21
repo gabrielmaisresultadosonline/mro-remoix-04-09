@@ -67,6 +67,7 @@ import {
   BlackNovemberSparkles,
   BlackNovemberTapes,
   BlackNovemberTopBar,
+  DailyDeadlineTopBar,
   useBlackPromoActive,
   useSeasonalPromo,
   SeasonalPromoBanner,
@@ -493,6 +494,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
     <div className={`mro-intelligent-sales min-h-screen bg-background text-foreground overflow-x-hidden ${blackActive ? 'mro-black-november' : ''}`}>
       {blackPromo && seasonal && <SeasonalPromoBanner />}
       {blackActive && <BlackNovemberTopBar />}
+      {blackPromo && !blackActive && <DailyDeadlineTopBar />}
       {blackActive && <BlackNovemberSparkles />}
       {promotionalOffer && (
         <div className="sticky top-0 z-[60] bg-primary text-primary-foreground py-3 px-4">
@@ -557,6 +559,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
             {heroVideo ?? (
             <PromoHlsVideo
               trackPageView={false}
+              backgroundPreview={blackPromo}
               onWatched={() => { setVideoWatched(true); localStorage.setItem("ferramentamropromo:unlocked", "1"); }}
             />
             )}

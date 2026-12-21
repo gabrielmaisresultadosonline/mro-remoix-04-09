@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, CreditCard, Flame, Shield, Tag, Zap } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, Flame, Shield, Tag, Zap } from 'lucide-react';
+import { DAILY_DEADLINE_HOUR, deadlineIsTomorrow, nextDailyDeadline, splitTimeLeft } from '@/lib/dailyDeadline';
 import { Button } from '@/components/ui/button';
 import {
   MRO_BLACK_PROMO,
@@ -84,6 +85,31 @@ export function BlackNovemberTopBar() {
             {cd.d > 0 ? `${cd.d}d ` : ''}{pad(cd.h)}:{pad(cd.m)}:{pad(cd.s)}
           </span>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** Faixa fixa no topo fora da Black Friday: prazo diário no horário do próprio visitante. */
+export function DailyDeadlineTopBar() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const end = nextDailyDeadline(now);
+  const { h, m, s } = splitTimeLeft(end.getTime() - now.getTime());
+  const label = deadlineIsTomorrow(now, end) ? 'Finaliza amanhã' : 'Finaliza hoje';
+  return (
+    <div className="sticky top-0 z-[60] bg-primary text-primary-foreground border-b border-primary" data-testid="daily-deadline-bar">
+      <div className="flex items-center justify-center gap-2 sm:gap-3 px-3 py-2 flex-wrap">
+        <span className="inline-flex items-center gap-2 font-black text-xs sm:text-base tracking-[0.15em] sm:tracking-[0.25em] uppercase">
+          <Clock className="h-4 w-4" /> {label} às {DAILY_DEADLINE_HOUR}h
+        </span>
+        <span className="shrink-0 bg-background text-primary px-2 sm:px-3 py-1 rounded font-mono text-xs sm:text-sm font-bold tabular-nums">
+          <span className="hidden sm:inline text-foreground font-sans mr-2">FALTAM</span>
+          {pad(h)}:{pad(m)}:{pad(s)}
+        </span>
       </div>
     </div>
   );
