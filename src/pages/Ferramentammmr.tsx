@@ -2,7 +2,6 @@ import { MroIntelligentIntro } from '@/components/sales/MroIntelligentIntro';
 import { MroIntelligentFeatures } from '@/components/sales/MroIntelligentFeatures';
 import { MroContentAutomation } from '@/components/sales/MroContentAutomation';
 import FloatingWhatsAppCta from '@/components/FloatingWhatsAppCta';
-import { extraRendzCall } from '@/lib/extraRendzClient';
 import { useState, useEffect, useRef } from "react";
 import Hls from "hls.js";
 
@@ -313,16 +312,9 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   const featuresRef = useRef<HTMLDivElement>(null);
   const [valuesRevealed, setValuesRevealed] = useState(false);
   const showRest = !blackPromo || valuesRevealed;
-  // Link do grupo: usa este por padrão; se houver outro salvo em /extrarendz/admin, ele prevalece.
-  const [groupLink, setGroupLink] = useState("https://chat.whatsapp.com/HQIRZucVCpo1504xK7OZhL");
+  // Link fixo da comunidade no WhatsApp para o botão abaixo do vídeo.
+  const groupLink = "https://chat.whatsapp.com/JdEHa4jeLSUKTQFCNp7YXi";
   const [reachedPricing, setReachedPricing] = useState(false);
-
-  useEffect(() => {
-    if (!blackPromo) return;
-    extraRendzCall<{ group_link?: string }>({ action: "group_link" })
-      .then((d) => { if (typeof d.group_link === "string" && d.group_link) setGroupLink(d.group_link); })
-      .catch(() => {});
-  }, [blackPromo]);
 
   // O WhatsApp flutuante só aparece depois que o visitante chega aos valores.
   useEffect(() => {
@@ -614,7 +606,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
                   onClick={() => { trackLead('Grupo WhatsApp - Ferramenta MRO Promo'); track("cta_click", { source: "grupo-whatsapp" }); }}
                   className="mro-group-cta inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 sm:px-10 py-4 sm:py-5 text-base sm:text-xl font-bold text-primary-foreground shadow-lg shadow-primary/40 transition-transform hover:scale-[1.02]"
                 >
-                  <MessageCircle className="w-5 h-5 shrink-0" /> Participar do Grupo no WhatsApp!
+                  <MessageCircle className="w-5 h-5 shrink-0" /> Participe da nossa comunidade!
                 </a>
               )}
             </div>
