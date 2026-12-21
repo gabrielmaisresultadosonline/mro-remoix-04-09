@@ -1317,3 +1317,5 @@
 .mro-intelligent-sales.mro-light-palette .mro-brand-logo { filter: brightness(0); }
 .mro-intelligent-sales.mro-light-palette .promo-video-stage,
 .mro-intelligent-sales.mro-light-palette .promo-video-stage video { background: hsl(var(--foreground)); }
+/* Seta "role até os valores" da /ferramentamropromo: botões da página são verdes por padrão, esta é preta e amarela. */
+.mro-intelligent-sales button.mro-scroll-arrow { background: hsl(var(--foreground)); color: hsl(var(--primary)); }

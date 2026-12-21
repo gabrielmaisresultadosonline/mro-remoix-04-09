@@ -309,6 +309,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   const [promoTimeLeft, setPromoTimeLeft] = useState({ hours: 8, minutes: 0, seconds: 0, expired: false });
   const pricingRef = useRef<HTMLDivElement>(null);
   // /ferramentamropromo: o restante da página só abre em "Saber dos valores?".
+  const featuresRef = useRef<HTMLDivElement>(null);
   const [valuesRevealed, setValuesRevealed] = useState(false);
   const showRest = !blackPromo || valuesRevealed;
   const [groupLink, setGroupLink] = useState("");
@@ -336,7 +337,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   const revealValues = () => {
     track("cta_click", { source: "saber-dos-valores" });
     setValuesRevealed(true);
-    setTimeout(() => pricingRef.current?.scrollIntoView({ behavior: "smooth" }), 80);
+    setTimeout(() => featuresRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
   
   // Modal de cadastro
@@ -627,6 +628,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
       </section>
 
       {showRest && (<>
+      <div ref={featuresRef} className="scroll-mt-12" />
 
 
 
@@ -1022,6 +1024,20 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
 
       {children}
       </>)}
+
+      {/* Seta pequena indicando para rolar até os valores; some ao chegar neles. */}
+      {blackPromo && valuesRevealed && !reachedPricing && (
+        <button
+          type="button"
+          onClick={() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" })}
+          aria-label="Role para baixo até os valores"
+          data-testid="scroll-to-values-arrow"
+          className="mro-scroll-arrow fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-lg"
+        >
+          Role até os valores
+          <ChevronDown className="h-4 w-4 animate-bounce" />
+        </button>
+      )}
 
       {/* Floating WhatsApp contact */}
       {showWhatsApp && (!blackPromo || reachedPricing) && (
