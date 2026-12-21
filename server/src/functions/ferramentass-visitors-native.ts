@@ -35,7 +35,7 @@ interface EventRow {
   created_at: string;
 }
 
-function parseBody(body: unknown): Record<string, unknown> {
+export function parseBody(body: unknown): Record<string, unknown> {
   try {
     if (Buffer.isBuffer(body)) return JSON.parse(body.toString("utf8")) as Record<string, unknown>;
     if (typeof body === "string") return JSON.parse(body) as Record<string, unknown>;
@@ -46,7 +46,7 @@ function parseBody(body: unknown): Record<string, unknown> {
   return {};
 }
 
-function clip(value: unknown, max: number): string | null {
+export function clip(value: unknown, max: number): string | null {
   if (value == null) return null;
   const cleaned = String(value).replace(/[<>]/g, "").trim().slice(0, max);
   return cleaned || null;
@@ -76,13 +76,13 @@ function verifyTokenString(token: string | null | undefined): boolean {
   }
 }
 
-function isAuthorizedAdmin(req: Request, body: Record<string, unknown>): boolean {
+export function isAuthorizedAdmin(req: Request, body: Record<string, unknown>): boolean {
   if (hasValidAdminSession(req)) return true;
   const bodyToken = typeof body.admin_token === "string" ? body.admin_token : null;
   return verifyTokenString(bodyToken);
 }
 
-function extractIp(req: Request): string | null {
+export function extractIp(req: Request): string | null {
   const raw =
     req.header("cf-connecting-ip") ||
     req.header("x-real-ip") ||
@@ -105,7 +105,7 @@ function isPrivateIp(ip: string): boolean {
   );
 }
 
-async function resolveGeo(
+export async function resolveGeo(
   req: Request,
   ip: string | null,
 ): Promise<{ country: string | null; region: string | null; city: string | null }> {
@@ -186,7 +186,7 @@ async function ensureTables(): Promise<void> {
   `);
 }
 
-function formatRegionLabel(region: string | null, city: string | null, country: string | null): string {
+export function formatRegionLabel(region: string | null, city: string | null, country: string | null): string {
   const parts = [region, country].filter(Boolean);
   if (parts.length) return parts.join(" · ");
   if (city) return city;

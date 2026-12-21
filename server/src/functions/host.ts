@@ -26,6 +26,7 @@ import { handleNativeLovablackAdminLogin } from "./lovablack-admin-native.js";
 import { handleNativeMroToolLogin } from "./mro-tool-login-native.js";
 import { handleNativeIgOnline } from "./ig-online-native.js";
 import { handleNativeFerramentassVisitors } from "./ferramentass-visitors-native.js";
+import { handleNativeSiteOficial } from "./site-oficial-native.js";
 import { handleNativeEuroPageAdmin } from "./euro-page-admin-native.js";
 import { handleNativeExtraRendz } from "./extrarendz-native.js";
 import { handleIngless } from "../ingless/api.js";
@@ -283,6 +284,10 @@ functionsRouter.all("/:name", async (req, res) => {
   }
 
   if (name === "ferramentass-visitors" && await handleNativeFerramentassVisitors(req, res)) {
+    return;
+  }
+
+  if (name === "site-oficial-api" && await handleNativeSiteOficial(req, res)) {
     return;
   }
 

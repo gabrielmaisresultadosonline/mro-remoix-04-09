@@ -10,6 +10,8 @@ const isRel = (u: string) => u.startsWith("/");
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import GroupQuizDialog from "@/components/sales/GroupQuizDialog";
+import { trackSiteOficial } from "@/lib/siteOficialTracking";
 import { trackPageView, trackLead, trackFacebookEvent } from "@/lib/facebookTracking";
 import { toast } from "sonner";
 import { 
@@ -312,8 +314,9 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   const featuresRef = useRef<HTMLDivElement>(null);
   const [valuesRevealed, setValuesRevealed] = useState(false);
   const showRest = !blackPromo || valuesRevealed;
-  // Link fixo da comunidade no WhatsApp para o botão abaixo do vídeo.
-  const groupLink = "https://chat.whatsapp.com/HQIRZucVCpo1504xK7OZhL";
+  // O botão do grupo abre um quiz; o link só aparece depois do cadastro salvo.
+  const [showGroupQuiz, setShowGroupQuiz] = useState(false);
+  useEffect(() => { if (blackPromo) trackSiteOficial("visit"); }, [blackPromo]);
   const [reachedPricing, setReachedPricing] = useState(false);
 
   // O WhatsApp flutuante só aparece depois que o visitante chega aos valores.
@@ -330,6 +333,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
 
   const revealValues = () => {
     track("cta_click", { source: "saber-dos-valores" });
+    trackSiteOficial("values_click");
     setValuesRevealed(true);
     setTimeout(() => featuresRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
@@ -431,6 +435,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
       // Cadastro salvo (pedido pendente criado): evento de cadastro no Pixel.
       // A compra aprovada é enviada pelo servidor (webhook) somente após o pagamento.
       if (blackPromo) {
+        trackSiteOficial("checkout_start", { email: email.toLowerCase().trim(), phone: phone.replace(/\D/g, "") });
         trackFacebookEvent('CompleteRegistration', {
           content_name: `Ferramenta MRO Promo - ${selectedPlan.type}`,
           value: selectedPlan.amount,
@@ -598,17 +603,13 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
               >
                 Saber dos valores? <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-              {groupLink && (
-                <a
-                  href={groupLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => { trackLead('Grupo WhatsApp - Ferramenta MRO Promo'); track("cta_click", { source: "grupo-whatsapp" }); }}
-                  className="mro-group-cta inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 sm:px-10 py-4 sm:py-5 text-base sm:text-xl font-bold text-primary-foreground shadow-lg shadow-primary/40 transition-transform hover:scale-[1.02]"
-                >
-                  <MessageCircle className="w-5 h-5 shrink-0" /> Participe do grupo grátis!
-                </a>
-              )}
+              <button
+                type="button"
+                onClick={() => { track("cta_click", { source: "grupo-whatsapp" }); trackSiteOficial("group_click"); setShowGroupQuiz(true); }}
+                className="mro-group-cta inline-flex items-center justify-center gap-2 rounded-full px-6 sm:px-10 py-4 sm:py-5 text-base sm:text-xl font-bold shadow-lg shadow-primary/40 transition-transform hover:scale-[1.02]"
+              >
+                <MessageCircle className="w-5 h-5 shrink-0" /> Participe do grupo grátis!
+              </button>
             </div>
           ) : (
           <Button 
@@ -620,6 +621,13 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
           )}
         </div>
       </section>
+
+      {showGroupQuiz && (
+        <GroupQuizDialog
+          onClose={() => setShowGroupQuiz(false)}
+          onReleased={() => trackLead('Grupo WhatsApp - Ferramenta MRO Promo')}
+        />
+      )}
 
       {showRest && (<>
       <div ref={featuresRef} className="scroll-mt-12" />
@@ -707,6 +715,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
             onSelect={(plan) => {
               setSelectedPlan(plan);
               setShowCheckoutModal(true);
+              trackSiteOficial("checkout_open");
             }}
           />
         ) : <div className="max-w-6xl mx-auto">
