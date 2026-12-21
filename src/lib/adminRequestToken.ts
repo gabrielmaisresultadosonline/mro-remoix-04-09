@@ -45,6 +45,9 @@ export const ADMIN_PROTECTED_FUNCTIONS = new Set([
   'generate-strategy',
   'zapmro-upgrade-fee',
   'renda-extra-aula-register',
+  'zapi-proxy',
+  'mro-direct-api',
+  'mro-direct-oauth',
 ]);
 
 type PanelTokens = Record<string, { token: string; expiresAt?: number }>;

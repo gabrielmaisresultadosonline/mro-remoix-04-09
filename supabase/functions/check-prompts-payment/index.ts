@@ -64,7 +64,7 @@ serve(async (req) => {
     // Already completed
     if (order.status === "completed") {
       return new Response(
-        JSON.stringify({ success: true, status: "completed", order }),
+        JSON.stringify({ success: true, status: "completed" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
       );
     }
@@ -78,7 +78,7 @@ serve(async (req) => {
         .eq("nsu_order", nsu_order)
         .single();
       return new Response(
-        JSON.stringify({ success: true, status: updatedOrder?.status || "paid", order: updatedOrder }),
+        JSON.stringify({ success: true, status: updatedOrder?.status || "paid" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
       );
     }
@@ -102,14 +102,14 @@ serve(async (req) => {
         .single();
 
       return new Response(
-        JSON.stringify({ success: true, status: updatedOrder?.status || "paid", order: updatedOrder, payment_confirmed: true }),
+        JSON.stringify({ success: true, status: updatedOrder?.status || "paid", payment_confirmed: true }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
       );
     }
 
     // Still pending
     return new Response(
-      JSON.stringify({ success: true, status: "pending", order }),
+      JSON.stringify({ success: true, status: "pending" }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
     );
 

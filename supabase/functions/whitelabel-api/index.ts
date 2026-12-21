@@ -158,7 +158,7 @@ serve(async (req) => {
 
     if (action === "download_url") {
       if (!me.brand_file_path) return json({ success: false, error: "Arquivo ainda não disponível" }, 404);
-      const { data, error } = await db.storage.from(BUCKET).createSignedUrl(me.brand_file_path, 3600, { download: me.brand_file_name || true });
+      const { data, error } = await db.storage.from(BUCKET).createSignedUrl(me.brand_file_path, 60, { download: me.brand_file_name || true });
       if (error) return json({ success: false, error: error.message }, 500);
       return json({ success: true, url: data.signedUrl });
     }

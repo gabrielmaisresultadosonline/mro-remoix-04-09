@@ -48,6 +48,7 @@ async function api(action: string, data: Record<string, unknown> = {}) {
     body: JSON.stringify({ action, ...data }),
   });
   const json = await res.json();
+  if (res.status === 401) throw new Error("Entre no /admin neste navegador para usar esta página.");
   if (json.error) throw new Error(json.error);
   return json;
 }

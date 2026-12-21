@@ -1,8 +1,9 @@
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 // Helper to resolve User Token → Page Token + IG Account ID
@@ -81,6 +82,11 @@ Deno.serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     const { action, ...data } = await req.json();
+
+    // Token do Instagram, automações e envio de mensagens: só o administrador.
+    if (!isServiceRequest(req) && !(await isAdminRequest(req, null))) {
+      return adminDenied(corsHeaders);
+    }
 
     // ── SETTINGS ──
     if (action === "get-settings") {

@@ -1,8 +1,9 @@
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
 };
 
 function json(data: unknown, status = 200) {
@@ -31,6 +32,10 @@ Deno.serve(async (req) => {
     }
 
     if (action === "exchange-code") {
+      // Trocar a conta conectada substitui o token compartilhado: só o administrador.
+      if (!isServiceRequest(req) && !(await isAdminRequest(req, null))) {
+        return adminDenied(corsHeaders);
+      }
       if (!code || !redirect_uri) {
         throw new Error("code e redirect_uri são obrigatórios");
       }

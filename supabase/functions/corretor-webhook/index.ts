@@ -101,6 +101,34 @@ async function sendWelcomeEmail(supabase: any, email: string, name: string | nul
   }
 }
 
+const INFINITEPAY_HANDLE = "paguemro";
+
+/** Pergunta à InfiniPay se o pedido foi pago; o corpo recebido não é prova de pagamento. */
+async function confirmInfinitePayPayment(order: any, transactionNsu?: string, slug?: string): Promise<boolean> {
+  const ask = async (payload: Record<string, unknown>): Promise<boolean> => {
+    try {
+      const res = await fetch("https://api.checkout.infinitepay.io/payment_check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ handle: INFINITEPAY_HANDLE, order_nsu: order.nsu_order, ...payload }),
+      });
+      if (!res.ok) return false;
+      const data = await res.json().catch(() => ({}));
+      return data?.paid === true;
+    } catch (error) {
+      log("InfiniPay check failed", String(error));
+      return false;
+    }
+  };
+
+  if (transactionNsu && slug && (await ask({ transaction_nsu: transactionNsu, slug }))) return true;
+  try {
+    const lenc = order.infinitepay_link ? new URL(order.infinitepay_link).searchParams.get("lenc") : null;
+    if (lenc && (await ask({ slug: lenc }))) return true;
+  } catch (_) { /* link sem formato de endereço */ }
+  return ask({});
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -195,8 +223,23 @@ serve(async (req) => {
       );
     }
 
+    // Qualquer pessoa pode chamar este endereço: só libera quando a própria
+    // InfiniPay confirma que este pedido foi pago.
+    const confirmed = await confirmInfinitePayPayment(
+      order,
+      transactionNsu ? String(transactionNsu) : undefined,
+      body.invoice_slug || body.slug ? String(body.invoice_slug || body.slug) : undefined,
+    );
+    if (!confirmed) {
+      log("Payment not confirmed by InfiniPay", { orderId: order.id, paidFlag: paid });
+      return new Response(
+        JSON.stringify({ success: false, error: "Pagamento não confirmado" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 402 }
+      );
+    }
+
     // Atualizar status para pago
-    if (paid || order.status === "pending") {
+    if (order.status === "pending") {
       const { error: updateError } = await supabase
         .from("corretor_orders")
         .update({

@@ -28,8 +28,19 @@ serve(async (req) => {
       );
     }
 
+    const allowedImages = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];
+    if (!allowedImages.includes(file.type) || file.size > 15 * 1024 * 1024) {
+      return new Response(
+        JSON.stringify({ success: false, error: "Envie uma imagem (JPG, PNG, WEBP ou HEIC) de até 15 MB" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    // Pasta e dono viram parte do caminho: só valores previstos e sem barras.
+    const safeType = ["user", "template", "admin"].includes(type) ? type : "user";
+    const safeOwner = String(userId || 'admin').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 64) || 'admin';
+
     const fileBuffer = await file.arrayBuffer();
-    const fileName = `${type}/${userId || 'admin'}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+    const fileName = `${safeType}/${safeOwner}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
 
     const { data, error } = await supabase.storage
       .from("inteligencia-fotos")

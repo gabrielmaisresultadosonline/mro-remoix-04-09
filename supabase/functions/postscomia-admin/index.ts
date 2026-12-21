@@ -114,7 +114,9 @@ Deno.serve(async (req) => {
         // ensure credentials exist on first check after payment
         await ensureAccess(supabase, data.id);
       }
-      return json({ paid: !!data, order: data || null });
+      // Só quem tem o número do pedido vê nome, e-mail e valor; a senha nunca sai por aqui.
+      const order = data && nsu ? { name: data.name, amount: data.amount, email: data.email } : null;
+      return json({ paid: !!data, order });
     }
 
     // Public: grant access (called after payment redirect)

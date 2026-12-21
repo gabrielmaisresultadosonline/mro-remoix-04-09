@@ -5,6 +5,12 @@ import { executeVisualNode, processStep } from "../_shared/flow-executor.ts"
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Nos registros do servidor aparece só o final do número. */
+const maskPhone = (value: unknown): string => {
+  const digits = String(value ?? '').replace(/\D/g, '');
+  return digits.length > 4 ? `***${digits.slice(-4)}` : '***';
+};
+
 function describeMessageForHistory(message: any) {
   const content = message.content || "";
   if (message.direction !== 'inbound') return content;
@@ -554,7 +560,7 @@ async function handleInternalSendMessage(supabase: any, phoneNumberId: string, a
     headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   })
-  console.log(`[META-SEND] Payload enviado para Meta:`, JSON.stringify(payload));
+  console.log(`[META-SEND] Payload enviado para Meta:`, JSON.stringify({ ...payload, to: maskPhone(payload?.to) }));
   const result = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(result?.error?.message || 'Erro ao enviar mensagem pela Meta')
 
@@ -781,8 +787,8 @@ async function internalSendTemplate(
     }
   }
 
-  console.log(`[TEMPLATE] Sending template ${templateName} to ${normalizedTo}`);
-  console.log(`[TEMPLATE-PAYLOAD]`, JSON.stringify(payload));
+  console.log(`[TEMPLATE] Sending template ${templateName} to ${maskPhone(normalizedTo)}`);
+  console.log(`[TEMPLATE-PAYLOAD]`, JSON.stringify({ ...payload, to: maskPhone(payload?.to) }));
 
   const response = await fetch(`https://graph.facebook.com/v20.0/${phoneNumberId}/messages`, {
     method: 'POST',
@@ -1373,7 +1379,7 @@ serve(async (req) => {
     }
 
     if (action === 'sendMessage') {
-      console.log(`[ACTION] sendMessage iniciado para: ${params.to}`);
+      console.log(`[ACTION] sendMessage iniciado para: ${maskPhone(params.to)}`);
       const { data: contact } = await supabase
         .from('crm_contacts')
         .select('*')
@@ -1381,7 +1387,7 @@ serve(async (req) => {
         .single();
         
       const response = await handleInternalSendMessage(supabase, meta_phone_number_id, meta_access_token, params, contact, settings?.vps_transcoder_url);
-      console.log(`[ACTION] sendMessage finalizado para ${params.to}. Status: ${response.status}`);
+      console.log(`[ACTION] sendMessage finalizado para ${maskPhone(params.to)}. Status: ${response.status}`);
       return response;
     }
 

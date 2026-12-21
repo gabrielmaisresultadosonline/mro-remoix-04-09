@@ -359,7 +359,7 @@ Seja criativo e específico para o nicho do perfil.`;
     }
 
     return new Response(
-      JSON.stringify({ success: true, user: updatedUser }),
+      JSON.stringify({ success: true, user: { ...updatedUser, password: undefined } }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 

@@ -1,3 +1,4 @@
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
@@ -30,6 +31,8 @@ serve(async (req) => {
     new Response(JSON.stringify(d), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
   try {
+    // Envia credenciais com a marca da empresa: só o servidor ou o administrador.
+    if (!isServiceRequest(req) && !(await isAdminRequest(req, null))) return adminDenied(corsHeaders);
     const body = await req.json().catch(() => ({}));
     const email = String(body.email || "").trim().toLowerCase();
     const name = String(body.name || "").trim();

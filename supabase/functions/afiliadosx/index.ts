@@ -244,6 +244,10 @@ async function actionRegister(body: any) {
   if (existingByEmail && !replaceExisting) {
     return json({ success: false, code: "duplicate_email", error: "Já existe um afiliado com este email" });
   }
+  // Só o próprio dono (mesmo usuário MRO do cadastro original) pode refazer o cadastro.
+  if (existingByEmail && (existingByEmail.squarecloudUsername || "").toLowerCase() !== scUsername) {
+    return json({ success: false, error: "Este email já pertence a outro afiliado. Fale com o suporte para atualizar o cadastro." }, 403);
+  }
   // Duplicate SquareCloud user guard (only against another self-service entry)
   if (affiliates.some(a => a.id !== existingByEmail?.id && a.source === "afiliadosx" && (a.squarecloudUsername || "").toLowerCase() === scUsername)) {
     return json({ success: false, error: "Este usuário MRO já está cadastrado como afiliado" }, 400);

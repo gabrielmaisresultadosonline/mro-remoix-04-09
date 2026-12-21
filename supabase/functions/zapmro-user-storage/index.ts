@@ -12,6 +12,13 @@ const logStep = (step: string, details?: any) => {
   console.log(`[ZAPMRO-USER-STORAGE] ${step}${detailsStr}`);
 };
 
+/** A senha guardada nunca volta para o navegador. */
+const withoutSecrets = (row: any) => {
+  if (!row || typeof row !== 'object') return row;
+  const { password_plain: _plain, password_hash: _hash, ...rest } = row;
+  return rest;
+};
+
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -96,7 +103,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ 
           success: true, 
-          data: result.data,
+          data: withoutSecrets(result.data),
           isNewEmail: !existing?.email && !!email
         }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
@@ -128,7 +135,7 @@ serve(async (req) => {
       }
 
       return new Response(
-        JSON.stringify({ success: true, data }),
+        JSON.stringify({ success: true, data: withoutSecrets(data) }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

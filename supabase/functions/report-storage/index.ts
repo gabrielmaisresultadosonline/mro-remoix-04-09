@@ -27,9 +27,18 @@ serve(async (req) => {
       );
     }
 
+    // O usuário vira parte do caminho do arquivo: sem barras nem "..".
+    const safeUser = String(squarecloud_username).toLowerCase().trim();
+    if (!safeUser || safeUser.length > 100 || /[\/\\\x00-\x1f]/.test(safeUser) || safeUser.includes('..')) {
+      return new Response(
+        JSON.stringify({ success: false, error: 'Usuário inválido' }),
+        { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+      );
+    }
+
     const bucketName = 'user-data';
-    const filePath = `reports/${squarecloud_username.toLowerCase()}/reports.json`;
-    const logoPath = `reports/${squarecloud_username.toLowerCase()}/logo.png`;
+    const filePath = `reports/${safeUser}/reports.json`;
+    const logoPath = `reports/${safeUser}/logo.png`;
 
     if (action === 'upload_logo') {
       if (!logo_base64) {
@@ -38,12 +47,19 @@ serve(async (req) => {
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
         );
       }
-      const base64Data = logo_base64.includes(',') ? logo_base64.split(',')[1] : logo_base64;
+      const base64Data = String(logo_base64).includes(',') ? String(logo_base64).split(',')[1] : String(logo_base64);
+      const logoType = String(logo_content_type || 'image/png').toLowerCase().split(';')[0].trim();
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(logoType) || base64Data.length > 7 * 1024 * 1024) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Envie uma imagem PNG, JPG ou WEBP de até 5 MB' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
+        );
+      }
       const binary = Uint8Array.from(atob(base64Data), c => c.charCodeAt(0));
       const { error: upErr } = await supabase.storage
         .from(bucketName)
         .upload(logoPath, binary, {
-          contentType: logo_content_type || 'image/png',
+          contentType: logoType,
           upsert: true,
         });
       if (upErr) {

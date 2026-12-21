@@ -51,11 +51,14 @@ serve(async (req) => {
 
     let userId: string;
     if (existing) {
-      const { error: upErr } = await supabase
-        .from("vender_usuarios")
-        .update({ nome, senha, whatsapp })
-        .eq("id", existing.id);
-      if (upErr) throw upErr;
+      // Conta já liberada: um novo checkout com o mesmo e-mail não troca nome, senha nem telefone.
+      if (!existing.acesso_liberado) {
+        const { error: upErr } = await supabase
+          .from("vender_usuarios")
+          .update({ nome, senha, whatsapp })
+          .eq("id", existing.id);
+        if (upErr) throw upErr;
+      }
       userId = existing.id;
     } else {
       const { data: inserted, error: insErr } = await supabase

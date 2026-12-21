@@ -206,6 +206,14 @@ serve(async (req) => {
     // IMPORTANT: still ensure user access + email, because older flows could mark order as paid
     // without processing user activation/email.
     if (order.status === "paid") {
+      // Pedido já conferido antes: não reativa de novo uma assinatura que expirou depois.
+      if (order.verified_at) {
+        log("Order already processed", { order_id: order.id });
+        return new Response(
+          JSON.stringify({ success: true, paid: true }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
+        );
+      }
       log("Order already marked as paid - ensuring access", { order_id: order.id });
       return await processPayment(supabase, order);
     }

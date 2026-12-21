@@ -1,3 +1,4 @@
+import { isAdminRequest, isServiceRequest } from "../_shared/require-admin.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
@@ -30,6 +31,33 @@ serve(async (req) => {
         JSON.stringify({ success: false, error: 'Email, username and password are required' }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 400 }
       );
+    }
+
+    // Quem não é o servidor nem o administrador só pode pedir o e-mail da própria
+    // conta: usuário e senha precisam ser um acesso MRO verdadeiro.
+    if (!isServiceRequest(req) && !(await isAdminRequest(req, null))) {
+      let ownsAccount = false;
+      try {
+        const loginRes = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/mro-tool-api`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+            Authorization: `Bearer ${Deno.env.get('SUPABASE_ANON_KEY') ?? ''}`,
+          },
+          body: JSON.stringify({ action: 'login', username: String(username), password: String(password) }),
+        });
+        const loginData = await loginRes.json().catch(() => ({}));
+        ownsAccount = loginData?.success === true;
+      } catch (loginError) {
+        logStep("Login check failed", { error: String(loginError) });
+      }
+      if (!ownsAccount) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Não autorizado' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 }
+        );
+      }
     }
 
     const smtpPassword = Deno.env.get("SMTP_PASSWORD");

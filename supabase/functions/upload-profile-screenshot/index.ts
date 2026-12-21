@@ -24,6 +24,16 @@ serve(async (req) => {
     const normalizedUsername = String(username).toLowerCase().replace('@', '').trim();
     const normalizedSquarecloudUsername = String(squarecloud_username).toLowerCase().trim();
 
+    // Os dois nomes viram parte do caminho do arquivo: nada de barras ou "..".
+    const validSegment = (value: string) =>
+      value.length > 0 && value.length <= 100 && !/[\/\\\x00-\x1f]/.test(value) && !value.includes('..');
+    if (!validSegment(normalizedUsername) || !validSegment(normalizedSquarecloudUsername)) {
+      return Response.json(
+        { success: false, error: 'Usuário inválido' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
     console.log(`📸 Uploading profile screenshot for @${normalizedUsername} (user: ${normalizedSquarecloudUsername})`);
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL');
@@ -85,6 +95,14 @@ serve(async (req) => {
       );
     }
 
+    const imageType = String(content_type || 'image/jpeg').toLowerCase().split(';')[0].trim();
+    if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/heic', 'image/heif'].includes(imageType) || String(image_base64).length > 14 * 1024 * 1024) {
+      return Response.json(
+        { success: false, error: 'Envie uma imagem (JPG, PNG, WEBP ou HEIC) de até 10 MB' },
+        { status: 400, headers: corsHeaders }
+      );
+    }
+
     // Convert base64 to Uint8Array
     const binaryString = atob(image_base64);
     const bytes = new Uint8Array(binaryString.length);
@@ -104,7 +122,7 @@ serve(async (req) => {
     const { data: uploadData, error: uploadError } = await supabase.storage
       .from('profile-cache')
       .upload(filePath, bytes, {
-        contentType: content_type || 'image/jpeg',
+        contentType: imageType === 'image/jpg' ? 'image/jpeg' : imageType,
         upsert: true
       });
 

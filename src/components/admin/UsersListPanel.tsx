@@ -247,7 +247,13 @@ const UsersListPanel = () => {
         ]);
       }
     }
-    const csv = rows.map(r => r.join(',')).join('\n');
+    // Texto vindo de cadastros nunca vira fórmula nem quebra colunas ao abrir na planilha.
+    const cell = (value: string) => {
+      const text = String(value ?? '');
+      const safe = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+      return /[",\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+    };
+    const csv = rows.map(r => r.map(cell).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);

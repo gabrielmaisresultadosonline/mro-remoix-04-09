@@ -15,6 +15,13 @@ serve(async (req) => {
 
   try {
     const { endpoint, method, body, contentType } = await req.json();
+
+    // O site só usa este caminho; qualquer outro destino ou método é recusado.
+    if (endpoint !== '/saveEmail' || (method && String(method).toUpperCase() !== 'POST')) {
+      return new Response(JSON.stringify({ success: false, error: 'Operação não permitida' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     
     console.log(`Calling SquareCloud: ${method} ${endpoint}`);
 

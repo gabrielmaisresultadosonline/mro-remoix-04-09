@@ -373,6 +373,11 @@ serve(async (req) => {
       const match = fileBase64.match(/^data:([^;]+);base64,(.+)$/);
       if (match) { contentType = match[1]; base64 = match[2]; }
 
+      contentType = contentType.toLowerCase().split(";")[0].trim();
+      const allowedMedia = ["image/jpeg", "image/png", "image/webp", "image/gif", "video/mp4", "video/quicktime", "video/webm", "application/pdf"];
+      if (!allowedMedia.includes(contentType)) return json({ success: false, error: "Tipo de arquivo não permitido" }, 400);
+      if (base64.length > 70 * 1024 * 1024) return json({ success: false, error: "Arquivo acima de 50 MB" }, 400);
+
       const binary = atob(base64);
       const bytes = new Uint8Array(binary.length);
       for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);

@@ -488,7 +488,19 @@ serve(async (req) => {
       }
 
       case "update_access": {
-        const { id, updates } = data;
+        const { id } = data;
+        // Só os campos que a tela de edição altera; o restante do registro não é gravável por aqui.
+        const editable = ['customer_email', 'customer_name', 'notes'];
+        const updates: Record<string, unknown> = {};
+        for (const key of editable) {
+          const value = (data.updates ?? {})[key];
+          if (typeof value === 'string' || value === null) updates[key] = value === null ? null : value.slice(0, 2000);
+        }
+        if (!id || Object.keys(updates).length === 0) {
+          return new Response(JSON.stringify({ success: false, error: 'Nada para atualizar' }), {
+            status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
 
         const { error } = await supabase
           .from('created_accesses')

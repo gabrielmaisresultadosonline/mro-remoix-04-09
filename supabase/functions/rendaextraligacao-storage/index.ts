@@ -200,8 +200,17 @@ serve(async (req) => {
         }
       } catch (_) {}
 
+      // Só os campos do formulário, com tamanho limitado.
+      const text = (value: unknown, max: number) => String(value ?? '').trim().slice(0, max);
+      const safeLead = {
+        nome: text(lead?.nome, 120),
+        email: text(lead?.email, 200).toLowerCase(),
+        whatsapp: text(lead?.whatsapp, 30),
+        is_clt: lead?.is_clt === true,
+        media_salarial: text(lead?.media_salarial, 60),
+      };
       existingLeads.push({
-        ...lead,
+        ...safeLead,
         created_at: new Date().toISOString(),
       });
 

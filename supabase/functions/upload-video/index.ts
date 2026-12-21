@@ -1,9 +1,10 @@
+import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
 };
 
 serve(async (req) => {
@@ -13,6 +14,8 @@ serve(async (req) => {
   }
 
   try {
+    // Grava no armazenamento compartilhado de vídeos: só o administrador.
+    if (!isServiceRequest(req) && !(await isAdminRequest(req, null))) return adminDenied(corsHeaders);
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseKey);
@@ -23,8 +26,11 @@ serve(async (req) => {
     if (contentType.includes('multipart/form-data')) {
       const formData = await req.formData();
       const file = formData.get('file') as File;
-      const folder = formData.get('folder') as string || 'videos';
-      const filename = formData.get('filename') as string || `${Date.now()}_${file?.name || 'video.mp4'}`;
+      // Pasta e nome viram apenas letras, números, ponto, hífen e sublinhado: nada de "../".
+      const safeSegment = (value: unknown, fallback: string) =>
+        String(value ?? '').replace(/[^a-zA-Z0-9._-]/g, '_').replace(/\.{2,}/g, '_').replace(/^\.+/, '').slice(0, 120) || fallback;
+      const folder = safeSegment(formData.get('folder'), 'videos');
+      const filename = safeSegment(formData.get('filename') || `${Date.now()}_${file?.name || 'video.mp4'}`, `${Date.now()}_video.mp4`);
 
       if (!file) {
         console.error('[upload-video] No file provided');

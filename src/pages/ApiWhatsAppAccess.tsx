@@ -67,6 +67,7 @@ const callProxy = async (action: string, data: Record<string, unknown> = {}) => 
     body: JSON.stringify({ action, data }),
   });
   const payload = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new Error('Entre no /admin neste navegador para usar esta página.');
   if (!res.ok) throw new Error(payload?.error || 'Erro na integração Z-API');
   return payload;
 };
