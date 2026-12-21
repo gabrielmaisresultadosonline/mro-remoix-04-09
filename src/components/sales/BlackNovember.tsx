@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Clock, CreditCard, Flame, Shield, Tag, Zap } from 'lucide-react';
-import { DAILY_DEADLINE_HOUR, deadlineIsTomorrow, nextDailyDeadline, splitTimeLeft } from '@/lib/dailyDeadline';
+import { DAILY_DEADLINE_HOUR, nextDailyDeadline, splitTimeLeft } from '@/lib/dailyDeadline';
 import { Button } from '@/components/ui/button';
 import {
   MRO_BLACK_PROMO,
@@ -98,7 +98,8 @@ function useDailyDeadline() {
   }, []);
   const end = nextDailyDeadline(now);
   const { h, m, s } = splitTimeLeft(end.getTime() - now.getTime());
-  const label = deadlineIsTomorrow(now, end) ? 'Finaliza amanhã' : 'Finaliza hoje';
+  // O prazo é a meia-noite que encerra o dia do visitante: a oferta sempre finaliza hoje e renova à 00h.
+  const label = 'Finaliza hoje';
   return { h, m, s, label };
 }
 
@@ -305,8 +306,8 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                     </p>
                   )}
                   <div className="text-primary">
-                    <span className="block sm:inline text-base sm:text-2xl font-medium">em até {o.installments}x de</span>
-                    <span className="text-5xl sm:text-7xl font-black sm:ml-2">{brl(o.installment)}</span>
+                    <span className="block text-base sm:text-2xl font-medium">em até {o.installments}x de</span>
+                    <span className="block text-5xl sm:text-7xl font-black leading-none mt-1">{brl(o.installment)}</span>
                   </div>
                   {o.interestFree && <p className="text-primary font-black text-lg sm:text-2xl uppercase mt-2">Sem juros</p>}
                   <div className="bn-divider" aria-hidden />
