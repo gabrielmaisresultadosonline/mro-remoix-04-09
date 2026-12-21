@@ -4,6 +4,7 @@ import {
   ordersAfterRegistration,
   parseRenda2027Registration,
   renda2027GroupLinkFor,
+  renda2027PixelEvent,
 } from "../server/src/renda2027/rules";
 
 const LINK = "https://chat.whatsapp.com/ABC123";
@@ -38,5 +39,10 @@ describe("renda 2027: cadastro e grupo", () => {
   test("compra só vincula ao cadastro quando foi feita depois dele", () => {
     const orders = [{ created_at: "2026-12-01T10:00:00Z" }, { created_at: "2026-12-25T10:00:00Z" }];
     expect(ordersAfterRegistration("2026-12-21T00:00:00Z", orders)).toEqual([orders[1]]);
+  });
+
+  test("Pixel: Lead para quem recebe o link do grupo, cadastro concluído para quem não recebe", () => {
+    expect(renda2027PixelEvent(LINK)).toBe("Lead");
+    expect(renda2027PixelEvent("")).toBe("CompleteRegistration");
   });
 });

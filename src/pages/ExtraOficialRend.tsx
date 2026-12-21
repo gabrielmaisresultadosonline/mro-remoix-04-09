@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, Laptop, Loader2, Mail, MessageCircle, User, X, XCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import logoMro from "@/assets/logo-mro.png";
+import { trackFacebookEvent } from "@/lib/facebookTracking";
 import { registerRenda2027, trackRenda2027Visit } from "@/lib/renda2027";
 import {
   normalizeRenda2027Email,
   normalizeRenda2027Name,
   normalizeRenda2027Whatsapp,
+  renda2027PixelEvent,
 } from "../../server/src/renda2027/rules";
 
 type Step = "nome" | "email" | "whatsapp" | "computador" | "done";
@@ -15,6 +17,8 @@ const ORDER: Step[] = ["nome", "email", "whatsapp", "computador"];
 const pill =
   "rounded-full px-6 py-4 text-base sm:text-lg font-bold transition-transform hover:scale-[1.02] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70";
 const green = `${pill} bg-cta text-cta-foreground shadow-lg`;
+
+const sentPixelEvents = new Set<string>();
 
 function Quiz({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<Step>("nome");
@@ -61,6 +65,14 @@ function Quiz({ onClose }: { onClose: () => void }) {
     setSending(true);
     const saved = await registerRenda2027({ nome, email, whatsapp, tem_computador: computer });
     setSending(false);
+    if (saved) {
+      // Pixel: Lead só para quem recebeu o link do grupo; os demais contam como cadastro concluído. Um envio por evento.
+      const event = renda2027PixelEvent(saved.groupLink);
+      if (!sentPixelEvents.has(event)) {
+        sentPixelEvents.add(event);
+        void trackFacebookEvent(event, { content_name: "Renda 2027 - cadastro", content_category: "Renda 2027", email, phone: whatsapp });
+      }
+    }
     if (!computer) return setBlocked(true);
     if (!saved) return setError("Não foi possível enviar agora. Confira sua internet e tente novamente.");
     setGroupLink(saved.groupLink);

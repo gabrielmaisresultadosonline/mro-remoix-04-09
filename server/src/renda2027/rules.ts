@@ -66,3 +66,8 @@ export function ordersAfterRegistration<T extends { created_at: string }>(regist
   const since = new Date(registeredAt).getTime();
   return orders.filter((o) => new Date(o.created_at).getTime() >= since);
 }
+
+/** Evento do Pixel ao concluir o cadastro: Lead só para quem recebeu o link do grupo. */
+export function renda2027PixelEvent(groupLink: string): "Lead" | "CompleteRegistration" {
+  return groupLink ? "Lead" : "CompleteRegistration";
+}
