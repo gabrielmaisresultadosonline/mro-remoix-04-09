@@ -34,6 +34,7 @@ import {
   Zap,
   X,
   ChevronDown,
+  ArrowDown,
   Star,
   Target,
   
@@ -1033,10 +1034,9 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
           onClick={() => window.scrollBy({ top: window.innerHeight * 0.8, behavior: "smooth" })}
           aria-label="Role para baixo até os valores"
           data-testid="scroll-to-values-arrow"
-          className="mro-scroll-arrow fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider shadow-lg"
+          className="mro-scroll-arrow fixed bottom-4 left-1/2 z-50 -translate-x-1/2 p-1"
         >
-          Role até os valores
-          <ChevronDown className="h-4 w-4 animate-bounce" />
+          <ArrowDown className="h-14 w-14 sm:h-16 sm:w-16 animate-bounce" strokeWidth={3} />
         </button>
       )}
 
