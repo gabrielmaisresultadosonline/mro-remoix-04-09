@@ -104,7 +104,7 @@ export function DailyDeadlineTopBar() {
     <div className="sticky top-0 z-[60] bg-primary text-primary-foreground border-b border-primary" data-testid="daily-deadline-bar">
       <div className="flex items-center justify-center gap-2 sm:gap-3 px-3 py-2 flex-wrap">
         <span className="inline-flex items-center gap-2 font-black text-xs sm:text-base tracking-[0.15em] sm:tracking-[0.25em] uppercase">
-          <Clock className="h-4 w-4" /> {label} às {DAILY_DEADLINE_HOUR}h
+          <Clock className="h-4 w-4" /> {label} às {pad(DAILY_DEADLINE_HOUR)}h
         </span>
         <span className="shrink-0 bg-background text-primary px-2 sm:px-3 py-1 rounded font-mono text-xs sm:text-sm font-bold tabular-nums">
           <span className="hidden sm:inline text-foreground font-sans mr-2">FALTAM</span>

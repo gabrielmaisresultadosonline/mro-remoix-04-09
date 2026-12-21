@@ -1,9 +1,9 @@
 /**
  * Prazo diário da oferta, sempre no horário do próprio visitante (relógio do aparelho).
- * A janela vai de `hour` até `hour` do dia seguinte: quem entra depois desse horário
- * vê o prazo no dia seguinte; quem entra antes vê o prazo ainda no mesmo dia.
+ * O prazo é a próxima meia-noite (0h do dia seguinte): a janela vai de meia-noite a meia-noite,
+ * então quem entra às 14h vê 10h restantes e quem entra às 20h vê 4h.
  */
-export const DAILY_DEADLINE_HOUR = 12;
+export const DAILY_DEADLINE_HOUR = 0;
 
 export function nextDailyDeadline(now: Date = new Date(), hour: number = DAILY_DEADLINE_HOUR): Date {
   const end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour, 0, 0, 0);
