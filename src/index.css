@@ -1266,8 +1266,8 @@
 .promo-play-red-icon { color: hsl(var(--play-alert-foreground)); }
 
 /* Cronômetro do prazo diário junto dos valores. */
-.mro-intelligent-sales .mro-deadline-cell { background: hsl(var(--foreground)); color: hsl(var(--primary)); }
-.mro-intelligent-sales .mro-deadline-chip { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.mro-intelligent-sales .mro-deadline-cell { background: hsl(var(--play-alert)); color: hsl(var(--play-alert-foreground)); box-shadow: 0 8px 22px hsl(var(--play-alert) / .35); }
+.mro-intelligent-sales .mro-deadline-chip { background: hsl(var(--play-alert)); color: hsl(var(--play-alert-foreground)); }
 
 /* ===== Paleta clara da /ferramentamropromo (somente esta página) =====
    Creme #FFFDF5 · Amarelo #F5C542 · Verde compra #20A464 · Preto #171717 · Branco #FFFFFF · Verde suave #DDF3E5 */
@@ -1312,10 +1312,9 @@
   background-size: 300% 100%;
 }
 .mro-intelligent-sales.mro-light-palette .bn-glow-inner { background: hsl(var(--card)); }
-.mro-intelligent-sales.mro-light-palette .mro-deadline-cell { color: hsl(var(--primary)); }
 /* Logo branca vira preta e o palco do vídeo continua escuro na paleta clara. */
 .mro-intelligent-sales.mro-light-palette .mro-brand-logo { filter: brightness(0); }
 .mro-intelligent-sales.mro-light-palette .promo-video-stage,
 .mro-intelligent-sales.mro-light-palette .promo-video-stage video { background: hsl(var(--foreground)); }
 /* Seta "role até os valores" da /ferramentamropromo: botões da página são verdes por padrão, esta é só a seta verde, sem fundo. */
-.mro-intelligent-sales button.mro-scroll-arrow { background: transparent; box-shadow: none; color: hsl(var(--cta)); filter: drop-shadow(0 2px 6px hsl(var(--background) / .9)); }
+.mro-intelligent-sales button.mro-scroll-arrow { background: transparent; box-shadow: none; color: hsl(var(--cta)); filter: drop-shadow(0 0 3px hsl(var(--background))) drop-shadow(0 6px 10px hsl(var(--foreground) / .55)); }

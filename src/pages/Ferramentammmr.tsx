@@ -1036,7 +1036,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
           data-testid="scroll-to-values-arrow"
           className="mro-scroll-arrow fixed bottom-4 left-1/2 z-50 -translate-x-1/2 p-1"
         >
-          <ArrowDown className="h-14 w-14 sm:h-16 sm:w-16 animate-bounce" strokeWidth={3} />
+          <ArrowDown className="h-16 w-16 sm:h-20 sm:w-20 animate-bounce" strokeWidth={4.5} />
         </button>
       )}
 
