@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clock, CreditCard, Flame, MessageCircle, Shield, Tag, Zap } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, Flame, Info, MessageCircle, Shield, Tag, X, Zap } from 'lucide-react';
 import { DAILY_DEADLINE_HOUR, nextDailyDeadline, splitTimeLeft } from '@/lib/dailyDeadline';
 import { Button } from '@/components/ui/button';
 import {
@@ -287,6 +287,15 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
   const black = useBlackPromoActive();
   useSeasonalPromo(); // atualiza os valores na virada do mês
   const PLAN_INFO = planInfo(black);
+  const [accountsInfo, setAccountsInfo] = useState<MroPromoPlan | null>(null);
+  const infoAccounts = accountsInfo ? currentPromoOffer(accountsInfo).accounts : 0;
+  const infoLifetime = accountsInfo === 'lifetime' || accountsInfo === 'agencia';
+  useEffect(() => {
+    if (!accountsInfo) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setAccountsInfo(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [accountsInfo]);
   return (
     <div className="max-w-6xl mx-auto relative z-10">
       <div className="text-center mb-8 sm:mb-10">
@@ -343,10 +352,21 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                 <div className="bn-divider" aria-hidden />
 
                 <div className="space-y-3 mb-6 sm:mb-8 flex-1">
-                  {info.features.map((f) => (
+                  {info.features.map((f, i) => (
                     <div key={f} className="flex items-start gap-3">
                       <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" />
                       <span className="text-muted-foreground text-sm sm:text-base">{f}</span>
+                      {i === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setAccountsInfo(plan)}
+                          aria-label="Como funcionam as contas fixas"
+                          data-testid={`accounts-info-${plan}`}
+                          className="mro-accounts-info -my-1.5 ml-auto inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
+                        >
+                          <Info className="h-5 w-5" />
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -383,6 +403,46 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
           );
         })}
       </div>
+
+      {accountsInfo && (
+        <div
+          className="mro-checkout-overlay fixed inset-0 z-[100] bg-background/90 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+          onClick={() => setAccountsInfo(null)}
+          data-testid="accounts-info-dialog"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="accounts-info-title"
+            onClick={(e) => e.stopPropagation()}
+            className="bg-card border border-border/30 rounded-xl sm:rounded-2xl max-w-md w-full p-5 sm:p-7 relative my-4 text-left"
+          >
+            <button
+              type="button"
+              onClick={() => setAccountsInfo(null)}
+              aria-label="Fechar"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 text-muted-foreground hover:text-foreground"
+            >
+              <X className="w-6 h-6" />
+            </button>
+            <div className="flex items-center gap-3 pr-8">
+              <span className="mro-accounts-info inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full"><Info className="h-6 w-6" /></span>
+              <h3 id="accounts-info-title" className="text-xl sm:text-2xl font-bold">Como funcionam as contas fixas</h3>
+            </div>
+            <p className="mt-4 text-sm sm:text-base font-bold text-foreground">
+              {infoAccounts === 1 ? 'Este plano inclui 1 conta fixa do Instagram.' : `Este plano inclui ${infoAccounts} contas fixas do Instagram.`}
+            </p>
+            <ul className="mt-3 space-y-3 text-sm sm:text-base text-muted-foreground">
+              <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" /><span>As contas são <strong className="text-foreground">fixas</strong>: depois que a conta é adicionada pela primeira vez no sistema e começa a ser utilizada, ela <strong className="text-foreground">não pode mais ser removida</strong> nem trocada por outra.</span></li>
+              <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" /><span>{infoLifetime
+                ? <>Cada conta adicionada fica <strong className="text-foreground">ativa e em funcionamento enquanto durar o seu acesso vitalício</strong>.</>
+                : <>Cada conta adicionada fica <strong className="text-foreground">ativa por 1 ano em funcionamento</strong>.</>}</span></li>
+              <li className="flex gap-3"><CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-0.5" /><span>Por isso, escolha com atenção quais contas vai cadastrar. Para testar em outras contas ou em clientes, use os 5 testes mensais.</span></li>
+            </ul>
+            <Button onClick={() => setAccountsInfo(null)} className="bg-cta hover:bg-cta/90 text-cta-foreground w-full font-black mt-6 py-5 rounded-xl">ENTENDI</Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

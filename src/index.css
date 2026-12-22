@@ -1334,3 +1334,7 @@
   pointer-events: none;
 }
 @media (prefers-reduced-motion: reduce) { .r27-shine::after { animation: none; } }
+
+/* Ícone de aviso das contas fixas nos planos da /ferramentamropromo */
+.mro-intelligent-sales .mro-accounts-info { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); box-shadow: 0 2px 8px hsl(var(--foreground) / .25); transition: transform .15s ease; }
+.mro-intelligent-sales button.mro-accounts-info:hover { transform: scale(1.1); }
