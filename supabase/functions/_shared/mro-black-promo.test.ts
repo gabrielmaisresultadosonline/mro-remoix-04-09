@@ -37,7 +37,7 @@ describe("oferta /ferramentamropromo", () => {
 
   it("depois: anual R$397 em 12x de R$40,74 com 4 contas", () => {
     expect(currentPromoOffer("annual", after).price).toBe(397);
-    expect(currentPromoOffer("annual", after).installment).toBe(40.74);
+    expect(currentPromoOffer("annual", after).installment).toBe(40);
     expect(blackPromoAccounts("annual", after)).toBe(4);
   });
 
@@ -63,18 +63,11 @@ describe("campanhas de dezembro e janeiro — Brasília", () => {
     expect(new Date(MRO_SEASONAL_END_MS).toISOString()).toBe("2027-02-01T03:00:00.000Z");
     expect(seasonalPromo(MRO_SEASONAL_END_MS)).toBeNull();
   });
-  for (const date of [MRO_YEAR_END_START_MS, MRO_NEW_YEAR_START_MS]) {
-    it(`anual mantém R$397 e 4 contas com 12×R$33 em ${date}`, () => {
-      expect(currentPromoOffer("annual", date)).toMatchObject({ price: 397, installments: 12, installment: 33, accounts: 4, interestFree: true });
-    });
-    it(`vitalício mantém R$1200 e 12 contas com 12×R$100 sem juros em ${date}`, () => {
-      expect(currentPromoOffer("lifetime", date)).toMatchObject({ price: 1200, installments: 12, installment: 100, accounts: 12, interestFree: true });
+  for (const date of [MRO_YEAR_END_START_MS, MRO_NEW_YEAR_START_MS, MRO_SEASONAL_END_MS]) {
+    it(`parcelas com juros da operadora em ${date}: anual 12×R$40 e vitalício 12×R$123,14`, () => {
+      expect(currentPromoOffer("annual", date)).toMatchObject({ price: 397, installments: 12, installment: 40, accounts: 4 });
+      expect(currentPromoOffer("lifetime", date)).toMatchObject({ price: 1200, installments: 12, installment: 123.14, accounts: 12 });
+      expect(currentPromoOffer("annual", date)).not.toHaveProperty("interestFree");
     });
   }
-  it("em 01/02 retorna às parcelas normais, sem mudar preço nem contas", () => {
-    expect(currentPromoOffer("annual", MRO_SEASONAL_END_MS)).toMatchObject({ price: 397, installment: 40.74, accounts: 4 });
-    expect(currentPromoOffer("lifetime", MRO_SEASONAL_END_MS)).toMatchObject({ price: 1200, installment: 123.14, accounts: 12 });
-    expect(currentPromoOffer("annual", MRO_SEASONAL_END_MS).interestFree).not.toBe(true);
-    expect(currentPromoOffer("lifetime", MRO_SEASONAL_END_MS).interestFree).not.toBe(true);
-  });
 });

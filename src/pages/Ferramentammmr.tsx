@@ -340,7 +340,7 @@ const Ferramentammmr = ({ promotionalOffer = false, heroVideo, contentVideo, bra
   
   // Modal de cadastro
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<{ type: 'annual' | 'lifetime'; amount: number; label: string; installments: string; oneTime: string }>({
+  const [selectedPlan, setSelectedPlan] = useState<{ type: 'annual' | 'lifetime' | 'solo' | 'agencia'; amount: number; label: string; installments: string; oneTime: string }>({
     type: 'annual',
     amount: annualAmount,
     label: promotionalOffer ? 'Anual Completo' : 'Anual Pro',

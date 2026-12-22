@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPurchase } from "@/lib/facebookTracking";
-import { MRO_BLACK_PROMO_LABEL, MRO_BLACK_PROMO_SOURCE, blackPromoAccounts } from "../../supabase/functions/_shared/mro-black-promo";
+import { MRO_BLACK_PROMO_LABEL, MRO_BLACK_PROMO_SOURCE, blackPromoAccounts, promoPlanTag } from "../../supabase/functions/_shared/mro-black-promo";
 import { EURO_SOURCE, euroOrderEventId, extractEuroOrderId, resolveEuroPlan } from "../../supabase/functions/_shared/euro-plans";
 
 import { 
@@ -2793,7 +2793,7 @@ Acesse seu resumo aqui: ${window.location.origin}/resumo/${affId.toLowerCase()}`
                 <Badge variant="outline" className="text-[10px] h-5 bg-zinc-800 border-zinc-600">
                   {euroPlan
                     ? `${euroPlan.name} (${euroPlan.accounts})`
-                    : order.plan_type === 'trial' ? 'Teste 1 Dia' : order.plan_type === 'monthly' ? 'Mensal' : order.plan_type === 'lifetime' ? 'Vitalício' : order.plan_type === 'solo' ? 'Anual Solo' : order.plan_type === 'pro' ? 'Anual Pro (4)' : order.plan_type === 'agencia' ? 'Agência Vitalício (12)' : 'Anual'}
+                    : order.source === MRO_BLACK_PROMO_SOURCE && order.plan_type === 'solo' ? 'Anual (1 conta)' : order.source === MRO_BLACK_PROMO_SOURCE && order.plan_type === 'agencia' ? `Agência Vitalício (${blackPromoAccounts(order.plan_type)})` : order.plan_type === 'trial' ? 'Teste 1 Dia' : order.plan_type === 'monthly' ? 'Mensal' : order.plan_type === 'lifetime' ? 'Vitalício' : order.plan_type === 'solo' ? 'Anual Solo' : order.plan_type === 'pro' ? 'Anual Pro (4)' : order.plan_type === 'agencia' ? 'Agência Vitalício (12)' : 'Anual'}
                 </Badge>
               </div>
             </div>
@@ -2856,6 +2856,11 @@ Acesse seu resumo aqui: ${window.location.origin}/resumo/${affId.toLowerCase()}`
               {order.source === MRO_BLACK_PROMO_SOURCE && (
                 <Badge className="bg-yellow-400 text-black border-yellow-300 text-[10px] px-2 py-0.5 font-black uppercase">
                   {MRO_BLACK_PROMO_LABEL} · {blackPromoAccounts(order.plan_type) ?? "?"} contas
+                </Badge>
+              )}
+              {order.source === MRO_BLACK_PROMO_SOURCE && promoPlanTag(order.plan_type) && (
+                <Badge className="bg-red-600 text-white border-red-500 text-[10px] px-2 py-0.5 font-black uppercase" data-testid="promo-plan-tag">
+                  {promoPlanTag(order.plan_type)}
                 </Badge>
               )}
               {euroOrder && euroPlan && (

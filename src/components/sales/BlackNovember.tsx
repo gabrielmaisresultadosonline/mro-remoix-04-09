@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, Clock, CreditCard, Flame, Shield, Tag, Zap } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, Flame, MessageCircle, Shield, Tag, Zap } from 'lucide-react';
 import { DAILY_DEADLINE_HOUR, nextDailyDeadline, splitTimeLeft } from '@/lib/dailyDeadline';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,8 +8,9 @@ import {
   MRO_PROMO_REGULAR,
   currentPromoOffer,
   isBlackPromoActive,
+  promoPlansOnSale,
   seasonalPromo,
-  type MroBlackPromoPlan,
+  type MroPromoPlan,
 } from '../../../supabase/functions/_shared/mro-black-promo';
 
 const brl = (n: number) => `R$${n.toLocaleString('pt-BR', { maximumFractionDigits: 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 })}`;
@@ -210,51 +211,73 @@ export function BlackNovemberTapes() {
   );
 }
 
-const planInfo = (black: boolean): Record<MroBlackPromoPlan, { title: string; tag: string; period: string; features: string[] }> => ({
-  annual: {
-    title: black ? 'Anual Black' : 'Plano Anual',
-    tag: black ? 'BLACK FRIDAY' : 'PLANO ANUAL',
+const yearFeatures = (accounts: number) => [
+  accounts === 1 ? '1 conta do Instagram fixa' : `${accounts} contas do Instagram simultâneas fixas`,
+  '5 testes todo mês para usar em clientes/outras contas',
+  'Ferramenta MRO completa',
+  'Área de membros por 1 ano',
+  'Grupo VIP no WhatsApp',
+  'Suporte VIP',
+];
+const lifetimeFeatures = (accounts: number) => [
+  `${accounts} contas do Instagram simultâneas fixas`,
+  '5 testes todo mês para usar em clientes/outras contas',
+  'Ferramenta MRO completa',
+  'Área de membros vitalícia',
+  'Grupo VIP no WhatsApp',
+  'Suporte VIP',
+];
+
+/** Contato do suporte para quem precisa de mais contas que o plano de agência. */
+const MORE_ACCOUNTS_WHATSAPP = `https://wa.me/555192835863?text=${encodeURIComponent('Olá! Preciso de mais contas no plano de agência da MRO.')}`;
+
+const planInfo = (black: boolean): Record<MroPromoPlan, { title: string; tag: string; period: string; cta: string; features: string[] }> => ({
+  solo: {
+    title: 'Plano Anual 1 conta',
+    tag: 'ANUAL · 1 CONTA',
     period: 'Acesso por 1 ano',
-    features: [
-      `${(black ? MRO_BLACK_PROMO.annual : MRO_PROMO_REGULAR.annual).accounts} contas do Instagram simultâneas fixas`,
-      '5 testes todo mês para usar em clientes/outras contas',
-      'Ferramenta MRO completa',
-      'Área de membros por 1 ano',
-      'Grupo VIP no WhatsApp',
-      'Suporte VIP',
-    ],
+    cta: 'QUERO O ANUAL 1 CONTA',
+    features: yearFeatures(MRO_PROMO_REGULAR.solo.accounts),
+  },
+  annual: {
+    title: black ? 'Anual Black' : 'Plano Anual 4 contas',
+    tag: black ? 'BLACK FRIDAY' : 'ANUAL · 4 CONTAS',
+    period: 'Acesso por 1 ano',
+    cta: black ? 'QUERO O ANUAL BLACK' : 'QUERO O ANUAL 4 CONTAS',
+    features: yearFeatures((black ? MRO_BLACK_PROMO.annual : MRO_PROMO_REGULAR.annual).accounts),
   },
   lifetime: {
     title: black ? 'Vitalício Black' : 'Plano Vitalício',
     tag: black ? '⭐ VITALÍCIO BLACK' : '⭐ VITALÍCIO',
     period: 'Acesso vitalício — sem renovação',
-    features: [
-      `${(black ? MRO_BLACK_PROMO.lifetime : MRO_PROMO_REGULAR.lifetime).accounts} contas do Instagram simultâneas fixas`,
-      '5 testes todo mês para usar em clientes/outras contas',
-      'Ferramenta MRO completa',
-      'Área de membros vitalícia',
-      'Grupo VIP no WhatsApp',
-      'Suporte VIP',
-    ],
+    cta: black ? 'QUERO O VITALÍCIO BLACK' : 'QUERO O VITALÍCIO',
+    features: lifetimeFeatures((black ? MRO_BLACK_PROMO.lifetime : MRO_PROMO_REGULAR.lifetime).accounts),
+  },
+  agencia: {
+    title: 'Plano Vitalício Agências',
+    tag: '⭐ AGÊNCIAS · 20 CONTAS',
+    period: 'Acesso vitalício — sem renovação',
+    cta: 'QUERO O PLANO AGÊNCIAS',
+    features: lifetimeFeatures(MRO_PROMO_REGULAR.agencia.accounts),
   },
 });
 
 export interface BlackPlanSelection {
-  type: 'annual' | 'lifetime';
+  type: MroPromoPlan;
   amount: number;
   label: string;
   installments: string;
   oneTime: string;
 }
 
-export function blackPlanSelection(plan: MroBlackPromoPlan): BlackPlanSelection {
+export function blackPlanSelection(plan: MroPromoPlan): BlackPlanSelection {
   const black = isBlackPromoActive();
   const o = currentPromoOffer(plan);
   return {
     type: plan,
     amount: o.price,
-    label: planInfo(black)[plan].title,
-    installments: `em até ${o.installments}x de ${brl(o.installment)}${o.interestFree ? ' sem juros' : ''}`,
+    label: planInfo(black)[plan].title.replace(/^Plano /, ''),
+    installments: `em até ${o.installments}x de ${brl(o.installment)}`,
     oneTime: `${brl(o.price)} à vista`,
   };
 }
@@ -276,18 +299,18 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
           {black ? <>Preços <span className="bn-shimmer-text">Black</span></> : 'Escolha seu plano'}
         </h2>
         <p className="text-muted-foreground mt-3 text-base sm:text-lg">
-          {black ? 'Valores exclusivos da Black Friday de 28/11 até 30/11 às 14h. Depois voltam para R$397 anual e R$1.200 vitalício.' : 'Os 5 testes mensais continuam iguais.'}
+          {black ? 'Valores exclusivos da Black Friday de 28/11 até 30/11 às 14h. Depois voltam para R$397 anual e R$1.200 vitalício.' : 'Todos os planos incluem 5 testes mensais.'}
         </p>
         {!black && <DailyDeadlineTimer />}
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
-        {(Object.keys(MRO_BLACK_PROMO) as MroBlackPromoPlan[]).map((plan) => {
+        {promoPlansOnSale().map((plan) => {
           const o = currentPromoOffer(plan);
           const info = PLAN_INFO[plan];
           const off = o.from - o.price;
           return (
-            <div key={plan} className="bn-glow-card rounded-2xl sm:rounded-3xl">
+            <div key={plan} data-testid={`plan-card-${plan}`} className="bn-glow-card rounded-2xl sm:rounded-3xl">
               <div className="bn-glow-inner rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col h-full">
                 <div className="flex items-center justify-between gap-2 mb-5">
                   <span className="text-primary font-black text-xs sm:text-sm tracking-widest">{info.tag}</span>
@@ -309,7 +332,6 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                     <span className="block text-base sm:text-2xl font-medium">em até {o.installments}x de</span>
                     <span className="block text-5xl sm:text-7xl font-black leading-none mt-1">{brl(o.installment)}</span>
                   </div>
-                  {o.interestFree && <p className="text-primary font-black text-lg sm:text-2xl uppercase mt-2">Sem juros</p>}
                   <div className="bn-divider" aria-hidden />
                   <p className="text-muted-foreground text-lg sm:text-xl">
                     ou <span className="text-foreground font-bold">{brl(o.price)} à vista</span>
@@ -329,13 +351,27 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                   ))}
                 </div>
 
+                {plan === 'agencia' && (
+                  <a
+                    href={MORE_ACCOUNTS_WHATSAPP}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="more-accounts-support"
+                    className="mb-6 flex items-center justify-center gap-2 rounded-xl border-2 border-cta px-4 py-3 text-center text-sm sm:text-base font-bold text-foreground hover:bg-cta/10"
+                  >
+                    <MessageCircle className="h-5 w-5 shrink-0 text-cta" />
+                    <span>Precisa de mais contas? Entre em contato com nosso suporte.</span>
+                  </a>
+                )}
+
                 <div className="bn-divider" aria-hidden />
 
                 <Button
+                  data-testid={`plan-cta-${plan}`}
                   onClick={() => onSelect(blackPlanSelection(plan))}
                   className="bg-cta hover:bg-cta/90 text-cta-foreground w-full font-black text-base sm:text-xl py-5 sm:py-7 rounded-xl bn-cta bn-cta-green"
                 >
-                  {plan === 'annual' ? (black ? 'QUERO O ANUAL BLACK' : 'QUERO O ANUAL') : (black ? 'QUERO O VITALÍCIO BLACK' : 'QUERO O VITALÍCIO')}
+                  {info.cta}
                 </Button>
 
                 <div className="flex items-center justify-center gap-4 mt-4 text-xs sm:text-sm text-muted-foreground flex-wrap">

@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { verifyInfinitePayWebhook } from "../_shared/webhook-security.ts";
-import { blackPromoAccounts, isBlackPromoSource } from "../_shared/mro-black-promo.ts";
+import { blackPromoAccounts, isBlackPromoSource, promoPlanTag } from "../_shared/mro-black-promo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -166,7 +166,8 @@ async function sendAccessEmail(
   customerEmail: string,
   username: string,
   password: string,
-  planType: string
+  planType: string,
+  source: string | null = null,
 ): Promise<boolean> {
   try {
     const smtpPassword = Deno.env.get("SMTP_PASSWORD");
@@ -189,7 +190,12 @@ async function sendAccessEmail(
 
     const memberAreaUrl = "https://maisresultadosonline.com.br/dashboard";
     const whatsappGroupLink = "https://chat.whatsapp.com/JdEHa4jeLSUKTQFCNp7YXi";
+    // Planos novos da /ferramentamropromo: tarja e quantidade de contas do plano comprado.
+    const promoTag = isBlackPromoSource(source) ? promoPlanTag(planType) : null;
+    const promoAccounts = promoTag ? blackPromoAccounts(planType) : null;
     const planLabel =
+      promoTag && planType === "solo" ? "Anual (1 conta)" :
+      promoTag && planType === "agencia" ? `Agência Vitalício (${promoAccounts} contas)` :
       planType === "solo" ? "Anual Solo (1 conta)" :
       planType === "pro" ? "Anual Pro (4 contas)" :
       planType === "agencia" ? "Agência Vitalício (12 contas)" :
@@ -198,6 +204,8 @@ async function sendAccessEmail(
       planType === "monthly" ? "Mensal (30 dias)" :
       "Anual";
     const planBanner =
+      promoTag && planType === "solo" ? "🎁 Plano Anual - 365 dias · 1 conta de Instagram" :
+      promoTag && planType === "agencia" ? `♾️ Agência Vitalício - Acesso vitalício · até ${promoAccounts} contas de Instagram` :
       planType === "trial" ? "⏱️ Plano Teste - 1 dia de acesso para 4 contas. Aproveite!" :
       planType === "solo" ? "🎁 Plano Anual Solo - 365 dias · 1 conta de Instagram" :
       planType === "pro" ? "🚀 Plano Anual Pro - 365 dias · até 4 contas de Instagram" :
@@ -250,6 +258,7 @@ async function sendAccessEmail(
 </tr>
 </table>
 
+${promoTag ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin:15px 0 0 0;"><tr><td align="center"><span style="display:inline-block;background:#000;color:#FFD700;padding:8px 18px;border-radius:999px;font-size:13px;font-weight:bold;letter-spacing:1px;">${promoTag}</span></td></tr></table>` : ""}
 <table width="100%" cellpadding="0" cellspacing="0" style="margin:15px 0;">
 <tr>
         <td style="background:${bannerBg};border:1px solid ${bannerBd};border-radius:8px;padding:15px;text-align:center;">
@@ -576,7 +585,7 @@ serve(async (req) => {
       const accessPassword = internalUser?.password_plain || order.username;
 
       log("Resending email only", { customerEmail, username: order.username, internalUserFound: !!internalUser });
-      const emailSent = await sendAccessEmail(customerEmail, order.username, accessPassword, order.plan_type);
+      const emailSent = await sendAccessEmail(customerEmail, order.username, accessPassword, order.plan_type, order.source || null);
 
       if (emailSent) {
         await supabase
@@ -655,7 +664,7 @@ serve(async (req) => {
     // Enviar email (SEMPRE enviar, mesmo se usuário já existia)
     let emailSent = order.email_sent || false;
     if (!emailSent) {
-      emailSent = await sendAccessEmail(customerEmail, order.username, order.username, order.plan_type);
+      emailSent = await sendAccessEmail(customerEmail, order.username, order.username, order.plan_type, order.source || null);
       log("Email send result", { emailSent });
     } else {
       log("Email already sent previously, skipping");

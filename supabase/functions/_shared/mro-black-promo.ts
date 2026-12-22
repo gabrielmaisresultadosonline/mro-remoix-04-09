@@ -21,13 +21,30 @@ export const MRO_BLACK_PROMO_START_MS = Date.UTC(2026, 10, 28, 3, 0, 0);
 /** Fim da Black Friday: 30/11/2026 às 14:00 (horário de Brasília) = 17:00 UTC. */
 export const MRO_BLACK_PROMO_END_MS = Date.UTC(2026, 10, 30, 17, 0, 0);
 
-/** Valores normais após o fim da Black (anual 4 contas, vitalício 12 contas). */
+/**
+ * Planos normais da /ferramentamropromo (parcelas com juros da operadora):
+ * anual 1 conta, anual 4 contas, vitalício 12 contas e agência vitalício 20 contas.
+ * A chave é o plan_type gravado no pedido.
+ */
 export const MRO_PROMO_REGULAR = {
-  annual: { from: 397, price: 397, installments: 12, installment: 40.74, accounts: 4 },
+  solo: { from: 247, price: 247, installments: 12, installment: 25, accounts: 1 },
+  annual: { from: 397, price: 397, installments: 12, installment: 40, accounts: 4 },
   lifetime: { from: 1200, price: 1200, installments: 12, installment: 123.14, accounts: 12 },
+  agencia: { from: 1997, price: 1997, installments: 12, installment: 204, accounts: 20 },
 } as const;
 
-export type MroPromoOffer = { from: number; price: number; installments: number; installment: number; accounts: number; interestFree?: boolean };
+export type MroPromoPlan = keyof typeof MRO_PROMO_REGULAR;
+
+/** Ordem dos planos na página. */
+export const MRO_PROMO_PLAN_ORDER: MroPromoPlan[] = ["solo", "annual", "lifetime", "agencia"];
+
+/** Tarja dos planos novos (admin de vendas e e-mail de entrega). */
+export const MRO_PROMO_PLAN_TAGS: Partial<Record<MroPromoPlan, string>> = {
+  solo: "ANUAL 1 CONTA",
+  agencia: "AGÊNCIA VITALÍCIO",
+};
+
+export type MroPromoOffer = { from: number; price: number; installments: number; installment: number; accounts: number };
 
 export function isBlackPromoActive(now: number = Date.now()): boolean {
   return now >= MRO_BLACK_PROMO_START_MS && now < MRO_BLACK_PROMO_END_MS;
@@ -48,23 +65,38 @@ export function seasonalPromo(now: number = Date.now()) {
   return null;
 }
 
-/** Oferta vigente, compartilhada com o checkout; preços à vista e contas não mudam. */
-export function currentPromoOffer(plan: MroBlackPromoPlan, now: number = Date.now()): MroPromoOffer {
-  if (isBlackPromoActive(now)) return MRO_BLACK_PROMO[plan];
-  const regular = MRO_PROMO_REGULAR[plan];
-  return seasonalPromo(now) ? { ...regular, installment: plan === 'annual' ? 33 : 100, interestFree: true } : regular;
+/** Planos à venda agora: só anual e vitalício durante a Black Friday, os quatro fora dela. */
+export function promoPlansOnSale(now: number = Date.now()): MroPromoPlan[] {
+  return isBlackPromoActive(now) ? ["annual", "lifetime"] : MRO_PROMO_PLAN_ORDER;
+}
+
+/** Oferta vigente, compartilhada com a página, o checkout e a criação da conta. */
+export function currentPromoOffer(plan: MroPromoPlan, now: number = Date.now()): MroPromoOffer {
+  if (isBlackPromoActive(now) && (plan === "annual" || plan === "lifetime")) return MRO_BLACK_PROMO[plan];
+  return MRO_PROMO_REGULAR[plan];
 }
 
 export function isBlackPromoSource(source: unknown): boolean {
   return typeof source === "string" && source.trim().toLowerCase() === MRO_BLACK_PROMO_SOURCE;
 }
 
-/** Plano Black correspondente ao plan_type do pedido (anual ou vitalício). */
-export function blackPromoPlan(planType: unknown): MroBlackPromoPlan | null {
+/** Plano da página correspondente ao plan_type do pedido. */
+export function blackPromoPlan(planType: unknown): MroPromoPlan | null {
   const p = String(planType || "").trim().toLowerCase();
+  if (p === "solo") return "solo";
   if (p === "annual" || p === "anual") return "annual";
-  if (p === "lifetime" || p === "vitalicio" || p === "agencia") return "lifetime";
+  if (p === "lifetime" || p === "vitalicio") return "lifetime";
+  if (p === "agencia") return "agencia";
   return null;
+}
+
+/** Tarja do plano novo com a quantidade de contas, ou null nos planos antigos. */
+export function promoPlanTag(planType: unknown): string | null {
+  const plan = blackPromoPlan(planType);
+  const tag = plan ? MRO_PROMO_PLAN_TAGS[plan] : undefined;
+  if (!plan || !tag) return null;
+  const accounts = MRO_PROMO_REGULAR[plan].accounts;
+  return plan === "solo" ? tag : `${tag} · ${accounts} CONTAS`;
 }
 
 /** Contas iniciais de uma compra Black, ou null quando o plano não é Black. */
