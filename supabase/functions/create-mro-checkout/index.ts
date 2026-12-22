@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { currentPromoOffer, MRO_BLACK_PROMO_SOURCE, blackPromoPlan, isBlackPromoSource } from "../_shared/mro-black-promo.ts";
+import { currentPromoOffer, promoPlansOnSale, MRO_BLACK_PROMO_SOURCE, blackPromoPlan, isBlackPromoSource } from "../_shared/mro-black-promo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -47,7 +47,7 @@ serve(async (req) => {
     // Black November: o valor cobrado vem do servidor, nunca do navegador.
     if (isBlackPromoSource(source)) {
       const blackPlan = blackPromoPlan(planType);
-      if (!blackPlan) {
+      if (!blackPlan || !promoPlansOnSale().includes(blackPlan)) {
         return new Response(
           JSON.stringify({ error: "Plano indisponível na oferta Black" }),
           { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }

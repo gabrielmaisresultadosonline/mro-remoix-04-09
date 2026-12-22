@@ -25,6 +25,10 @@ describe("planos da /ferramentamropromo", () => {
     expect(currentPromoOffer("agencia", NOW)).toMatchObject({ price: 1997, installments: 12, installment: 204, accounts: 20 });
   });
 
+  it("só três planos ficam à venda; o vitalício de R$1.200 saiu", () => {
+    expect(promoPlansOnSale(NOW)).toEqual(["solo", "annual", "agencia"]);
+  });
+
   it("nenhum plano é anunciado sem juros", () => {
     for (const plan of promoPlansOnSale(NOW)) expect(currentPromoOffer(plan, NOW)).not.toHaveProperty("interestFree");
   });

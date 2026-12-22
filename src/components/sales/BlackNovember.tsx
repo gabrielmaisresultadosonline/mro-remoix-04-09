@@ -304,13 +304,13 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
         {!black && <DailyDeadlineTimer />}
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
+      <div className={`grid md:grid-cols-2 gap-6 sm:gap-8 ${black ? '' : 'lg:grid-cols-3 lg:gap-6'}`}>
         {promoPlansOnSale().map((plan) => {
           const o = currentPromoOffer(plan);
           const info = PLAN_INFO[plan];
           const off = o.from - o.price;
           return (
-            <div key={plan} data-testid={`plan-card-${plan}`} className="bn-glow-card rounded-2xl sm:rounded-3xl">
+            <div key={plan} data-testid={`plan-card-${plan}`} className={`bn-glow-card rounded-2xl sm:rounded-3xl ${plan === 'agencia' ? 'md:col-span-2 lg:col-span-1' : ''}`}>
               <div className="bn-glow-inner rounded-2xl sm:rounded-3xl p-5 sm:p-8 flex flex-col h-full">
                 <div className="flex items-center justify-between gap-2 mb-5">
                   <span className="text-primary font-black text-xs sm:text-sm tracking-widest">{info.tag}</span>
@@ -321,7 +321,7 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                   )}
                 </div>
 
-                <h3 className="text-2xl sm:text-3xl font-bold text-center">{info.title}</h3>
+                <h3 className={`text-2xl sm:text-3xl font-bold text-center ${black ? '' : 'lg:min-h-[4.5rem] lg:flex lg:items-center lg:justify-center'}`}>{info.title}</h3>
                 <div className="bn-value-box text-center mt-4 mb-6 sm:mb-8">
                   {off > 0 && (
                     <p className="text-muted-foreground text-lg">
@@ -330,7 +330,7 @@ export function BlackNovemberPricing({ onSelect }: { onSelect: (plan: BlackPlanS
                   )}
                   <div className="text-primary">
                     <span className="block text-base sm:text-2xl font-medium">em até {o.installments}x de</span>
-                    <span className="block text-5xl sm:text-7xl font-black leading-none mt-1">{brl(o.installment)}</span>
+                    <span className={`block text-5xl sm:text-7xl font-black leading-none mt-1 ${black ? '' : 'lg:text-6xl'}`}>{brl(o.installment)}</span>
                   </div>
                   <div className="bn-divider" aria-hidden />
                   <p className="text-muted-foreground text-lg sm:text-xl">

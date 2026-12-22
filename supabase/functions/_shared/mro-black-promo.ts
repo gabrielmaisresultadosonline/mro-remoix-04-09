@@ -35,8 +35,8 @@ export const MRO_PROMO_REGULAR = {
 
 export type MroPromoPlan = keyof typeof MRO_PROMO_REGULAR;
 
-/** Ordem dos planos na página. */
-export const MRO_PROMO_PLAN_ORDER: MroPromoPlan[] = ["solo", "annual", "lifetime", "agencia"];
+/** Planos à venda na página, na ordem exibida. O vitalício de R$1.200 saiu de venda; segue aqui só para pedidos já feitos. */
+export const MRO_PROMO_PLAN_ORDER: MroPromoPlan[] = ["solo", "annual", "agencia"];
 
 /** Tarja dos planos novos (admin de vendas e e-mail de entrega). */
 export const MRO_PROMO_PLAN_TAGS: Partial<Record<MroPromoPlan, string>> = {
@@ -65,7 +65,7 @@ export function seasonalPromo(now: number = Date.now()) {
   return null;
 }
 
-/** Planos à venda agora: só anual e vitalício durante a Black Friday, os quatro fora dela. */
+/** Planos à venda agora: só anual e vitalício durante a Black Friday, os três atuais fora dela. */
 export function promoPlansOnSale(now: number = Date.now()): MroPromoPlan[] {
   return isBlackPromoActive(now) ? ["annual", "lifetime"] : MRO_PROMO_PLAN_ORDER;
 }
