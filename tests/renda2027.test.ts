@@ -5,6 +5,7 @@ import {
   parseRenda2027Registration,
   renda2027GroupLinkFor,
   renda2027PixelEvent,
+  renda2027CompletionStep,
 } from "../server/src/renda2027/rules";
 
 const LINK = "https://chat.whatsapp.com/ABC123";
@@ -27,6 +28,12 @@ describe("renda 2027: cadastro e grupo", () => {
   test("quem não tem computador continua cadastrado, sem o link", () => {
     const reg = parseRenda2027Registration({ nome: "Ana", email: "ana@x.com", whatsapp: "11912345678", tem_computador: false });
     expect(reg?.tem_computador).toBe(false);
+  });
+
+  test("primeira resposta Não encerra o quiz sem voltar às perguntas", () => {
+    expect(renda2027CompletionStep(false)).toBe("blocked");
+    expect(renda2027GroupLinkFor({ tem_computador: false }, LINK)).toBe("");
+    expect(renda2027CompletionStep(true)).toBe("done");
   });
 
   test("o link configurado no admin precisa ser do WhatsApp", () => {

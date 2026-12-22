@@ -71,3 +71,8 @@ export function ordersAfterRegistration<T extends { created_at: string }>(regist
 export function renda2027PixelEvent(groupLink: string): "Lead" | "CompleteRegistration" {
   return groupLink ? "Lead" : "CompleteRegistration";
 }
+
+/** A resposta salva encerra o quiz; Não nunca reabre as perguntas desse cadastro. */
+export function renda2027CompletionStep(hasComputer: boolean): "done" | "blocked" {
+  return hasComputer ? "done" : "blocked";
+}

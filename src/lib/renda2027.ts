@@ -31,13 +31,16 @@ export async function registerRenda2027(lead: {
   email: string;
   whatsapp: string;
   tem_computador: boolean;
-}): Promise<{ groupLink: string } | null> {
+}): Promise<{ groupLink: string; hasComputer: boolean } | null> {
   try {
     const { data, error } = await supabase.functions.invoke("renda2027-api", {
       body: { action: "register", ...lead },
     });
     if (error || data?.success !== true) return null;
-    return { groupLink: typeof data.group_link === "string" ? data.group_link : "" };
+    return {
+      groupLink: typeof data.group_link === "string" ? data.group_link : "",
+      hasComputer: typeof data.tem_computador === "boolean" ? data.tem_computador : lead.tem_computador,
+    };
   } catch {
     return null;
   }

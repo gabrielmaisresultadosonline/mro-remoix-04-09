@@ -9,9 +9,10 @@ import {
   normalizeRenda2027Name,
   normalizeRenda2027Whatsapp,
   renda2027PixelEvent,
+  renda2027CompletionStep,
 } from "../../server/src/renda2027/rules";
 
-type Step = "nome" | "email" | "whatsapp" | "computador" | "done";
+type Step = "nome" | "email" | "whatsapp" | "computador" | "done" | "blocked";
 const ORDER: Step[] = ["nome", "email", "whatsapp", "computador"];
 
 const pill =
@@ -20,28 +21,29 @@ const green = `${pill} bg-cta text-cta-foreground shadow-lg`;
 
 const sentPixelEvents = new Set<string>();
 
-function Quiz({ onClose }: { onClose: () => void }) {
+function Quiz({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [step, setStep] = useState<Step>("nome");
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [computer, setComputer] = useState<boolean | null>(null);
-  const [blocked, setBlocked] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [groupLink, setGroupLink] = useState("");
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !sending) onClose(); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, open, sending]);
 
   const index = ORDER.indexOf(step);
   const go = (next: Step) => { setError(""); setStep(next); };
 
-  const advance = async (e: React.FormEvent) => {
+  const advance = async (e: React.SyntheticEvent, selectedComputer = computer) => {
     e.preventDefault();
+    if (sending || step === "blocked" || step === "done") return;
     if (step === "nome") {
       const v = normalizeRenda2027Name(nome);
       if (!v) return setError("Digite o seu nome.");
@@ -60,10 +62,10 @@ function Quiz({ onClose }: { onClose: () => void }) {
       setWhatsapp(v);
       return go("computador");
     }
-    if (computer === null) return setError("Escolha Sim ou Não para avançar.");
+    if (selectedComputer === null) return setError("Escolha Sim ou Não para avançar.");
     setError("");
     setSending(true);
-    const saved = await registerRenda2027({ nome, email, whatsapp, tem_computador: computer });
+    const saved = await registerRenda2027({ nome, email, whatsapp, tem_computador: selectedComputer });
     setSending(false);
     if (saved) {
       // Pixel: Lead só para quem recebeu o link do grupo; os demais contam como cadastro concluído. Um envio por evento.
@@ -73,22 +75,28 @@ function Quiz({ onClose }: { onClose: () => void }) {
         void trackFacebookEvent(event, { content_name: "Renda 2027 - cadastro", content_category: "Renda 2027", email, phone: whatsapp });
       }
     }
-    if (!computer) return setBlocked(true);
     if (!saved) return setError("Não foi possível enviar agora. Confira sua internet e tente novamente.");
     setGroupLink(saved.groupLink);
-    setStep("done");
+    setStep(renda2027CompletionStep(saved.hasComputer));
   };
 
   const option = (value: boolean, label: string) => (
     <button
       type="button"
+      disabled={sending || computer === false}
       aria-pressed={computer === value}
-      onClick={() => { setComputer(value); setBlocked(false); setError(""); }}
+      onClick={(e) => {
+        setComputer(value);
+        setError("");
+        if (!value) void advance(e, false);
+      }}
       className={`${pill} flex-1 border-2 ${computer === value ? "border-cta bg-secondary text-foreground" : "border-border bg-background text-foreground"}`}
     >
       {label}
     </button>
   );
+
+  if (!open) return null;
 
   return (
     <div
@@ -98,11 +106,11 @@ function Quiz({ onClose }: { onClose: () => void }) {
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-foreground/85 p-3 sm:p-4"
     >
       <div className="relative my-4 w-full max-w-md rounded-2xl border border-border bg-background p-5 text-center shadow-2xl sm:p-7">
-        <button type="button" onClick={onClose} aria-label="Fechar" className="absolute right-3 top-3 text-muted-foreground hover:text-foreground">
+        <button type="button" disabled={sending} onClick={onClose} aria-label="Fechar" className="absolute right-3 top-3 text-muted-foreground hover:text-foreground">
           <X className="h-6 w-6" />
         </button>
 
-        {step !== "done" && (
+        {index >= 0 && (
           <div className="mb-5 pr-6">
             <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Etapa {index + 1} de 4</p>
             <div className="mt-2 flex gap-1.5">
@@ -113,7 +121,7 @@ function Quiz({ onClose }: { onClose: () => void }) {
           </div>
         )}
 
-        {step !== "done" && (
+        {index >= 0 && (
           <form onSubmit={advance} noValidate>
             {step === "nome" && (
               <>
@@ -144,14 +152,6 @@ function Quiz({ onClose }: { onClose: () => void }) {
                   {option(true, "Sim")}
                   {option(false, "Não")}
                 </div>
-                {blocked && (
-                  <div role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-left">
-                    <p className="flex items-start gap-2 text-sm font-semibold leading-relaxed text-foreground sm:text-base">
-                      <XCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-                      Infelizmente você não consegue fazer o processo com apenas um celular. Precisa de uma máquina (notebook, computador de mesa ou MacBook).
-                    </p>
-                  </div>
-                )}
               </>
             )}
             {error && <p role="alert" className="mt-3 text-sm font-semibold text-destructive">{error}</p>}
@@ -159,11 +159,23 @@ function Quiz({ onClose }: { onClose: () => void }) {
               {sending ? <Loader2 className="h-6 w-6 animate-spin" /> : <>Avançar <ArrowRight className="h-5 w-5" /></>}
             </button>
             {index > 0 && (
-              <button type="button" onClick={() => { setBlocked(false); go(ORDER[index - 1]); }} className="mt-3 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline">
+              <button type="button" disabled={sending || computer === false} onClick={() => go(ORDER[index - 1])} className="mt-3 text-sm font-semibold text-muted-foreground underline-offset-4 hover:underline">
                 Voltar
               </button>
             )}
           </form>
+        )}
+
+        {step === "blocked" && (
+          <div>
+            <XCircle className="mx-auto mb-3 h-14 w-14 text-destructive" />
+            <h2 className="text-xl font-black sm:text-2xl">Cadastro encerrado</h2>
+            <p className="mt-3 text-base font-semibold">Seu cadastro foi salvo como sem computador. O acesso ao grupo não foi liberado.</p>
+            <p role="alert" className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-base leading-relaxed">
+              Infelizmente você não consegue utilizar nossos sistemas apenas com um celular. Precisa de um notebook, computador de mesa ou MacBook. Compre uma dessas máquinas e volte aqui novamente para aproveitar nossas soluções.
+            </p>
+            <button type="button" onClick={onClose} className={`${green} mt-5 w-full`}>Fechar cadastro</button>
+          </div>
         )}
 
         {step === "done" && (
@@ -238,7 +250,7 @@ export default function ExtraOficialRend() {
         © 2027 MRO - Mais Resultados Online. Todos os direitos reservados.
       </footer>
 
-      {open && <Quiz onClose={() => setOpen(false)} />}
+      <Quiz open={open} onClose={() => setOpen(false)} />
     </div>
   );
 }

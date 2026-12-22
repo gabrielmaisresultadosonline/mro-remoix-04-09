@@ -130,19 +130,17 @@ export async function handleNativeRenda2027(req: Request, res: Response): Promis
         res.status(400).json({ success: false, error: "Revise os dados informados." });
         return true;
       }
-      const groupLink = renda2027GroupLinkFor(registration, await getGroupLink());
+      const configuredLink = await getGroupLink();
+      const groupLink = renda2027GroupLinkFor(registration, configuredLink);
       const ip = extractIp(req);
       const geo = await resolveGeo(req, ip);
-      await adminQuery(
+      const saved = await adminQuery<{ tem_computador: boolean; group_released: boolean }>(
         `INSERT INTO public.renda2027_leads AS l
           (nome, email, whatsapp, tem_computador, group_released, ip, country, region, city, user_agent)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
          ON CONFLICT (whatsapp) DO UPDATE SET
-           nome = EXCLUDED.nome,
-           email = EXCLUDED.email,
-           tem_computador = l.tem_computador OR EXCLUDED.tem_computador,
-           group_released = l.group_released OR EXCLUDED.group_released,
-           updated_at = now()`,
+           updated_at = now()
+         RETURNING tem_computador, group_released`,
         [
           registration.nome,
           registration.email,
@@ -156,7 +154,12 @@ export async function handleNativeRenda2027(req: Request, res: Response): Promis
           clip(req.header("user-agent"), 300),
         ],
       );
-      res.json({ success: true, group_link: groupLink });
+      if (!saved[0]) throw new Error("Cadastro não retornado pelo PostgreSQL");
+      res.json({
+        success: true,
+        tem_computador: saved[0].tem_computador,
+        group_link: renda2027GroupLinkFor(saved[0], configuredLink),
+      });
       return true;
     }
 
