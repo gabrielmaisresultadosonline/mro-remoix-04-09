@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Briefcase, CheckCircle2, FileSignature, Gift, GraduationCap, Instagram, Sparkles, Target, Zap } from 'lucide-react';
-import { serviceBonusCopy, type SalesLang } from '@/lib/salesCopy';
+import { serviceBonusCopy, type SalesLang, type ServiceBonusCopy } from '@/lib/salesCopy';
 
 const serviceIcons = [Sparkles, Instagram, Target, Zap, FileSignature] as const;
 
@@ -9,9 +9,10 @@ const serviceIcons = [Sparkles, Instagram, Target, Zap, FileSignature] as const;
  * prestando serviço com a MRO e que existe um módulo tutorial incluso.
  * Apenas apresentação — não mexe em preço, checkout nem provisionamento.
  */
-export function MroServiceBonus({ onCta, lang = 'pt' }: { onCta?: () => void; lang?: SalesLang }) {
+export function MroServiceBonus({ onCta, lang = 'pt', copy }: { onCta?: () => void; lang?: SalesLang; copy?: Partial<ServiceBonusCopy> }) {
   const reducedMotion = useReducedMotion();
-  const t = serviceBonusCopy[lang];
+  // `copy` troca só os textos informados nesta página; as demais seguem com o texto padrão.
+  const t = { ...serviceBonusCopy[lang], ...copy };
 
   return (
     <section className="py-16 md:py-24 px-4 border-t border-border bg-secondary/20">

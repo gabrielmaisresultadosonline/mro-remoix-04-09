@@ -46,7 +46,6 @@ import {
   ChevronRight
 } from "lucide-react";
 import logoMro from "@/assets/logo-mro.png";
-import bonus5mil from "@/assets/bonus-5mil.png";
 import ActiveClientsSection from "@/components/ActiveClientsSection";
 import { RendaExtraAgencyProposal } from "@/components/sales/RendaExtraAgencyProposal";
 import { PromoHlsVideo } from "@/components/sales/PromoHlsVideo";
@@ -271,13 +270,37 @@ const DescontoAlunosRendaExtra = () => {
     "Suporte prioritário"
   ];
 
+  const deliveries = [
+    { icon: Heart, title: "Engajamento automático", text: "Curtidas e interações sem esforço manual." },
+    { icon: UserPlus, title: "Seguidores automáticos", text: "Crescimento contínuo da conta do cliente." },
+    { icon: Sparkles, title: "Criativos automáticos", text: "1 criativo por dia, durante 30 dias, o mês inteiro, sem criar conteúdo do zero." },
+    { icon: Send, title: "Envio em massa de mensagens", text: "Disparos organizados para a base do cliente." },
+    { icon: Bot, title: "Atendimento automático na rede", text: "Você responde tudo automaticamente, com mensagem de boas-vindas e fluxo de atendimento no cliente." },
+    { icon: RefreshCw, title: "Operação contínua", text: "O cliente vê movimento todos os dias, sem você precisar estar online." },
+  ];
+
+  const lessons = [
+    "Como fazer os seus 5 mil",
+    "Como passar mais confiança",
+    "Como se posicionar",
+    "Como fechar contratos e o que apresentar",
+    "Teste grátis para o seu cliente",
+    "Como enviar relatórios",
+  ];
+
+  const timerText = `${String(promoTimeLeft.hours).padStart(2, '0')}:${String(promoTimeLeft.minutes).padStart(2, '0')}:${String(promoTimeLeft.seconds).padStart(2, '0')}`;
+  const eyebrow = "inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-black uppercase tracking-wide text-primary-foreground sm:text-sm";
+  const greenBtn = "btn-pulse-color font-black uppercase shadow-lg";
+
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-hidden">
+    <div className="mro-intelligent-sales mro-light-palette min-h-screen overflow-x-hidden">
       <style>{`
         .btn-pulse-color {
-          background: linear-gradient(to right, #facc15, #eab308) !important;
+          background: hsl(var(--cta)) !important;
+          color: hsl(var(--cta-foreground)) !important;
           border: none;
         }
+        .btn-pulse-color:hover { background: hsl(var(--cta-hover)) !important; }
         @keyframes bounceArrowRight {
           0%, 100% { transform: translateX(0); }
           50% { transform: translateX(8px); }
@@ -286,53 +309,46 @@ const DescontoAlunosRendaExtra = () => {
           0%, 100% { transform: translateX(0); }
           50% { transform: translateX(-8px); }
         }
-        .arrow-bounce-right {
-          animation: bounceArrowRight 1s ease-in-out infinite;
-        }
-        .arrow-bounce-left {
-          animation: bounceArrowLeft 1s ease-in-out infinite;
-        }
+        .arrow-bounce-right { animation: bounceArrowRight 1s ease-in-out infinite; color: hsl(var(--cta)); }
+        .arrow-bounce-left { animation: bounceArrowLeft 1s ease-in-out infinite; color: hsl(var(--cta)); }
       `}</style>
+
       {/* Popup Desconto Encerrado */}
       {showDiscountEndedPopup && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-md p-4">
-          <div className="bg-gradient-to-b from-gray-900 to-gray-950 border-2 border-red-500 rounded-2xl p-6 sm:p-8 max-w-md w-full text-center relative animate-in zoom-in-95 duration-300 shadow-[0_0_50px_rgba(239,68,68,0.3)]">
+        <div className="mro-checkout-overlay fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <div className="relative w-full max-w-md rounded-2xl border-2 border-destructive bg-background p-6 text-center shadow-2xl animate-in zoom-in-95 duration-300 sm:p-8">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-              <div className="bg-red-600 text-white font-bold px-4 py-1.5 rounded-full text-sm">
-                ⚠️ AVISO
-              </div>
+              <div className="mro-deadline-chip rounded-full px-4 py-1.5 text-sm font-bold">AVISO</div>
             </div>
-            
-            <div className="mt-4 mb-6">
-              <AlertTriangle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-                Desconto Encerrado!
-              </h2>
-              <p className="text-gray-300 text-base sm:text-lg leading-relaxed mb-2">
+
+            <div className="mb-6 mt-4">
+              <AlertTriangle className="mx-auto mb-4 h-16 w-16 text-destructive" />
+              <h2 className="mb-4 text-2xl font-bold text-foreground sm:text-3xl">Desconto Encerrado!</h2>
+              <p className="mb-2 text-base leading-relaxed text-muted-foreground sm:text-lg">
                 Aguarde um próximo desconto para alunos renda extra.
               </p>
-              <p className="text-red-400 font-bold text-sm sm:text-base">
+              <p className="text-sm font-bold text-destructive sm:text-base">
                 Consulte os administradores para mais informações.
               </p>
             </div>
-            
-            <Button 
+
+            <Button
               onClick={() => window.location.href = '/instagram-nova'}
-              className="w-full bg-gradient-to-r from-gray-700 to-gray-800 hover:from-gray-600 hover:to-gray-700 text-white font-bold text-lg py-5 rounded-xl border border-gray-600"
+              className={`${greenBtn} w-full rounded-xl py-5 text-lg`}
             >
-              Página Oficial <ArrowRight className="ml-2 w-5 h-5" />
+              Página Oficial <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
-            
+
             {!isDiscountActive ? (
-              <div className="mt-6 p-3 bg-red-950/30 border border-red-900/50 rounded-lg">
-                <p className="text-xs text-red-400">
+              <div className="mt-6 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
+                <p className="text-xs text-destructive">
                   Esta oferta foi encerrada temporariamente pela administração.
                 </p>
               </div>
             ) : (
-              <button 
+              <button
                 onClick={() => setShowDiscountEndedPopup(false)}
-                className="mt-4 text-gray-400 hover:text-white text-sm underline"
+                className="mro-plain-link mt-4 text-sm text-muted-foreground underline"
               >
                 Continuar na página mesmo assim
               </button>
@@ -341,67 +357,50 @@ const DescontoAlunosRendaExtra = () => {
         </div>
       )}
 
-      {/* Urgency Banner */}
-      <div className="fixed top-0 left-0 right-0 z-[60] bg-gradient-to-r from-red-600 via-orange-500 to-red-600 py-2 px-2">
-        <div className="max-w-7xl mx-auto flex items-center justify-center gap-1 sm:gap-3 text-center flex-wrap">
-          <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 animate-pulse hidden sm:block" />
-          <span className="text-xs sm:text-sm md:text-base font-bold text-white leading-tight">
-            🎓 DESCONTO ESPECIAL PARA ALUNOS DO RENDA EXTRA! Aproveite em{" "}
-            <span className="bg-black/30 px-1.5 sm:px-2 py-0.5 sm:py-1 rounded text-yellow-300 font-mono text-xs sm:text-sm">
-              {promoTimeLeft.expired ? "EXPIRADO" : 
-                `${String(promoTimeLeft.hours).padStart(2, '0')}:${String(promoTimeLeft.minutes).padStart(2, '0')}:${String(promoTimeLeft.seconds).padStart(2, '0')}`
-              }
-            </span>
+      {/* Barra de prazo */}
+      <div className="fixed left-0 right-0 top-0 z-[60] bg-primary px-2 py-2 text-primary-foreground">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-2 text-center">
+          <span className="text-xs font-black uppercase leading-tight sm:text-sm md:text-base">
+            Desconto para alunos do Renda Extra termina em
           </span>
-          <AlertTriangle className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-300 animate-pulse hidden sm:block" />
+          <span className="mro-deadline-chip rounded px-2 py-0.5 font-mono text-xs font-bold sm:text-sm">
+            {promoTimeLeft.expired ? "EXPIRADO" : timerText}
+          </span>
         </div>
       </div>
 
-      {/* Header removido conforme solicitação */}
+      {/* Hero */}
+      <section className="relative bg-background px-3 pb-10 pt-16 sm:px-4 sm:pb-16 sm:pt-20 md:pt-24">
+        <div className="mx-auto max-w-5xl text-center">
+          <img src={logoMro} alt="MRO" className="mro-brand-logo mx-auto mb-6 h-16 object-contain sm:mb-8 sm:h-20 md:h-28" />
 
-      {/* Hero Section */}
-      <section className="relative pt-16 sm:pt-20 md:pt-24 pb-10 sm:pb-16 px-3 sm:px-4">
-        <div className="max-w-5xl mx-auto text-center">
-          
-          <img src={logoMro} alt="MRO" className="h-16 sm:h-20 md:h-28 mx-auto mb-6 sm:mb-8 object-contain" />
-          
-          {/* Animated Title */}
-          <div className="relative">
-            <div className="absolute -inset-4 bg-gradient-to-r from-yellow-500/20 via-yellow-500/20 to-yellow-500/20 blur-3xl rounded-full" />
-            <h1 className="relative text-xl sm:text-2xl md:text-4xl lg:text-5xl font-black mb-3 sm:mb-4 px-2">
-              <span className="bg-gradient-to-r from-white via-gray-100 to-white bg-clip-text text-transparent">FATURE MAIS DE R$5.000</span>
-            </h1>
-            <h2 className="relative text-lg sm:text-xl md:text-3xl lg:text-4xl font-black mb-3">
-              <span className="bg-gradient-to-r from-yellow-400 via-yellow-400 to-yellow-400 bg-clip-text text-transparent">
-                TRABALHANDO DE CASA!
-              </span>
-            </h2>
-            <p className="relative mt-3 text-sm sm:text-base md:text-lg text-gray-300 max-w-3xl mx-auto">
-              Renda extra automática e real! Com apenas 1 computador ou notebook, instale a ferramenta MRO e comece a faturar de qualquer lugar do mundo.
-            </p>
-          </div>
+          <span className={eyebrow}>
+            <Laptop className="h-4 w-4" /> Renda extra home office
+          </span>
+          <h1 className="mro-sales-title mt-5 text-3xl uppercase leading-[1.05] sm:text-4xl md:text-6xl">
+            Fature mais de R$5.000
+            <br />
+            <span className="text-cta">trabalhando de casa</span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-3xl text-base font-semibold text-foreground sm:text-lg md:text-xl">
+            Só com o seu notebook: a MRO faz o marketing das empresas de forma automática e você recebe a mensalidade todo mês.
+          </p>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-muted-foreground sm:text-base">
+            Sem escritório, sem equipe e sem precisar entender de marketing. Você instala, configura uma vez e a ferramenta trabalha.
+          </p>
 
-          {/* Renda Extra Badge */}
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-yellow-600/30 to-yellow-600/30 border border-yellow-500/50 rounded-full px-4 sm:px-6 py-2 mt-6">
-            <Laptop className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
-            <span className="text-white font-bold text-xs sm:text-sm">20 MINUTOS ANTES DE DORMIR = RENDA EXTRA AUTOMÁTICA</span>
-            <Rocket className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
-          </div>
-
-
-          {/* Main Video */}
-          <div className="mt-8 sm:mt-10 max-w-4xl mx-auto">
+          <div className="mx-auto mt-8 max-w-4xl sm:mt-10">
             {/* Vídeo enviado em /descontoalunosrendaextra/admin; sem vídeo próprio, continua o do YouTube. */}
             <PromoHlsVideo
               source="descontoalunos"
               trackPageView={false}
               fallback={
-                <div className="relative rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl border border-yellow-500/30">
+                <div className="relative overflow-hidden rounded-xl border border-border shadow-2xl sm:rounded-2xl">
                   <div className="aspect-video">
                     <iframe
                       src="https://www.youtube.com/embed/WQwnAHNvSMU?rel=0&modestbranding=1"
                       title="Video MRO"
-                      className="w-full h-full"
+                      className="h-full w-full"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen
                     />
@@ -411,85 +410,149 @@ const DescontoAlunosRendaExtra = () => {
             />
           </div>
 
-          {/* CTA Button with arrows */}
-          <div className="relative mt-8 sm:mt-10 flex items-center justify-center gap-2 sm:gap-4">
-            <span className="arrow-bounce-right text-white text-2xl sm:text-3xl">▶</span>
-            <Button 
+          <div className="relative mt-8 flex items-center justify-center gap-2 sm:mt-10 sm:gap-4">
+            <span className="arrow-bounce-right text-2xl sm:text-3xl">▶</span>
+            <Button
               onClick={scrollToPricing}
-              className="btn-pulse-color text-black font-bold text-sm sm:text-lg px-6 sm:px-10 py-5 sm:py-6 rounded-full shadow-lg shadow-yellow-500/30"
+              className={`${greenBtn} rounded-full px-6 py-5 text-sm sm:px-10 sm:py-6 sm:text-lg`}
             >
-              GARANTIR MEU DESCONTO AGORA <ArrowRight className="ml-2 w-4 h-4 sm:w-5 sm:h-5" />
+              Garantir meu desconto agora <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
             </Button>
-            <span className="arrow-bounce-left text-white text-2xl sm:text-3xl">◀</span>
+            <span className="arrow-bounce-left text-2xl sm:text-3xl">◀</span>
           </div>
         </div>
       </section>
 
-
-      {/* === TUDO AUTOMÁTICO: gestão de marketing completa e criação de conteúdo === */}
-      <div className="mro-intelligent-sales">
-        <MroAutomaticManagement onCta={scrollToPricing} />
-        <MroContentAutomation />
-      </div>
-
-      {/* === PASSO A PASSO PARA FATURAR 5 MIL === */}
-      <section className="py-16 sm:py-20 px-3 sm:px-4 bg-gradient-to-b from-black to-gray-950">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-amber-500/10 border border-amber-500/30 rounded-full px-4 sm:px-6 py-2 mb-6">
-            <Gift className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
-            <span className="text-amber-400 font-bold text-xs sm:text-sm">BÔNUS EXCLUSIVO</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-black mb-4">
-            Você vai receber o <span className="text-yellow-400">passo a passo completo</span> para faturar seus 5 mil!
-          </h2>
-          <p className="text-gray-300 text-sm sm:text-lg max-w-3xl mx-auto mb-8 sm:mb-10">
-            Desde como se posicionar para começar, até fechar contratos e entregar testes ao cliente — além de materiais disponíveis para divulgação.
-          </p>
-          <div className="rounded-2xl overflow-hidden border-2 border-amber-500/30 shadow-2xl shadow-amber-500/10">
-            <img src={bonus5mil} alt="Passo a passo para faturar mais de 5 mil com a ferramenta MRO" className="w-full h-auto" />
-          </div>
-        </div>
-      </section>
-
-      {/* === FEEDBACKS DE ALUNOS - VÍDEO CARROSSEL === */}
-      <section className="py-16 sm:py-20 px-3 sm:px-4 bg-gradient-to-b from-gray-950 to-black">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 bg-yellow-500/10 border border-yellow-500/30 rounded-full px-4 sm:px-6 py-2 mb-4">
-              <Star className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-400" />
-              <span className="text-yellow-400 font-bold text-xs sm:text-sm">RESULTADOS REAIS</span>
-            </div>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black mb-3">
-              Alunos faturando <span className="text-yellow-400">mais de R$5.000</span>
+      {/* O que a MRO entrega de forma automática */}
+      <section className="border-t border-border bg-card px-3 py-14 sm:px-4 sm:py-20" data-testid="entrega-automatica">
+        <div className="mx-auto max-w-6xl">
+          <header className="text-center">
+            <span className={eyebrow}><Zap className="h-4 w-4" /> A entrega</span>
+            <h2 className="mro-sales-title mt-5 text-2xl uppercase leading-tight sm:text-3xl md:text-5xl">
+              O que a MRO entrega
+              <br />
+              <span className="text-cta">de forma automática</span>
             </h2>
-            <p className="text-gray-400 text-sm sm:text-base">
-              Veja os feedbacks de quem já está lucrando com prestação de serviço usando a ferramenta MRO
+            <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
+              É isso que o seu cliente recebe todos os dias — e é por isso que ele paga a mensalidade.
+            </p>
+          </header>
+
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {deliveries.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="rounded-2xl border border-border bg-background p-5 shadow-sm">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-secondary">
+                  <Icon className="h-6 w-6 text-cta" />
+                </span>
+                <h3 className="mt-4 text-lg font-black text-foreground">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Mesmo sem conhecimento */}
+      <section className="border-t border-border bg-background px-3 py-14 sm:px-4 sm:py-20" data-testid="sem-conhecimento">
+        <div className="mx-auto max-w-5xl">
+          <header className="text-center">
+            <span className={eyebrow}><Lightbulb className="h-4 w-4" /> Para quem está começando</span>
+            <h2 className="mro-sales-title mt-5 text-2xl uppercase leading-tight sm:text-3xl md:text-5xl">
+              Mesmo sem conhecimento,
+              <br />
+              <span className="text-cta">você consegue aplicar</span>
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-base text-muted-foreground sm:text-lg">
+              Por dois motivos simples:
+            </p>
+          </header>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            <div className="rounded-2xl border-2 border-cta bg-secondary p-6 sm:p-8">
+              <p className="text-sm font-black uppercase tracking-wide text-cta">Motivo 1</p>
+              <h3 className="mt-2 flex items-center gap-2 text-xl font-black uppercase text-foreground sm:text-2xl">
+                <Bot className="h-7 w-7 shrink-0 text-cta" /> A ferramenta é automática
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-foreground sm:text-base">
+                Você não precisa saber criar arte, escrever legenda nem prospectar na mão. Liga a MRO no seu notebook, configura uma vez e ela faz o trabalho do dia a dia.
+              </p>
+            </div>
+            <div className="rounded-2xl border-2 border-cta bg-secondary p-6 sm:p-8">
+              <p className="text-sm font-black uppercase tracking-wide text-cta">Motivo 2</p>
+              <h3 className="mt-2 flex items-center gap-2 text-xl font-black uppercase text-foreground sm:text-2xl">
+                <MessageCircle className="h-7 w-7 shrink-0 text-cta" /> Você tem nosso suporte para tudo
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-foreground sm:text-base">
+                Da instalação ao primeiro cliente: nossa equipe tira suas dúvidas e os tutoriais mostram cada passo. Você nunca fica sozinho.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Gestão de marketing completa e criação de conteúdo */}
+      <MroAutomaticManagement onCta={scrollToPricing} />
+      <MroContentAutomation />
+
+      {/* Passo a passo para faturar 5 mil */}
+      <section className="border-t border-border bg-card px-3 py-14 sm:px-4 sm:py-20">
+        <div className="mx-auto max-w-5xl text-center">
+          <span className={eyebrow}><Rocket className="h-4 w-4" /> Passo a passo</span>
+          <h2 className="mro-sales-title mt-5 text-2xl uppercase leading-tight sm:text-3xl md:text-4xl">
+            O caminho completo para <span className="text-cta">faturar seus 5 mil</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-3xl text-sm text-muted-foreground sm:text-lg">
+            Você aprende do posicionamento ao contrato fechado, entrega teste ao cliente e ainda recebe materiais prontos para divulgar.
+          </p>
+          <ol className="mt-8 grid gap-3 text-left sm:grid-cols-2 lg:grid-cols-3">
+            {lessons.map((lesson, i) => (
+              <li key={lesson} className="flex items-center gap-3 rounded-xl border border-border bg-background p-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cta text-sm font-black text-cta-foreground">{i + 1}</span>
+                <span className="text-sm font-bold text-foreground sm:text-base">{lesson}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Feedbacks de alunos */}
+      <section className="border-t border-border bg-background px-3 py-14 sm:px-4 sm:py-20">
+        <div className="mx-auto max-w-5xl">
+          <div className="mb-10 text-center">
+            <span className={eyebrow}><Star className="h-4 w-4" /> Resultados reais</span>
+            <h2 className="mro-sales-title mt-5 text-2xl uppercase sm:text-3xl md:text-4xl">
+              Alunos faturando <span className="text-cta">mais de R$5.000</span>
+            </h2>
+            <p className="mt-3 text-sm text-muted-foreground sm:text-base">
+              Veja quem já está lucrando com prestação de serviço usando a MRO
             </p>
           </div>
 
           <div className="relative">
             <button
+              aria-label="Anterior"
               onClick={() => {
                 const el = document.getElementById('feedback-carousel');
                 if (el) el.scrollBy({ left: -260, behavior: 'smooth' });
               }}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-800/80 hover:bg-yellow-500/80 border border-gray-700 hover:border-yellow-400 flex items-center justify-center transition-all -ml-2 sm:-ml-4 shadow-lg"
+              className="bg-primary absolute left-0 top-1/2 z-10 -ml-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full shadow-lg sm:-ml-4 sm:h-10 sm:w-10"
             >
-              <ChevronLeft className="w-5 h-5 text-white" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
             <button
+              aria-label="Próximo"
               onClick={() => {
                 const el = document.getElementById('feedback-carousel');
                 if (el) el.scrollBy({ left: 260, behavior: 'smooth' });
               }}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gray-800/80 hover:bg-yellow-500/80 border border-gray-700 hover:border-yellow-400 flex items-center justify-center transition-all -mr-2 sm:-mr-4 shadow-lg"
+              className="bg-primary absolute right-0 top-1/2 z-10 -mr-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full shadow-lg sm:-mr-4 sm:h-10 sm:w-10"
             >
-              <ChevronRight className="w-5 h-5 text-white" />
+              <ChevronRight className="h-5 w-5" />
             </button>
 
             <div
               id="feedback-carousel"
-              className="flex gap-3 sm:gap-4 overflow-x-auto pb-4 snap-x snap-mandatory cursor-grab active:cursor-grabbing px-1"
+              className="flex cursor-grab snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-4 active:cursor-grabbing sm:gap-4"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
               onMouseDown={(e) => {
                 const el = e.currentTarget;
@@ -518,22 +581,23 @@ const DescontoAlunosRendaExtra = () => {
               ].map((video, i) => (
                 <div
                   key={i}
-                  className="flex-shrink-0 w-[180px] sm:w-[220px] md:w-[240px] snap-start cursor-pointer group select-none"
-                  onClick={(e) => {
+                  className="group w-[180px] flex-shrink-0 cursor-pointer select-none snap-start sm:w-[220px] md:w-[240px]"
+                  onClick={() => {
                     const el = document.getElementById('feedback-carousel');
                     if (el?.dataset.dragging === 'true') return;
                     openVideo(video.id);
                   }}
                 >
-                  <div className="relative aspect-[9/16] rounded-xl sm:rounded-2xl overflow-hidden border-2 border-yellow-500/30 group-hover:border-yellow-400 transition-all shadow-lg group-hover:shadow-yellow-500/20">
+                  <div className="relative aspect-[9/16] overflow-hidden rounded-xl border-2 border-border shadow-lg transition-all group-hover:border-cta sm:rounded-2xl">
                     <img
                       src={`https://img.youtube.com/vi/${video.id}/0.jpg`}
                       alt={video.title}
-                      className="w-full h-full object-cover pointer-events-none"
+                      loading="lazy"
+                      className="pointer-events-none h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-black/30 group-hover:bg-black/10 transition-colors flex items-center justify-center">
-                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-yellow-500/90 group-hover:bg-yellow-500 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                        <Play className="w-6 h-6 sm:w-7 sm:h-7 text-white ml-1" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition-colors group-hover:bg-black/10">
+                      <div className="promo-play-red flex h-12 w-12 items-center justify-center rounded-full transition-transform group-hover:scale-110 sm:h-14 sm:w-14">
+                        <Play className="promo-play-red-icon ml-1 h-6 w-6 sm:h-7 sm:w-7" />
                       </div>
                     </div>
                   </div>
@@ -544,114 +608,76 @@ const DescontoAlunosRendaExtra = () => {
         </div>
       </section>
 
+      {/* Serviços que você presta com a MRO — apresentação apenas */}
+      <MroServiceBonus
+        onCta={scrollToPricing}
+        copy={{
+          badge: "Home office com a MRO",
+          subtitle: "Trabalhando de casa, só com o seu notebook, você presta serviços para empresas e recebe todo mês.",
+          tutorialHighlight: "módulo tutorial",
+          tutorialSuffix: " em que você aprende a fazer isso passo a passo!",
+          closingSub: "Aprenda no módulo tutorial a montar seus pacotes e conquistar clientes.",
+          cta: "Quero começar agora",
+        }}
+      />
 
-      <section className="py-10 sm:py-12 px-3 sm:px-4 bg-gradient-to-b from-black to-gray-950">
-        <div className="max-w-3xl mx-auto">
-          <h3 className="text-xl sm:text-2xl font-bold text-center mb-6 text-white">
-            Como funciona <span className="text-yellow-400">na prática</span>
-          </h3>
-          <p className="text-center text-gray-300 text-sm sm:text-base mb-6 max-w-2xl mx-auto">
-            Você vai prestar esse serviço para <span className="text-yellow-400 font-semibold">empresas e negócios locais</span> — e eles vão te pagar uma <span className="text-yellow-400 font-semibold">mensalidade recorrente</span> pelo trabalho automático que a ferramenta faz por você.
-          </p>
-          <div className="grid gap-3">
-            {[
-              { step: "01", title: "Feche um cliente (empresa/negócio local)", desc: "Ofereça o serviço de automação no Instagram e cobre uma mensalidade recorrente" },
-              { step: "02", title: "Ative o seguir + curtir em massa", desc: "O sistema interage com perfis estratégicos automaticamente para o cliente" },
-              { step: "03", title: "Pessoas interessadas seguem o cliente de volta", desc: "Quem se identifica com o conteúdo passa a seguir o perfil" },
-              { step: "04", title: "Envie Direct em massa automaticamente", desc: "Mensagens otimizadas são enviadas para leads qualificados" },
-              { step: "05", title: "O cliente vende mais e te paga todo mês", desc: "Resultado real = cliente satisfeito pagando mensalidade recorrente pra você" },
-            ].map((item, i) => (
-              <div key={i} className="flex items-start gap-3 bg-gray-900/60 border border-gray-800 rounded-xl p-3 sm:p-4">
-                <span className="text-yellow-400 font-black text-lg shrink-0">{item.step}</span>
-                <div>
-                  <p className="text-white font-semibold text-sm sm:text-base">{item.title}</p>
-                  <p className="text-gray-500 text-xs sm:text-sm">{item.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p className="text-center text-sm sm:text-base text-gray-400 mt-5">
-            Mais seguidores → Mais conversas → <span className="text-yellow-400 font-bold">Mais vendas</span>
-          </p>
-        </div>
-      </section>
-
-
-
-
-      {/* Nova proposta MRO Inteligente — apresentação apenas */}
-      <div className="mro-intelligent-sales">
-        <MroServiceBonus onCta={scrollToPricing} />
+      <div className="mro-legacy-dark">
+        <RendaExtraAgencyProposal onCta={scrollToPricing} />
       </div>
 
-      <RendaExtraAgencyProposal onCta={scrollToPricing} />
-
-      <section ref={pricingRef} className="py-10 sm:py-16 px-3 sm:px-4 bg-gradient-to-b from-gray-950 to-black">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold text-center mb-3 sm:mb-4">
-            <span className="text-yellow-400">OFERTA ESPECIAL</span>
+      <section ref={pricingRef} className="border-t border-border bg-background px-3 py-12 sm:px-4 sm:py-16">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="mro-sales-title mb-3 text-center text-2xl uppercase sm:mb-4 sm:text-3xl md:text-5xl">
+            Oferta especial
           </h2>
-          <p className="text-center text-gray-400 mb-8 sm:mb-10 text-base sm:text-lg">Promoção válida apenas por 8 horas</p>
-          
-          {/* Pricing Card */}
-          <div className="bg-gradient-to-b from-gray-900 to-gray-950 border-2 border-yellow-500 rounded-2xl sm:rounded-3xl p-5 sm:p-8 relative overflow-hidden">
-            {/* Badge */}
+          <p className="mb-8 text-center text-base text-muted-foreground sm:mb-10 sm:text-lg">Promoção válida apenas por 8 horas</p>
+
+          <div className="relative overflow-hidden rounded-2xl border-2 border-primary bg-card p-5 shadow-xl sm:rounded-3xl sm:p-8">
             <div className="absolute -top-1 left-1/2 -translate-x-1/2">
-              <div className="bg-gradient-to-r from-yellow-500 to-yellow-600 text-white font-bold px-4 sm:px-6 py-1.5 sm:py-2 rounded-b-xl text-xs sm:text-sm whitespace-nowrap">
-                🔥 DESCONTO ESPECIAL
+              <div className="whitespace-nowrap rounded-b-xl bg-primary px-4 py-1.5 text-xs font-black uppercase text-primary-foreground sm:px-6 sm:py-2 sm:text-sm">
+                Desconto especial
               </div>
             </div>
-            
-            <div className="text-center mt-6 sm:mt-6 mb-6 sm:mb-8">
-              <h3 className="text-xl sm:text-2xl md:text-3xl font-bold mb-3 sm:mb-4">Plano Anual Completo</h3>
-              
-              {/* Price */}
+
+            <div className="mb-6 mt-8 text-center sm:mb-8">
+              <h3 className="mb-3 text-xl font-black sm:mb-4 sm:text-2xl md:text-3xl">Plano Anual Completo</h3>
+
               <div className="mb-2">
-                <span className="text-gray-500 line-through text-lg sm:text-2xl">De R$ 397</span>
-              </div>
-              
-              <div className="text-base sm:text-lg text-gray-300 mb-2">por apenas</div>
-              
-              <div className="text-yellow-400 mb-1">
-                <span className="text-5xl sm:text-6xl md:text-7xl font-black">12X DE R$30</span>
-                <span className="text-lg sm:text-xl md:text-2xl font-medium ml-2">mensal</span>
-              </div>
-              
-              <p className="text-gray-300 text-lg sm:text-xl mb-3">
-                avista <span className="text-white font-bold">R$297 por 1 ano todo</span>
-              </p>
-              
-              {/* Animated discount highlight */}
-              <div className="relative inline-block mb-4">
-                <div className="absolute -inset-2 bg-gradient-to-r from-red-500/30 via-yellow-500/30 to-red-500/30 rounded-full blur-md animate-pulse" />
-                <div className="relative inline-flex items-center gap-2 bg-gradient-to-r from-red-600 to-orange-600 border-2 border-yellow-400/60 rounded-full px-4 sm:px-6 py-2 sm:py-3 animate-bounce" style={{ animationDuration: '2s' }}>
-                  <Gift className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-300" />
-                  <span className="text-white font-black text-sm sm:text-lg tracking-wide">R$100 DE DESCONTO!</span>
-                  <Flame className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-300 animate-pulse" />
-                </div>
+                <span className="text-lg text-muted-foreground line-through sm:text-2xl">De R$ 397</span>
               </div>
 
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <AlertTriangle className="w-4 h-4 text-yellow-400 animate-pulse" />
-                <p className="text-yellow-400 text-xs sm:text-sm font-bold">
-                  ⏰ Válido apenas nas próximas 8 horas
-                </p>
-                <AlertTriangle className="w-4 h-4 text-yellow-400 animate-pulse" />
+              <div className="mb-2 text-base text-muted-foreground sm:text-lg">por apenas</div>
+
+              <div className="mb-1 text-cta">
+                <span className="text-5xl font-black sm:text-6xl md:text-7xl">12X DE R$30</span>
+                <span className="ml-2 text-lg font-medium sm:text-xl md:text-2xl">mensal</span>
+              </div>
+
+              <p className="mb-4 text-lg text-muted-foreground sm:text-xl">
+                à vista <span className="font-bold text-foreground">R$297 por 1 ano todo</span>
+              </p>
+
+              <div className="mro-deadline-chip mb-4 inline-flex items-center gap-2 rounded-full px-4 py-2 sm:px-6 sm:py-3">
+                <Flame className="h-5 w-5 sm:h-6 sm:w-6" />
+                <span className="text-sm font-black tracking-wide sm:text-lg">R$100 DE DESCONTO!</span>
+              </div>
+
+              <div className="flex items-center justify-center gap-2">
+                <Timer className="h-4 w-4 text-destructive" />
+                <p className="text-xs font-bold text-foreground sm:text-sm">Válido apenas nas próximas 8 horas</p>
               </div>
             </div>
-            
-            {/* Features */}
-            <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
+
+            <div className="mb-6 space-y-3 sm:mb-8 sm:space-y-4">
               {planFeatures.map((feature, i) => (
                 <div key={i} className="flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-yellow-400 flex-shrink-0 mt-0.5" />
-                  <span className="text-gray-200 text-sm sm:text-base">{feature}</span>
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 flex-shrink-0 text-cta sm:h-6 sm:w-6" />
+                  <span className="text-sm text-foreground sm:text-base">{feature}</span>
                 </div>
               ))}
             </div>
 
-            {/* CTA Button */}
-            <Button 
+            <Button
               onClick={() => {
                 if (promoTimeLeft.expired) {
                   toast.error("Promoção expirada! Esta oferta não está mais disponível.");
@@ -660,24 +686,23 @@ const DescontoAlunosRendaExtra = () => {
                 setShowCheckoutModal(true);
               }}
               disabled={promoTimeLeft.expired}
-              className="w-full btn-pulse-color text-black font-bold text-base sm:text-xl py-5 sm:py-7 rounded-xl shadow-lg shadow-yellow-500/30 disabled:opacity-50"
+              className={`${greenBtn} w-full rounded-xl py-5 text-base disabled:opacity-50 sm:py-7 sm:text-xl`}
             >
               {promoTimeLeft.expired ? "PROMOÇÃO EXPIRADA" : "QUERO GARANTIR AGORA"}
             </Button>
-            <div className="flex items-center justify-center gap-2 sm:gap-4 mt-3">
-              <span className="arrow-bounce-right text-white text-xl sm:text-2xl">▶</span>
-              <span className="text-white text-xs sm:text-sm font-semibold">CLIQUE ACIMA</span>
-              <span className="arrow-bounce-left text-white text-xl sm:text-2xl">◀</span>
+            <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4">
+              <span className="arrow-bounce-right text-xl sm:text-2xl">▶</span>
+              <span className="text-xs font-semibold text-foreground sm:text-sm">CLIQUE ACIMA</span>
+              <span className="arrow-bounce-left text-xl sm:text-2xl">◀</span>
             </div>
-            
-            {/* Secure badges */}
-            <div className="flex items-center justify-center gap-3 sm:gap-4 mt-4 sm:mt-6 text-xs sm:text-sm text-gray-400 flex-wrap">
+
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground sm:mt-6 sm:gap-4 sm:text-sm">
               <div className="flex items-center gap-1">
-                <Shield className="w-3 h-3 sm:w-4 sm:h-4" />
+                <Shield className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span>Compra Segura</span>
               </div>
               <div className="flex items-center gap-1">
-                <CreditCard className="w-3 h-3 sm:w-4 sm:h-4" />
+                <CreditCard className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span>PIX ou Cartão</span>
               </div>
             </div>
@@ -686,20 +711,20 @@ const DescontoAlunosRendaExtra = () => {
       </section>
 
       {/* Garantia */}
-      <section className="py-10 sm:py-16 px-3 sm:px-4 bg-black">
-        <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-yellow-900/30 to-yellow-900/30 border border-yellow-500/30 rounded-xl sm:rounded-2xl p-5 sm:p-8">
-            <div className="flex flex-col items-center gap-4 sm:gap-6 text-center">
-              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-yellow-500/20 flex items-center justify-center flex-shrink-0">
-                <Shield className="w-10 h-10 sm:w-12 sm:h-12 text-yellow-400" />
+      <section className="bg-background px-3 py-10 sm:px-4 sm:py-16">
+        <div className="mx-auto max-w-4xl">
+          <div className="rounded-xl border border-cta/40 bg-secondary p-5 sm:rounded-2xl sm:p-8">
+            <div className="flex flex-col items-center gap-4 text-center sm:gap-6">
+              <div className="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-full bg-background sm:h-24 sm:w-24">
+                <Shield className="h-10 w-10 text-cta sm:h-12 sm:w-12" />
               </div>
               <div>
-                <h3 className="text-xl sm:text-2xl md:text-3xl font-bold text-yellow-400 mb-2 sm:mb-3">
+                <h3 className="mb-2 text-xl font-black text-foreground sm:mb-3 sm:text-2xl md:text-3xl">
                   30 Dias de Resultados Garantidos
                 </h3>
-                <p className="text-gray-300 text-sm sm:text-base">
-                  Nós garantimos engajamento, clientes, público e vendas utilizando nossa ferramenta de modo contínuo. 
-                  Se em 30 dias você não estiver completamente satisfeito, devolvemos <strong className="text-white">100% do seu investimento!</strong>
+                <p className="text-sm text-foreground sm:text-base">
+                  Nós garantimos engajamento, clientes, público e vendas utilizando nossa ferramenta de modo contínuo.
+                  Se em 30 dias você não estiver completamente satisfeito, devolvemos <strong>100% do seu investimento!</strong>
                 </p>
               </div>
             </div>
@@ -707,25 +732,21 @@ const DescontoAlunosRendaExtra = () => {
         </div>
       </section>
 
-      <section className="py-10 sm:py-16 px-3 sm:px-4 bg-gradient-to-b from-gray-950 to-black">
-        <div className="max-w-4xl mx-auto text-center">
-          <h2 className="text-xl sm:text-2xl md:text-4xl font-bold mb-4 sm:mb-6">
-            Não perca essa <span className="text-yellow-400">oportunidade única!</span>
+      <section className="border-t border-border bg-card px-3 py-10 sm:px-4 sm:py-16">
+        <div className="mx-auto max-w-4xl text-center">
+          <h2 className="mro-sales-title mb-4 text-xl uppercase sm:mb-6 sm:text-2xl md:text-4xl">
+            Comece hoje, de casa, <span className="text-cta">só com o seu notebook</span>
           </h2>
-          
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mb-6 sm:mb-8">
-            <Timer className="w-6 h-6 sm:w-8 sm:h-8 text-red-500 animate-pulse" />
-            <span className="text-base sm:text-xl font-bold">
-              Oferta expira em{" "}
-              <span className="text-red-500 font-mono">
-                {promoTimeLeft.expired ? "EXPIRADO" : 
-                  `${String(promoTimeLeft.hours).padStart(2, '0')}:${String(promoTimeLeft.minutes).padStart(2, '0')}:${String(promoTimeLeft.seconds).padStart(2, '0')}`
-                }
-              </span>
+
+          <div className="mb-6 flex items-center justify-center gap-2 sm:mb-8 sm:gap-3">
+            <Timer className="h-6 w-6 text-destructive sm:h-8 sm:w-8" />
+            <span className="text-base font-bold sm:text-xl">Oferta expira em</span>
+            <span className="mro-deadline-chip rounded px-2 py-1 font-mono text-base font-bold sm:text-xl">
+              {promoTimeLeft.expired ? "EXPIRADO" : timerText}
             </span>
           </div>
-          
-          <Button 
+
+          <Button
             onClick={() => {
               if (promoTimeLeft.expired) {
                 toast.error("Promoção expirada!");
@@ -734,34 +755,35 @@ const DescontoAlunosRendaExtra = () => {
               setShowCheckoutModal(true);
             }}
             disabled={promoTimeLeft.expired}
-            className="btn-pulse-color text-black font-bold text-sm sm:text-xl px-6 sm:px-12 py-5 sm:py-7 rounded-full shadow-lg shadow-yellow-500/30 disabled:opacity-50"
+            className={`${greenBtn} rounded-full px-6 py-5 text-sm disabled:opacity-50 sm:px-12 sm:py-7 sm:text-xl`}
           >
             {promoTimeLeft.expired ? "PROMOÇÃO EXPIRADA" : "GARANTIR MEU DESCONTO DE R$297"}
           </Button>
-          <div className="flex items-center justify-center gap-2 sm:gap-4 mt-3">
-            <span className="arrow-bounce-right text-white text-xl sm:text-2xl">▶</span>
-            <span className="text-white text-xs sm:text-sm font-semibold">CLIQUE ACIMA</span>
-            <span className="arrow-bounce-left text-white text-xl sm:text-2xl">◀</span>
+          <div className="mt-3 flex items-center justify-center gap-2 sm:gap-4">
+            <span className="arrow-bounce-right text-xl sm:text-2xl">▶</span>
+            <span className="text-xs font-semibold text-foreground sm:text-sm">CLIQUE ACIMA</span>
+            <span className="arrow-bounce-left text-xl sm:text-2xl">◀</span>
           </div>
         </div>
       </section>
 
       {/* Video Modal */}
       {showVideoModal && (
-        <div 
-          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center p-2 sm:p-4"
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-2 sm:p-4"
           onClick={() => setShowVideoModal(false)}
         >
-          <button 
-            className="absolute top-2 right-2 sm:top-4 sm:right-4 text-white hover:text-gray-300 z-10"
+          <button
+            aria-label="Fechar vídeo"
+            className="mro-plain-link absolute right-2 top-2 z-10 text-white sm:right-4 sm:top-4"
             onClick={() => setShowVideoModal(false)}
           >
-            <X className="w-6 h-6 sm:w-8 sm:h-8" />
+            <X className="h-6 w-6 sm:h-8 sm:w-8" />
           </button>
-          <div className="w-full max-w-sm aspect-[9/16] max-h-[85vh]" onClick={e => e.stopPropagation()}>
+          <div className="aspect-[9/16] max-h-[85vh] w-full max-w-sm" onClick={e => e.stopPropagation()}>
             <iframe
               src={`https://www.youtube.com/embed/${currentVideoUrl}?autoplay=1&rel=0`}
-              className="w-full h-full rounded-xl"
+              className="h-full w-full rounded-xl"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
@@ -771,27 +793,26 @@ const DescontoAlunosRendaExtra = () => {
 
       {/* Checkout Modal */}
       {showCheckoutModal && (
-        <div className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-gray-900 border border-yellow-500/30 rounded-xl sm:rounded-2xl max-w-md w-full p-4 sm:p-6 relative my-4">
-            <button 
+        <div className="mro-checkout-overlay fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto p-3 sm:p-4">
+          <div className="relative my-4 w-full max-w-md rounded-xl border border-border bg-background p-4 text-foreground shadow-2xl sm:rounded-2xl sm:p-6">
+            <button
+              aria-label="Fechar"
               onClick={() => setShowCheckoutModal(false)}
-              className="absolute top-3 right-3 sm:top-4 sm:right-4 text-gray-400 hover:text-white"
+              className="mro-plain-link absolute right-3 top-3 text-muted-foreground sm:right-4 sm:top-4"
             >
-              <X className="w-5 h-5 sm:w-6 sm:h-6" />
+              <X className="h-5 w-5 sm:h-6 sm:w-6" />
             </button>
-            
-            <div className="text-center mb-4 sm:mb-6">
-              <h3 className="text-xl sm:text-2xl font-bold mb-2">Finalize seu Cadastro</h3>
-              <div className="text-2xl sm:text-3xl font-bold text-yellow-400">
-                12X DE R$30 mensal
-              </div>
-              <p className="text-gray-400 text-xs sm:text-sm">avista R$297 por 1 ano todo</p>
+
+            <div className="mb-4 text-center sm:mb-6">
+              <h3 className="mb-2 text-xl font-black sm:text-2xl">Finalize seu Cadastro</h3>
+              <div className="text-2xl font-black text-cta sm:text-3xl">12X DE R$30 mensal</div>
+              <p className="text-xs text-muted-foreground sm:text-sm">à vista R$297 por 1 ano todo</p>
             </div>
-            
+
             <form onSubmit={handleCheckout} className="space-y-3 sm:space-y-4">
               <div>
-                <label className="text-xs sm:text-sm text-gray-400 mb-1 block">
-                  <Mail className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                <label className="mb-1 block text-xs text-muted-foreground sm:text-sm">
+                  <Mail className="mr-1 inline h-3 w-3 sm:h-4 sm:w-4" />
                   E-mail
                 </label>
                 <Input
@@ -799,14 +820,14 @@ const DescontoAlunosRendaExtra = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seu@email.com"
-                  className="bg-gray-800 border-gray-700 text-white text-sm sm:text-base"
+                  className="text-sm sm:text-base"
                   required
                 />
               </div>
-              
+
               <div>
-                <label className="text-xs sm:text-sm text-gray-400 mb-1 block">
-                  <Phone className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                <label className="mb-1 block text-xs text-muted-foreground sm:text-sm">
+                  <Phone className="mr-1 inline h-3 w-3 sm:h-4 sm:w-4" />
                   Celular com DDD
                 </label>
                 <Input
@@ -814,14 +835,14 @@ const DescontoAlunosRendaExtra = () => {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="(11) 99999-9999"
-                  className="bg-gray-800 border-gray-700 text-white text-sm sm:text-base"
+                  className="text-sm sm:text-base"
                   required
                 />
               </div>
-              
+
               <div>
-                <label className="text-xs sm:text-sm text-gray-400 mb-1 block">
-                  <User className="w-3 h-3 sm:w-4 sm:h-4 inline mr-1" />
+                <label className="mb-1 block text-xs text-muted-foreground sm:text-sm">
+                  <User className="mr-1 inline h-3 w-3 sm:h-4 sm:w-4" />
                   Nome de usuário (login)
                 </label>
                 <Input
@@ -829,38 +850,38 @@ const DescontoAlunosRendaExtra = () => {
                   value={username}
                   onChange={(e) => validateUsername(e.target.value)}
                   placeholder="seunome"
-                  className={`bg-gray-800 border-gray-700 text-white text-sm sm:text-base ${usernameError ? 'border-red-500' : ''}`}
+                  className={`text-sm sm:text-base ${usernameError ? 'border-destructive' : ''}`}
                   required
                 />
                 {usernameError && (
-                  <p className="text-red-400 text-[10px] sm:text-xs mt-1">{usernameError}</p>
+                  <p className="mt-1 text-[10px] text-destructive sm:text-xs">{usernameError}</p>
                 )}
-                <p className="text-gray-500 text-[10px] sm:text-xs mt-1">
+                <p className="mt-1 text-[10px] text-muted-foreground sm:text-xs">
                   Apenas letras minúsculas, sem espaços ou números
                 </p>
               </div>
-              
+
               <Button
                 type="submit"
                 disabled={loading || promoTimeLeft.expired}
-                className="w-full bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-black font-bold py-5 sm:py-6 rounded-xl text-sm sm:text-base"
+                className={`${greenBtn} w-full rounded-xl py-5 text-sm sm:py-6 sm:text-base`}
               >
                 {loading ? (
                   <>
-                    <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 mr-2 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin sm:h-5 sm:w-5" />
                     Processando...
                   </>
                 ) : (
                   <>
-                    <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+                    <CreditCard className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
                     PAGAR AGORA
                   </>
                 )}
               </Button>
             </form>
-            
-            <div className="flex items-center justify-center gap-2 mt-3 sm:mt-4 text-[10px] sm:text-xs text-gray-500">
-              <Shield className="w-3 h-3 sm:w-4 sm:h-4" />
+
+            <div className="mt-3 flex items-center justify-center gap-2 text-[10px] text-muted-foreground sm:mt-4 sm:text-xs">
+              <Shield className="h-3 w-3 sm:h-4 sm:w-4" />
               <span>Pagamento 100% seguro via InfiniPay</span>
             </div>
           </div>
@@ -868,13 +889,12 @@ const DescontoAlunosRendaExtra = () => {
       )}
 
       {/* Active Clients */}
-      <section className="py-8 px-4 bg-gradient-to-b from-gray-950 to-black">
+      <section className="mro-legacy-dark border-t border-border bg-background px-4 py-8">
         <ActiveClientsSection title="Clientes Ativos" maxClients={15} showRegistration={false} />
       </section>
 
-      {/* Footer */}
-      <footer className="py-6 sm:py-8 px-3 sm:px-4 border-t border-gray-800">
-        <div className="max-w-7xl mx-auto text-center text-gray-500 text-xs sm:text-sm">
+      <footer className="border-t border-border px-3 py-6 sm:px-4 sm:py-8">
+        <div className="mx-auto max-w-7xl text-center text-xs text-muted-foreground sm:text-sm">
           <p>© 2025 MRO - Mais Resultados Online. Todos os direitos reservados.</p>
         </div>
       </footer>

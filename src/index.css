@@ -1338,3 +1338,28 @@
 /* Ícone de aviso das contas fixas nos planos da /ferramentamropromo */
 .mro-intelligent-sales .mro-accounts-info { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); box-shadow: 0 2px 8px hsl(var(--foreground) / .25); transition: transform .15s ease; }
 .mro-intelligent-sales button.mro-accounts-info:hover { transform: scale(1.1); }
+
+/* /descontoalunosrendaextra na paleta clara: blocos compartilhados que ainda usam cores escuras fixas
+   (proposta de agência e clientes ativos) são clareados só dentro de .mro-legacy-dark. */
+.mro-light-palette .mro-plain-link { background: transparent; box-shadow: none; }
+.mro-light-palette .mro-legacy-dark,
+.mro-light-palette .mro-legacy-dark .text-white,
+.mro-light-palette .mro-legacy-dark [class*="text-zinc-2"],
+.mro-light-palette .mro-legacy-dark [class*="text-zinc-3"],
+.mro-light-palette .mro-legacy-dark [class*="text-gray-3"] { color: hsl(var(--foreground)); }
+.mro-light-palette .mro-legacy-dark [class*="text-zinc-4"],
+.mro-light-palette .mro-legacy-dark [class*="text-zinc-5"],
+.mro-light-palette .mro-legacy-dark [class*="text-gray-4"] { color: hsl(var(--muted-foreground)); }
+.mro-light-palette .mro-legacy-dark [class*="text-yellow-400"],
+.mro-light-palette .mro-legacy-dark [class*="text-yellow-400"]:hover { color: hsl(var(--cta)); }
+.mro-light-palette .mro-legacy-dark .bg-black { background: hsl(var(--background)); }
+.mro-light-palette .mro-legacy-dark .bg-zinc-950,
+.mro-light-palette .mro-legacy-dark [class*="bg-zinc-900"],
+.mro-light-palette .mro-legacy-dark [class*="from-zinc-900"],
+.mro-light-palette .mro-legacy-dark [class*="via-zinc-950"],
+.mro-light-palette .mro-legacy-dark .bg-gray-900 { background: hsl(var(--card)); }
+.mro-light-palette .mro-legacy-dark [class*="via-zinc-950"] { background: hsl(var(--secondary)); }
+.mro-light-palette .mro-legacy-dark .bg-gray-700 { background: hsl(var(--muted)); }
+.mro-light-palette .mro-legacy-dark [class*="border-zinc-"],
+.mro-light-palette .mro-legacy-dark [class*="border-gray-8"] { border-color: hsl(var(--border)); }
+.mro-light-palette .mro-legacy-dark .text-black { color: hsl(var(--primary-foreground)); }
