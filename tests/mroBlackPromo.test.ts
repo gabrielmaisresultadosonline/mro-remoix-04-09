@@ -62,3 +62,30 @@ describe("planos da /ferramentamropromo", () => {
     expect(isBlackPromoSource(null)).toBe(false);
   });
 });
+
+import { affiliateSale, isAffiliateSource, usesPromoCatalog, MRO_PROMO_REGULAR as REGULAR } from "../supabase/functions/_shared/mro-black-promo";
+
+describe("comissões dos afiliados", () => {
+  it("plano de 1 conta (R$247) paga R$47", () => {
+    expect(REGULAR.solo.price).toBe(247);
+    expect(affiliateSale("solo", 247)).toEqual({ plan: "solo", commission: 47 });
+  });
+  it("plano anual de 4 contas (R$397) paga R$97", () => {
+    expect(affiliateSale("annual", 397)).toEqual({ plan: "anual", commission: 97 });
+    expect(affiliateSale("pro", 397)).toEqual({ plan: "anual", commission: 97 });
+  });
+  it("vitalício agências 20 contas (R$1.997) paga R$397", () => {
+    expect(REGULAR.agencia.accounts).toBe(20);
+    expect(affiliateSale("agencia", 1997)).toEqual({ plan: "agencia", commission: 397 });
+  });
+  it("vitalício antigo de R$1.197 segue pagando R$197", () => {
+    expect(affiliateSale("lifetime", 1197)).toEqual({ plan: "vitalicio", commission: 197 });
+  });
+  it("venda de afiliado usa o catálogo da promo para contas e tarja", () => {
+    expect(isAffiliateSource("afiliado")).toBe(true);
+    expect(usesPromoCatalog("afiliado")).toBe(true);
+    expect(usesPromoCatalog("renddx")).toBe(false);
+    expect(blackPromoAccounts("solo", NOW)).toBe(1);
+    expect(blackPromoAccounts("agencia", NOW)).toBe(20);
+  });
+});

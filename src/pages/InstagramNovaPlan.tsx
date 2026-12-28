@@ -401,10 +401,10 @@ const InstagramNovaPlan = ({ videoSlot, prefillEmail, prefillPhone, hideContactF
 
           <div className="text-center mb-12">
             <span className="inline-block bg-primary/10 text-primary text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-wider">
-              Planos Anuais
+              {affiliatePlans ? "Planos" : "Planos Anuais"}
             </span>
             <h2 className="text-3xl md:text-5xl font-black mb-4">
-              ESCOLHA SEU <span className="text-primary">PLANO ANUAL</span>
+              ESCOLHA SEU <span className="text-primary">{affiliatePlans ? "PLANO" : "PLANO ANUAL"}</span>
             </h2>
             <p className="text-muted-foreground text-lg mb-6">
               A solução definitiva para crescer no Instagram sem gastar com anúncios
