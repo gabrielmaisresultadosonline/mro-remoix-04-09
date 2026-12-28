@@ -104,3 +104,43 @@ export function blackPromoAccounts(planType: unknown, now: number = Date.now()):
   const plan = blackPromoPlan(planType);
   return plan ? currentPromoOffer(plan, now).accounts : null;
 }
+
+/**
+ * Páginas dos afiliados (/promo/:afiliado): vendem os mesmos planos normais da
+ * /ferramentamropromo, com valor cobrado e contas definidos aqui no servidor.
+ */
+export const MRO_AFFILIATE_SOURCE = "afiliado";
+
+export function isAffiliateSource(source: unknown): boolean {
+  return typeof source === "string" && source.trim().toLowerCase() === MRO_AFFILIATE_SOURCE;
+}
+
+/** Pedidos cujo plano segue o catálogo da promo (página oficial ou afiliado). */
+export function usesPromoCatalog(source: unknown): boolean {
+  return isBlackPromoSource(source) || isAffiliateSource(source);
+}
+
+/** Comissão do afiliado por venda aprovada, em reais. */
+export const MRO_AFFILIATE_COMMISSIONS = { solo: 47, anual: 97, vitalicio: 197, agencia: 397 } as const;
+export type AffiliateSalePlan = keyof typeof MRO_AFFILIATE_COMMISSIONS;
+
+export const MRO_AFFILIATE_PLAN_LABELS: Record<AffiliateSalePlan, string> = {
+  solo: "Anual 1 conta",
+  anual: "Anual",
+  vitalicio: "Vitalício",
+  agencia: "Vitalício Agências (20 contas)",
+};
+
+/**
+ * Plano e comissão de uma venda de afiliado: agências (R$1.997) paga R$397,
+ * o vitalício antigo (R$1.197) segue em R$197, anual 1 conta paga R$47 e os demais R$97.
+ */
+export function affiliateSale(planType: unknown, amount: unknown): { plan: AffiliateSalePlan; commission: number } {
+  const value = Number(amount) || 0;
+  const plan: AffiliateSalePlan =
+    value >= 1900 ? "agencia"
+    : value >= 1000 ? "vitalicio"
+    : String(planType || "").trim().toLowerCase() === "solo" ? "solo"
+    : "anual";
+  return { plan, commission: MRO_AFFILIATE_COMMISSIONS[plan] };
+}

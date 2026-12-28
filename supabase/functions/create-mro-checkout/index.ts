@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { currentPromoOffer, promoPlansOnSale, MRO_BLACK_PROMO_SOURCE, blackPromoPlan, isBlackPromoSource } from "../_shared/mro-black-promo.ts";
+import { currentPromoOffer, promoPlansOnSale, MRO_BLACK_PROMO_SOURCE, blackPromoPlan, isBlackPromoSource, isAffiliateSource, MRO_PROMO_PLAN_ORDER, MRO_PROMO_REGULAR, MRO_AFFILIATE_SOURCE } from "../_shared/mro-black-promo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -71,6 +71,20 @@ serve(async (req) => {
         JSON.stringify({ error: "Nome de usuário inválido" }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
       );
+    }
+
+    // Páginas dos afiliados: mesmos planos da promo, com o valor definido no servidor.
+    if (isAffiliateSource(source)) {
+      const affiliatePlan = blackPromoPlan(planType);
+      if (!affiliatePlan || !MRO_PROMO_PLAN_ORDER.includes(affiliatePlan)) {
+        return new Response(
+          JSON.stringify({ error: "Plano indisponível" }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
+        );
+      }
+      planType = affiliatePlan;
+      amount = MRO_PROMO_REGULAR[affiliatePlan].price;
+      log("Affiliate checkout", { source: MRO_AFFILIATE_SOURCE, planType, amount });
     }
 
     const cleanEmail = email.toLowerCase().trim();

@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import PlanExpiredOverlay from "@/components/PlanExpiredOverlay";
+import { AFFILIATE_COMMISSION_PLANS } from "@/components/AffiliateCommissionCards";
 import { Loader2, Lock, LogIn, LogOut, ArrowRight, ShoppingCart, Eye, Package, Settings, Mail, KeyRound, AlertCircle, RefreshCw } from "lucide-react";
 
 
@@ -927,6 +928,18 @@ export default function Dashboard() {
           <Button onClick={() => navigate("/afiliadosx")} className="w-full sm:w-auto font-bold">
             <ArrowRight className="h-4 w-4" /> SEJA UM AFILIADO MRO
           </Button>
+          <div className="mt-4 rounded-xl border border-border bg-card/60 p-4" data-testid="dashboard-affiliate-info">
+            <p className="text-sm font-bold">Indique a MRO e ganhe comissão a cada venda aprovada no seu link:</p>
+            <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+              {AFFILIATE_COMMISSION_PLANS.map((plan) => (
+                <li key={plan.key} className="rounded-lg border border-border bg-background/60 p-3">
+                  <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">{plan.title}</span>
+                  <span className="block text-xs text-muted-foreground">Cliente paga R$ {plan.price.toLocaleString("pt-BR")}</span>
+                  <span className="mt-1 block text-lg font-black text-primary">Comissão de R$ {plan.commission}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         {/* Estado de carregamento com spinner */}
         {loading ? (

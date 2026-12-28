@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { MRO_AFFILIATE_PLAN_LABELS, affiliateSale } from "../../supabase/functions/_shared/mro-black-promo";
 
 interface SaleItem {
   customerEmail: string;
@@ -30,7 +31,7 @@ interface SaleItem {
   date: string;
   nsuOrder?: string;
   commissionPaid?: boolean;
-  plan?: 'vitalicio' | 'anual';
+  plan?: 'vitalicio' | 'anual' | 'solo' | 'agencia';
   commission?: number;
 }
 
@@ -342,7 +343,7 @@ export default function AffiliateResumo({ embeddedAffiliateId, credentials }: { 
                       <td className="p-2 text-green-400 font-medium">
                         R$ {Number(sale.amount).toFixed(2)}
                         <span className="block text-[10px] text-amber-400">
-                          {(sale.plan ?? (Number(sale.amount) >= 1000 ? 'vitalicio' : 'anual')) === 'vitalicio' ? 'Vitalício' : 'Anual'} · comissão R$ {sale.commission ?? (Number(sale.amount) >= 1000 ? 197 : 97)}
+                          {MRO_AFFILIATE_PLAN_LABELS[sale.plan ?? affiliateSale(null, sale.amount).plan]} · comissão R$ {sale.commission ?? affiliateSale(null, sale.amount).commission}
                         </span>
                       </td>
                       <td className="p-2">

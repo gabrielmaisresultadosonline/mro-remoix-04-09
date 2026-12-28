@@ -55,6 +55,7 @@ import FloatingWhatsAppHelp from "@/components/FloatingWhatsAppHelp";
 import { MessageCircle as WhatsAppIcon } from "lucide-react";
 
 import { MRO_ANNUAL_OFFER } from '../../supabase/functions/_shared/mro-sales';
+import { MRO_AFFILIATE_SOURCE, MRO_PROMO_REGULAR } from '../../supabase/functions/_shared/mro-black-promo';
 import { wlCall, type WlSalesContext } from '@/lib/whitelabel';
 import { PromoHlsVideo } from '@/components/sales/PromoHlsVideo';
 import { WlBrandOrbit } from '@/components/whitelabel/WlBrandOrbit';
@@ -70,6 +71,15 @@ const DEFAULT_PLANS = {
   agencia: { name: "Agência", price: 997.00, days: 365, installment: "81", accounts: 10 },
 };
 
+/** Planos vendidos nas páginas dos afiliados: os mesmos da /ferramentamropromo. */
+const AFFILIATE_PLANS = {
+  solo: { name: "Anual · 1 conta", price: MRO_PROMO_REGULAR.solo.price, days: 365, installment: String(MRO_PROMO_REGULAR.solo.installment), accounts: MRO_PROMO_REGULAR.solo.accounts },
+  pro: { name: "Anual · 4 contas", price: MRO_PROMO_REGULAR.annual.price, days: 365, installment: String(MRO_PROMO_REGULAR.annual.installment), accounts: MRO_PROMO_REGULAR.annual.accounts },
+  agencia: { name: "Vitalício Agências · 20 contas", price: MRO_PROMO_REGULAR.agencia.price, days: 999999, installment: String(MRO_PROMO_REGULAR.agencia.installment), accounts: MRO_PROMO_REGULAR.agencia.accounts },
+};
+const AFFILIATE_PLAN_TYPES = { solo: 'solo', pro: 'annual', agencia: 'agencia' } as const;
+type PlanKey = "solo" | "pro" | "agencia";
+
 interface InstagramNovaPlanProps {
   whitelabel?: WlSalesContext;
   videoSlot?: React.ReactNode;
@@ -78,9 +88,12 @@ interface InstagramNovaPlanProps {
   hideContactFields?: boolean;
 }
 const InstagramNovaPlan = ({ videoSlot, prefillEmail, prefillPhone, hideContactFields, whitelabel }: InstagramNovaPlanProps = {}) => {
-  const PLANS = whitelabel ? { ...DEFAULT_PLANS, agencia: { name: 'Vitalício', price: whitelabel.prices.lifetime, days: 999999, installment: '', accounts: 12 } } : DEFAULT_PLANS;
   const [searchParams] = useSearchParams();
   const { affiliateId } = useParams<{ affiliateId?: string }>();
+  const affiliatePlans = !whitelabel && !!affiliateId;
+  const PLANS: Record<PlanKey, { name: string; price: number; days: number; installment: string; accounts: number }> = affiliatePlans
+    ? AFFILIATE_PLANS
+    : { solo: AFFILIATE_PLANS.solo, ...(whitelabel ? { ...DEFAULT_PLANS, agencia: { name: 'Vitalício', price: whitelabel.prices.lifetime, days: 999999, installment: '', accounts: 12 } } : DEFAULT_PLANS) };
   const partnerSlug = !whitelabel && (affiliateId || searchParams.get('p') || '').toLowerCase() || null;
   const [partner, setPartner] = useState<{id: string, name: string} | null>(null);
   const [showVideoModal, setShowVideoModal] = useState(false);
@@ -98,7 +111,7 @@ const InstagramNovaPlan = ({ videoSlot, prefillEmail, prefillPhone, hideContactF
   
   const [showCheckoutModal, setShowCheckoutModal] = useState(false);
   const [showSecondaryVideo, setShowSecondaryVideo] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<"pro" | "agencia">("pro");
+  const [selectedPlan, setSelectedPlan] = useState<PlanKey>("pro");
   const [email, setEmail] = useState(prefillEmail || "");
   const [username, setUsername] = useState("");
   const [phone, setPhone] = useState(prefillPhone || "");
@@ -176,8 +189,9 @@ const InstagramNovaPlan = ({ videoSlot, prefillEmail, prefillPhone, hideContactF
           email: attributedEmail, 
           username: username.toLowerCase().trim(), 
           phone: phone.replace(/\D/g, "").trim(), 
-          planType: selectedPlan, 
+          planType: affiliatePlans ? AFFILIATE_PLAN_TYPES[selectedPlan] : selectedPlan, 
           amount: plan.price, 
+          ...(affiliatePlans ? { source: MRO_AFFILIATE_SOURCE } : {}),
           checkUserExists: true,
           partner_id: partner?.id || null
         }
@@ -397,7 +411,45 @@ const InstagramNovaPlan = ({ videoSlot, prefillEmail, prefillPhone, hideContactF
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 max-w-xl mx-auto">
+          {affiliatePlans && (
+            <div className="grid grid-cols-1 gap-6 max-w-5xl mx-auto mb-6 md:grid-cols-3 md:items-stretch" data-testid="affiliate-plans">
+              {(["solo", "pro", "agencia"] as const).map((key) => {
+                const plan = PLANS[key];
+                const lifetime = key === "agencia";
+                return (
+                  <div key={key} data-testid={`affiliate-plan-${key}`} className={`relative flex flex-col bg-gradient-to-br from-card to-background border-2 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-2xl ${key === "pro" ? "border-primary" : "border-border/60"}`}>
+                    {key === "pro" && (
+                      <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs font-black px-4 py-1.5 rounded-full whitespace-nowrap">⭐ MAIS VENDIDO</div>
+                    )}
+                    <h3 className="text-2xl font-black text-center text-primary mt-2">{lifetime ? "Vitalício Agências" : "Plano Anual"}</h3>
+                    <p className="text-muted-foreground text-center mb-5 text-sm font-bold">{plan.accounts === 1 ? "1 conta fixa" : `${plan.accounts} contas fixas`}</p>
+                    <div className="text-center mb-5">
+                      <p className="text-sm text-muted-foreground">em até 12x de</p>
+                      <p className="text-5xl font-[1000] text-primary">R${plan.installment}</p>
+                      <p className="text-muted-foreground mt-2 font-bold">ou R${plan.price.toLocaleString("pt-BR")} à vista</p>
+                    </div>
+                    <ul className="space-y-2 mb-6 text-sm text-muted-foreground">
+                      {["Ferramenta completa", "Inteligência artificial", plan.accounts === 1 ? "1 conta de Instagram fixa" : `${plan.accounts} contas de Instagram fixas`, "5 testes todo mês", lifetime ? "Acesso vitalício" : "Acesso por 1 ano", "Suporte e Grupo VIP no WhatsApp"].map((item) => (
+                        <li key={item} className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />{item}</li>
+                      ))}
+                    </ul>
+                    <Button size="lg" className="mt-auto w-full bg-primary hover:bg-primary text-primary-foreground font-black py-6 rounded-xl"
+                      onClick={() => {
+                        trackLead(`Instagram MRO - ${plan.name}`);
+                        setSelectedPlan(key);
+                        setShowCheckoutModal(true);
+                        trackInitiateCheckout(plan.name, plan.price);
+                      }}>
+                      <ShoppingCart className="w-5 h-5" />
+                      {lifetime ? "QUERO O VITALÍCIO" : key === "solo" ? "QUERO 1 CONTA" : "QUERO 4 CONTAS"}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <div className={`grid grid-cols-1 gap-6 max-w-xl mx-auto ${affiliatePlans ? "hidden" : ""}`}>
 
             {/* Plano Pro */}
             <div className={`relative bg-gradient-to-br from-card to-background border-2 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl transition-all hover:scale-[1.05] z-10 ${selectedPlan === 'pro' ? 'border-border ring-4 ring-ring/20' : 'border-border/50'}`}>

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isAdminRequest } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { affiliateSale } from "../_shared/mro-black-promo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -349,8 +350,7 @@ serve(async (req) => {
         date: formatToBrazilTime(sale.paid_at || sale.created_at),
         nsuOrder: sale.nsu_order,
         commissionPaid: affiliatePaidCommissions.includes(sale.nsu_order),
-        plan: Number(sale.amount) >= 1000 ? 'vitalicio' : 'anual',
-        commission: Number(sale.amount) >= 1000 ? 197 : 97
+        ...affiliateSale(sale.plan_type, sale.amount)
       }));
 
       // Filtrar tentativas: remover se email OU telefone já está em vendas pagas
@@ -389,7 +389,7 @@ serve(async (req) => {
           };
         });
 
-      // Vitalício (R$1.197) paga R$197; anual (R$397) paga R$97.
+      // Comissão por plano: ver affiliateSale em _shared/mro-black-promo.ts.
       const totalCommission = salesList.reduce((t, s) => t + s.commission, 0);
       const paidCommissionsTotal = salesList.filter(s => s.commissionPaid).reduce((t, s) => t + s.commission, 0);
       const pendingCommissionsTotal = totalCommission - paidCommissionsTotal;
@@ -399,8 +399,8 @@ serve(async (req) => {
         affiliateName,
         totalSales: sales.length,
         totalCommission,
-        lifetimeSales: salesList.filter(s => s.plan === 'vitalicio').length,
-        annualSales: salesList.filter(s => s.plan === 'anual').length,
+        lifetimeSales: salesList.filter(s => s.plan === 'vitalicio' || s.plan === 'agencia').length,
+        annualSales: salesList.filter(s => s.plan === 'anual' || s.plan === 'solo').length,
         paidCommissionsTotal,
         pendingCommissionsTotal,
         salesList,

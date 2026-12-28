@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { verifyInfinitePayWebhook } from "../_shared/webhook-security.ts";
-import { blackPromoAccounts, isBlackPromoSource, promoPlanTag } from "../_shared/mro-black-promo.ts";
+import { blackPromoAccounts, isBlackPromoSource, promoPlanTag, usesPromoCatalog, affiliateSale } from "../_shared/mro-black-promo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -103,7 +103,7 @@ async function createInstagramUser(
     const baseCfg = planMap[plan] || planMap.annual;
     // Compras feitas em /renddx (Renda Extra) iniciam com 3 contas fixas (+5 testes padrão).
     // Compras Black November da /ferramentamropromo: anual 3 contas, vitalício 10 contas.
-    const blackAccounts = isBlackPromoSource(source) ? blackPromoAccounts(plan) : null;
+    const blackAccounts = usesPromoCatalog(source) ? blackPromoAccounts(plan) : null;
     const cfg = source === "renddx"
       ? { ...baseCfg, accounts: 3 }
       : blackAccounts !== null
@@ -191,7 +191,7 @@ async function sendAccessEmail(
     const memberAreaUrl = "https://maisresultadosonline.com.br/dashboard";
     const whatsappGroupLink = "https://chat.whatsapp.com/JdEHa4jeLSUKTQFCNp7YXi";
     // Planos novos da /ferramentamropromo: tarja e quantidade de contas do plano comprado.
-    const promoTag = isBlackPromoSource(source) ? promoPlanTag(planType) : null;
+    const promoTag = usesPromoCatalog(source) ? promoPlanTag(planType) : null;
     const promoAccounts = promoTag ? blackPromoAccounts(planType) : null;
     const planLabel =
       promoTag && planType === "solo" ? "Anual (1 conta)" :
@@ -857,7 +857,7 @@ Participe também do nosso GRUPO DE AVISOS
               affiliateId: affiliateId,
               customerEmail: customerEmail,
               customerName: order.username,
-              commission: "97",
+              commission: String(affiliateSale(order.plan_type, order.amount).commission),
               orderId: order.id,
               orderNsu: order.nsu_order
             }),
