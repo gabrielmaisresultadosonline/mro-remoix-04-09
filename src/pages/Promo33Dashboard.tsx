@@ -78,7 +78,8 @@ export default function Promo33Dashboard() {
       const { data, error } = await supabase.functions.invoke('promo33-auth', {
         body: { 
           action: 'get_user',
-          email: storedUser.email
+          email: storedUser.email,
+          session_token: storedUser.session_token
         }
       });
 
@@ -90,6 +91,12 @@ export default function Promo33Dashboard() {
         if (data.user.instagram_data?.analysis) {
           setProfileAnalysis(data.user.instagram_data.analysis);
         }
+      } else if (data?.session_expired) {
+        // Sessão antiga ou vencida: pede o login de novo.
+        localStorage.removeItem(PROMO33_STORAGE_KEY);
+        toast.error('Faça login novamente para continuar.');
+        navigate('/promo33');
+        return;
       } else {
         setUser(storedUser);
       }
@@ -190,6 +197,7 @@ export default function Promo33Dashboard() {
           body: {
             action: 'update_instagram',
             email: user?.email,
+            session_token: (user as any)?.session_token,
             instagram_username: username,
             instagram_data: data.profile
           }
@@ -243,6 +251,7 @@ export default function Promo33Dashboard() {
           body: {
             action: 'update_instagram',
             email: user?.email,
+            session_token: (user as any)?.session_token,
             instagram_username: user.instagram_username,
             instagram_data: updatedProfile
           }
@@ -278,6 +287,7 @@ export default function Promo33Dashboard() {
         body: {
           type: 'analysis',
           email: user.email,
+          session_token: (user as any).session_token,
           instagram_username: user.instagram_username,
           instagram_data: user.instagram_data
         }
@@ -330,6 +340,7 @@ export default function Promo33Dashboard() {
         body: {
           type,
           email: user.email,
+          session_token: (user as any).session_token,
           instagram_username: user.instagram_username,
           instagram_data: user.instagram_data
         }

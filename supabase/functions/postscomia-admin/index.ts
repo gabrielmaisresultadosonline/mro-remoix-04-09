@@ -167,7 +167,9 @@ Deno.serve(async (req) => {
         .limit(1)
         .maybeSingle();
       if (!data) return json({ success: false, error: "E-mail não encontrado nas compras" });
-      const newPassword = genPassword();
+      // Reenvia a senha atual para o e-mail do comprador; só cria uma nova quando
+      // ainda não existe, para ninguém trocar a senha de outra pessoa.
+      const newPassword = (typeof data.password === "string" && data.password) ? data.password : genPassword();
       await supabase.from("postscomia_orders")
         .update({ password: newPassword, access_granted: true })
         .eq("id", data.id);

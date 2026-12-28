@@ -130,6 +130,17 @@ const scheduleNext = (stageJustSent: number): string | null => {
   return new Date(Date.now() + FOLLOWUP_OFFSETS_H[idx] * 3600000).toISOString();
 };
 
+/** Cadastro existente na página de desconto; o nome usado nos e-mails é o salvo nele. */
+// deno-lint-ignore no-explicit-any
+async function findKnownLead(supabase: any, email: string): Promise<{ nome: string } | null> {
+  // As páginas de desconto usam dois cadastros; vale quem estiver em qualquer um deles.
+  for (const table of ["estrutura4_discount_leads", "instagrammnew_leads"]) {
+    const { data } = await supabase.from(table).select("nome").eq("email", email).limit(1).maybeSingle();
+    if (data) return { nome: String(data.nome || "") };
+  }
+  return null;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -740,8 +751,11 @@ serve(async (req) => {
 
     if (action === "track_video_access") {
       const email = String(body.email || "").trim().toLowerCase();
-      const nome = String(body.nome || "").trim();
       if (!email) return new Response(JSON.stringify({ ok: false }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      // Só quem já se cadastrou recebe e-mails, sempre com o nome salvo no cadastro.
+      const knownLead = await findKnownLead(supabase, email);
+      if (!knownLead) return new Response(JSON.stringify({ ok: false }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const nome = knownLead.nome;
       const { data: existing } = await supabase
         .from("estrutura4_discount_video_log")
         .select("id, milestones_sent")
@@ -772,10 +786,12 @@ serve(async (req) => {
     if (action === "track_video_milestone") {
       const email = String(body.email || "").trim().toLowerCase();
       const milestone = String(body.milestone || ""); // "25" | "50" | "75" | "100"
-      const nome = String(body.nome || "").trim();
       if (!email || !["25", "50", "75", "100"].includes(milestone)) {
         return new Response(JSON.stringify({ ok: false }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
+      const knownLead = await findKnownLead(supabase, email);
+      if (!knownLead) return new Response(JSON.stringify({ ok: false }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      const nome = knownLead.nome;
       const { data: existing } = await supabase
         .from("estrutura4_discount_video_log")
         .select("id, milestones_sent, nome, last_milestone")

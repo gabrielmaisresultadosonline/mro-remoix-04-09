@@ -48,6 +48,7 @@ export const ADMIN_PROTECTED_FUNCTIONS = new Set([
   'zapi-proxy',
   'mro-direct-api',
   'mro-direct-oauth',
+  'check-expirations',
 ]);
 
 type PanelTokens = Record<string, { token: string; expiresAt?: number }>;

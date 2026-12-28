@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
+import { isTrustedJobRequest, jobDenied } from "../_shared/job-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -142,6 +143,8 @@ serve(async (req) => {
 
     // Se não tiver order_nsu, buscar pedidos pendentes recentes
     if (!order_nsu) {
+      // Varredura de pedidos pendentes: só para o servidor ou administrador.
+      if (!(await isTrustedJobRequest(req, body))) return jobDenied(corsHeaders);
       log("No order_nsu provided, checking recent pending orders");
       
       const tableName = table || "mro_orders";

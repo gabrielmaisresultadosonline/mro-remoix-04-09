@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
+import { issueClientSession, isClientSession, clientSessionDenied } from "../_shared/client-session.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -54,7 +55,17 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { action, email, password, name, phone, instagram_username, instagram_data } = await req.json();
+    const { action, email, password, name, phone, instagram_username, instagram_data, session_token } = await req.json();
+
+    // Ações sobre uma conta já existente exigem o comprovante emitido no login dela.
+    if (['get_user', 'activate_subscription', 'update_instagram'].includes(action) &&
+        !(await isClientSession(session_token, 'promo33', email))) {
+      return clientSessionDenied(corsHeaders);
+    }
+    const withSession = async (user: Record<string, unknown>) => ({
+      ...user,
+      session_token: (action !== 'login' && action !== 'register' && typeof session_token === 'string' && session_token) || await issueClientSession('promo33', user.email),
+    });
 
     console.log(`[promo33-auth] Action: ${action}, Email: ${email}`);
 
@@ -99,7 +110,7 @@ serve(async (req) => {
         const { password: _, ...userWithoutPassword } = newUser;
 
         return new Response(
-          JSON.stringify({ success: true, user: userWithoutPassword }),
+          JSON.stringify({ success: true, user: await withSession(userWithoutPassword) }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -145,7 +156,7 @@ serve(async (req) => {
         const { password: _, ...userWithoutPassword } = user;
 
         return new Response(
-          JSON.stringify({ success: true, user: userWithoutPassword }),
+          JSON.stringify({ success: true, user: await withSession(userWithoutPassword) }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -180,7 +191,7 @@ serve(async (req) => {
         const { password: _, ...userWithoutPassword } = user;
 
         return new Response(
-          JSON.stringify({ success: true, user: userWithoutPassword }),
+          JSON.stringify({ success: true, user: await withSession(userWithoutPassword) }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -209,7 +220,7 @@ serve(async (req) => {
         const { password: _, ...userWithoutPassword } = user;
 
         return new Response(
-          JSON.stringify({ success: true, user: userWithoutPassword }),
+          JSON.stringify({ success: true, user: await withSession(userWithoutPassword) }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }
@@ -234,7 +245,7 @@ serve(async (req) => {
         const { password: _, ...userWithoutPassword } = user;
 
         return new Response(
-          JSON.stringify({ success: true, user: userWithoutPassword }),
+          JSON.stringify({ success: true, user: await withSession(userWithoutPassword) }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
         );
       }

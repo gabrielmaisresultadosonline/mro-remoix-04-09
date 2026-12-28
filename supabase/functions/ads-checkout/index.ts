@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
+import { escapeHtml } from "../_shared/email-encode.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -89,7 +90,7 @@ const sendRegistrationEmail = async (email: string, name: string, password: stri
 </tr>
 </table>
 
-<p style="margin: 0 0 20px 0; font-size: 16px; color: #333333;">Ola <strong>${name}</strong>!</p>
+<p style="margin: 0 0 20px 0; font-size: 16px; color: #333333;">Ola <strong>${escapeHtml(name)}</strong>!</p>
 
 <p style="margin: 0 0 15px 0; font-size: 16px; color: #333333;">Voce esta a um passo de comecar a receber <strong>leads direto no seu WhatsApp</strong> o dia todo!</p>
 
@@ -103,14 +104,14 @@ const sendRegistrationEmail = async (email: string, name: string, password: stri
 <tr>
 <td style="padding: 10px; background-color: #ffffff; border-radius: 5px; margin-bottom: 10px;">
 <span style="font-size: 12px; color: #666666; display: block; margin-bottom: 5px;">Email:</span>
-<span style="font-size: 16px; color: #1e40af; font-weight: bold;">${email}</span>
+<span style="font-size: 16px; color: #1e40af; font-weight: bold;">${escapeHtml(email)}</span>
 </td>
 </tr>
 <tr><td style="height: 10px;"></td></tr>
 <tr>
 <td style="padding: 10px; background-color: #ffffff; border-radius: 5px;">
 <span style="font-size: 12px; color: #666666; display: block; margin-bottom: 5px;">Senha:</span>
-<span style="font-size: 16px; color: #1e40af; font-weight: bold;">${password}</span>
+<span style="font-size: 16px; color: #1e40af; font-weight: bold;">${escapeHtml(password)}</span>
 </td>
 </tr>
 </table>

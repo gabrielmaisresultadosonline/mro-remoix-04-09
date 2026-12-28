@@ -93,3 +93,21 @@ describe("Serviços administrativos exigem a sessão do login", () => {
     expect(lib.functionNameFromUrl("https://site.com/functions/v1/promo33-admin?action=x")).toBe("promo33-admin");
   });
 });
+
+import { describe as describeClient, test as testClient, expect as expectClient } from "bun:test";
+
+describeClient("sessão de cliente (Promo33)", () => {
+  testClient("comprovante vale só para o e-mail que fez login", async () => {
+    const previous = process.env.MRO_ADMIN_SESSION_SECRET;
+    process.env.MRO_ADMIN_SESSION_SECRET = "segredo-de-teste-apenas";
+    (globalThis as any).Deno ??= { env: { get: (key: string) => process.env[key] } };
+    const { issueClientSession, isClientSession } = await import("../supabase/functions/_shared/client-session");
+    const token = await issueClientSession("promo33", "Dono@Teste.com");
+    expectClient(await isClientSession(token, "promo33", "dono@teste.com")).toBe(true);
+    expectClient(await isClientSession(token, "promo33", "outro@teste.com")).toBe(false);
+    expectClient(await isClientSession(token, "ads", "dono@teste.com")).toBe(false);
+    expectClient(await isClientSession("", "promo33", "dono@teste.com")).toBe(false);
+    expectClient(await isClientSession(undefined, "promo33", "dono@teste.com")).toBe(false);
+    process.env.MRO_ADMIN_SESSION_SECRET = previous;
+  });
+});

@@ -22,6 +22,7 @@ import { adminQuery } from "../db.js";
 import { resolveAuth, isServiceRole } from "../auth-context.js";
 import { RestError } from "../rest/identifiers.js";
 import { hasValidAdminSession } from "../admin-session.js";
+import { visitorUploadProblem } from "./upload-validation.js";
 
 export const storageRouter = Router();
 
@@ -219,6 +220,12 @@ const handleObjectUpload = async (req: Request, res: import("express").Response)
   if (!body) {
     throw new RestError(400, "Corpo do upload vazio.");
   }
+  // Envio de visitante (bucket público ou link assinado): só mídia/documento
+  // com conteúdo conferido. Servidor e administrador seguem sem essa restrição.
+  if (!canManageStorage(req)) {
+    const problem = visitorUploadProblem(name, body);
+    if (problem) throw new RestError(415, problem);
+  }
 
   try {
     await fs.mkdir(path.dirname(absolute), { recursive: true });
@@ -360,6 +367,8 @@ async function streamFile(
 
   const contentType = mime.lookup(absolute) || "application/octet-stream";
   res.setHeader("Content-Type", contentType);
+  // O navegador usa o tipo acima e não tenta adivinhar outro pelo conteúdo.
+  res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "public, max-age=3600");
   // Obrigatório para <video>/<audio>: sem Range o player não busca nem
   // carrega em vários navegadores (Safari/iOS exige 206).

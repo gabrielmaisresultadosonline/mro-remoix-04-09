@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
+import { isTrustedJobRequest, jobDenied } from "../_shared/job-auth.ts";
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -130,6 +131,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "process_reminders") {
+      if (!(await isTrustedJobRequest(req))) return jobDenied(corsHeaders);
       const now = new Date();
       const { data: leads } = await supabase.from("renda_extrass_leads")
         .select("id,name,email,offer_email_sent_at,reminder1_sent_at,reminder2_sent_at,offer_expires_at,offer_expired")

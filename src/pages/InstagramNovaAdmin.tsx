@@ -164,8 +164,9 @@ export default function InstagramNovaAdmin() {
   });
   const [webhookConfig, setWebhookConfig] = useState({
     enabled: true,
-    webhook_id: "0c578c9d-4e33-48be-91dd-63f98d7ff430",
-    token: "qnf3vbusrbs105v96afj2r8",
+    // Identificador e chave vêm do servidor após o login (getCrmWebhook); nada fixo no navegador.
+    webhook_id: "",
+    token: "",
     default_status: "pending",
     message_template: `Obrigado por fazer parte do nosso sistema!✅
 

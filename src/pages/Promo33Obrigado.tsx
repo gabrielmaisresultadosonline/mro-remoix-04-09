@@ -38,9 +38,11 @@ export default function Promo33Obrigado() {
     const session = localStorage.getItem(PROMO33_STORAGE_KEY);
     
     let userEmail = email;
-    if (!userEmail && session) {
+    let sessionToken: string | undefined;
+    if (session) {
       const user = JSON.parse(session);
-      userEmail = user.email;
+      if (!userEmail) userEmail = user.email;
+      if (!email || String(user.email).toLowerCase() === email.toLowerCase()) sessionToken = user.session_token;
     }
 
     if (!userEmail) {
@@ -53,7 +55,8 @@ export default function Promo33Obrigado() {
       const { data, error } = await supabase.functions.invoke('promo33-auth', {
         body: {
           action: 'activate_subscription',
-          email: userEmail
+          email: userEmail,
+          session_token: sessionToken
         }
       });
 

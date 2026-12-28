@@ -269,7 +269,8 @@ serve(async (req) => {
       if (!data) return json({ valid: false, notfound: true });
       if (new Date(data.expires_at).getTime() < Date.now()) return json({ valid: false, expired: true });
       await supabase.from("instagrammnew_leads").update({ accessed_page_at: new Date().toISOString() }).eq("email", email);
-      return json({ valid: true, token: data.token, nome: data.nome, whatsapp: data.whatsapp });
+      // O token de acesso nunca volta para quem só informou o e-mail.
+      return json({ valid: true, nome: data.nome, whatsapp: data.whatsapp });
     }
 
     if (action === "get_video") {

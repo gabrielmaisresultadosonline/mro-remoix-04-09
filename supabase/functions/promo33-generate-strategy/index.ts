@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { isClientSession, clientSessionDenied } from "../_shared/client-session.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -17,7 +18,12 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { type, email, instagram_username, instagram_data } = await req.json();
+    const { type, email, instagram_username, instagram_data, session_token } = await req.json();
+
+    // Só o próprio cliente logado gera estratégias ou altera o perfil da conta.
+    if (!(await isClientSession(session_token, 'promo33', email))) {
+      return clientSessionDenied(corsHeaders);
+    }
 
     console.log(`[promo33-generate-strategy] Type: ${type}, Instagram: ${instagram_username}`);
 
@@ -359,7 +365,7 @@ Seja criativo e específico para o nicho do perfil.`;
     }
 
     return new Response(
-      JSON.stringify({ success: true, user: { ...updatedUser, password: undefined } }),
+      JSON.stringify({ success: true, user: { ...updatedUser, password: undefined, session_token } }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
 
