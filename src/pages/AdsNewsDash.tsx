@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
+import { clearClientSession } from '@/lib/clientSession';
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -365,6 +366,7 @@ const AdsNewsDash = () => {
   };
 
   const handleLogout = () => {
+    clearClientSession('ads');
     localStorage.removeItem('ads_user');
     setUser(null);
     setShowLogin(true);

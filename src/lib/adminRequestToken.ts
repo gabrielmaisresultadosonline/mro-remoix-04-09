@@ -35,6 +35,7 @@ export const ADMIN_PROTECTED_FUNCTIONS = new Set([
   'mro-tool-api',
   'ads-auth',
   'inteligencia-fotos-manage',
+  'inteligencia-fotos-upload',
   'admin-data-storage',
   'load-admin-data',
   'modules-storage',
@@ -110,10 +111,13 @@ const getGlobalAdminToken = (): string | null => {
   }
 };
 
+/** Serviços que usam a sessão emitida pelo login de outro painel. */
+const PANEL_OF: Record<string, string> = { 'inteligencia-fotos-upload': 'inteligencia-fotos-manage' };
+
 /** Token a enviar para um serviço: o do próprio painel ou, na falta, o do /admin. */
 export const resolveAdminTokenFor = (functionName: string): string | null => {
   if (!ADMIN_PROTECTED_FUNCTIONS.has(functionName)) return null;
-  return getPanelAdminToken(functionName) || getGlobalAdminToken();
+  return getPanelAdminToken(PANEL_OF[functionName] ?? functionName) || getGlobalAdminToken();
 };
 
 export const functionNameFromUrl = (url: string): string | null => {

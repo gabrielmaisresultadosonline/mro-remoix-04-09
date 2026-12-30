@@ -1,8 +1,10 @@
+import { hasClientSession, clientSessionDenied } from "../_shared/client-session.ts";
+import { isAdminRequest, isServiceRequest } from "../_shared/require-admin.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-client-token, x-admin-token',
 };
 
 interface CreativeConfig {
@@ -44,6 +46,11 @@ interface CreativeRequest {
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
+  }
+
+  // Geração paga de imagem: só para cliente logado, administrador ou servidor.
+  if (!isServiceRequest(req) && !(await hasClientSession(req, 'mro')) && !(await isAdminRequest(req, null))) {
+    return clientSessionDenied(corsHeaders, 401);
   }
 
   try {

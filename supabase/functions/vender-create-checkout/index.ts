@@ -52,10 +52,17 @@ serve(async (req) => {
     let userId: string;
     if (existing) {
       // Conta já liberada: um novo checkout com o mesmo e-mail não troca nome, senha nem telefone.
+      // Cadastro ainda não pago: só quem sabe a senha dele pode mudar os dados.
       if (!existing.acesso_liberado) {
+        if (existing.senha && existing.senha !== senha) {
+          return new Response(JSON.stringify({
+            success: false,
+            error: "Este e-mail já tem um cadastro. Use a mesma senha do primeiro cadastro ou outro e-mail.",
+          }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+        }
         const { error: upErr } = await supabase
           .from("vender_usuarios")
-          .update({ nome, senha, whatsapp })
+          .update({ nome, whatsapp, ...(existing.senha ? {} : { senha }) })
           .eq("id", existing.id);
         if (upErr) throw upErr;
       }

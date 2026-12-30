@@ -1,3 +1,4 @@
+import { canActForClient, clientSessionDenied, issueClientSession } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { issuePanelAdminToken, isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -7,7 +8,7 @@ import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
 import { sanitizeEmailSubject, htmlToPlainText } from "../_shared/email-encode.ts";
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token, x-client-token',
 };
 
 const log = (step: string, details?: unknown) => {
@@ -107,6 +108,12 @@ serve(async (req) => {
       return adminDenied(corsHeaders);
     }
 
+    // Dados de um cliente: só ele mesmo logado, o painel ou o administrador.
+    if (['save-client-data', 'get-balance-orders', 'request-balance'].includes(action) &&
+        !(await canActForClient(req, null, 'ads', body.userId)) && !(await isPanelAdminRequest(req, 'ads-auth'))) {
+      return clientSessionDenied(corsHeaders, 401);
+    }
+
     if (action === 'login') {
       // Login user - fetch by email only
       const cleanEmail = email?.toLowerCase()?.trim();
@@ -174,6 +181,7 @@ serve(async (req) => {
       return new Response(
         JSON.stringify({ 
           success: true, 
+          client_token: await issueClientSession('ads', user.id),
           user: {
             id: user.id,
             name: user.name,

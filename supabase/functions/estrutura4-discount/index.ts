@@ -1,3 +1,4 @@
+import { isTrustedJobRequest } from "../_shared/job-auth.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { escapeHtml } from "../_shared/email-encode.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
@@ -21,7 +22,6 @@ const buildDiscountLink = (token: string, source?: string | null) => {
   return `${SITE_URL}${path}?token=${token}`;
 };
 const SITE_URL = "https://maisresultadosonline.com.br";
-const CRON_SECRET = "est4-cron-2026-secure";
 
 // Follow-up schedule offsets in hours (from each prior send)
 // Stage 1 = initial. Stage 2 = +8h. Stage 3 = +10h after stage2. Stage 4 = +14h after stage3.
@@ -589,7 +589,7 @@ serve(async (req) => {
     }
 
     if (action === "process_remarketing_queue") {
-      if (String(body.cron_secret || "") !== CRON_SECRET) {
+      if (!(await isTrustedJobRequest(req, body))) {
         return new Response(JSON.stringify({ success: false, error: "Não autorizado" }), {
           status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
@@ -842,8 +842,7 @@ serve(async (req) => {
     }
 
     if (action === "process_video_abandon_queue") {
-      const provided = String(body.cron_secret || "");
-      if (provided !== CRON_SECRET) {
+      if (!(await isTrustedJobRequest(req, body))) {
         return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
       }
       // 15min of inactivity AND no inactivity email sent yet AND didn't complete.

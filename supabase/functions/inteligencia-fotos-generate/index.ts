@@ -1,10 +1,11 @@
+import { canActForClient, clientSessionDenied } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Image } from "https://deno.land/x/imagescript@1.2.15/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-client-token, x-admin-token",
 };
 
 function getRetryAfterSeconds(headers: Headers): number | null {
@@ -147,6 +148,10 @@ serve(async (req) => {
         JSON.stringify({ success: false, error: "Dados incompletos" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    if (!(await canActForClient(req, null, "fotos", userId))) {
+      return clientSessionDenied(corsHeaders, 401);
     }
 
     // Get Google Gemini API key from settings

@@ -1,3 +1,4 @@
+import { isSignedByMeta } from "../_shared/meta-signature.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
@@ -81,7 +82,18 @@ serve(async (req) => {
 
   if (req.method === 'POST') {
     try {
-      const body = await req.json()
+      const rawBody = await req.text()
+      const { data: signing } = await supabase
+        .from('crm_settings')
+        .select('meta_app_secret')
+        .eq('id', '00000000-0000-0000-0000-000000000001')
+        .maybeSingle()
+      const appSecrets = [signing?.meta_app_secret, Deno.env.get('META_APP_SECRET'), Deno.env.get('FACEBOOK_APP_SECRET')]
+      if (!(await isSignedByMeta(req, rawBody, appSecrets))) {
+        console.error('[WEBHOOK] recusado: assinatura da Meta ausente ou diferente. Confira o App Secret nas configurações do CRM.')
+        return new Response('Invalid signature', { status: 401 })
+      }
+      const body = JSON.parse(rawBody)
       console.log('Webhook received payload:', JSON.stringify(body, null, 2))
 
       if (body.object === 'whatsapp_business_account') {

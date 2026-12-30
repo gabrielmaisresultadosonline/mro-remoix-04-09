@@ -1,3 +1,4 @@
+import { issueClientSession } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { issuePanelAdminToken } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -42,7 +43,7 @@ serve(async (req) => {
         .eq("id", user.id);
 
       return new Response(
-        JSON.stringify({ success: true, user }),
+        JSON.stringify({ success: true, user, client_token: await issueClientSession("fotos", user.id) }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -90,7 +91,7 @@ serve(async (req) => {
       }
 
       return new Response(
-        JSON.stringify({ success: true, user: newUser }),
+        JSON.stringify({ success: true, user: newUser, client_token: await issueClientSession("fotos", newUser.id) }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

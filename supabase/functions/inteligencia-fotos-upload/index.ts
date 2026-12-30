@@ -1,9 +1,11 @@
+import { canActForClient, clientSessionDenied } from "../_shared/client-session.ts";
+import { adminDenied, isPanelAdminRequest } from "../_shared/require-admin.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-client-token, x-admin-token",
 };
 
 serve(async (req) => {
@@ -26,6 +28,13 @@ serve(async (req) => {
         JSON.stringify({ success: false, error: "Nenhum arquivo enviado" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // Cliente só envia na própria pasta; modelos e pastas do painel exigem o painel.
+    const isPanel = await isPanelAdminRequest(req, "inteligencia-fotos-manage");
+    if (!isPanel && type !== "user") return adminDenied(corsHeaders);
+    if (!isPanel && !(await canActForClient(req, null, "fotos", userId))) {
+      return clientSessionDenied(corsHeaders, 401);
     }
 
     const allowedImages = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"];

@@ -1,3 +1,4 @@
+import { issueClientSession } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
@@ -231,7 +232,7 @@ serve(async (req) => {
 
       await touchSession(user, clientIp, userAgent);
 
-      return json({ success: true, user: publicUser(user), ip: clientIp });
+      return json({ success: true, user: publicUser(user), ip: clientIp, client_token: await issueClientSession("zapmro", identifier) });
     }
 
     // ---------------------------------------------------------------

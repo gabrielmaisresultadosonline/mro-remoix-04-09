@@ -578,7 +578,13 @@ const CRM = () => {
     const messageChannel = supabase
       .channel('crm_global_updates')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'crm_messages' }, (payload) => {
-        if (payload.eventType === 'INSERT') {
+        // O aviso traz só os códigos do registro; o conteúdo vem da leitura autorizada.
+        const notice = payload.new as { contact_id?: string; content?: unknown; direction?: unknown };
+        if (payload.eventType !== 'DELETE' && notice.direction === undefined) {
+          if (selectedContactRef.current && notice.contact_id === selectedContactRef.current.id) {
+            fetchMessages(notice.contact_id as string);
+          }
+        } else if (payload.eventType === 'INSERT') {
           const newMessage: any = payload.new;
           if (selectedContactRef.current && newMessage.contact_id === selectedContactRef.current.id) {
             setChatMessages(prev => {
@@ -606,8 +612,11 @@ const CRM = () => {
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'crm_contacts' }, (payload) => {
         fetchContacts();
-        if (selectedContactRef.current && payload.new && (payload.new as any).id === selectedContactRef.current.id) {
-          setSelectedContact((prev: any) => ({ ...prev, ...payload.new }));
+        const changedId = (payload.new as { id?: string } | null)?.id;
+        if (changedId && selectedContactRef.current?.id === changedId) {
+          supabase.from('crm_contacts').select('*').eq('id', changedId).maybeSingle().then(({ data }) => {
+            if (data && selectedContactRef.current?.id === changedId) setSelectedContact((prev: any) => ({ ...prev, ...data }));
+          });
         }
       })
       .subscribe();

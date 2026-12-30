@@ -1,9 +1,10 @@
+import { canActForClient, clientSessionDenied } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-client-token, x-admin-token',
 };
 
 serve(async (req) => {
@@ -16,7 +17,7 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { action, username, creativeId, imageBase64, auth_token } = await req.json();
+    const { action, username, creativeId, imageBase64 } = await req.json();
     
     console.log(`🎨 upload-creative: action=${action}, username=${username}, creativeId=${creativeId}`);
 
@@ -27,36 +28,20 @@ serve(async (req) => {
       );
     }
 
-    // Validate auth_token for all actions
-    if (!auth_token || typeof auth_token !== 'string' || auth_token.length < 20) {
-      console.log(`🔒 upload-creative: Invalid or missing auth_token for ${username}`);
-      return new Response(
-        JSON.stringify({ success: false, error: 'Invalid or missing auth_token' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (!(await canActForClient(req, null, 'mro', username))) {
+      return clientSessionDenied(corsHeaders, 401);
     }
 
-    // Verify auth_token format: username_timestamp_random
-    const tokenParts = auth_token.split('_');
-    if (tokenParts.length < 3) {
-      console.log(`🔒 upload-creative: Invalid auth_token format for ${username}`);
+    // Usuário e criativo viram parte do caminho do arquivo: sem barras nem "..".
+    const safeUser = String(username).toLowerCase().trim();
+    const safeCreative = String(creativeId ?? '');
+    const unsafe = (value: string) => value.length > 200 || /[\/\\\x00-\x1f]/.test(value) || value.includes('..');
+    if (!safeUser || unsafe(safeUser) || unsafe(safeCreative)) {
       return new Response(
-        JSON.stringify({ success: false, error: 'Invalid auth_token format' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        JSON.stringify({ success: false, error: 'Dados inválidos' }),
+        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
-
-    // Verify username in token matches requested username
-    const tokenUsername = tokenParts[0].toLowerCase();
-    if (tokenUsername !== username.toLowerCase()) {
-      console.log(`🔒 upload-creative: Username mismatch - token: ${tokenUsername}, request: ${username}`);
-      return new Response(
-        JSON.stringify({ success: false, error: 'Username mismatch in auth_token' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    console.log(`✅ upload-creative: Auth verified for ${username}`);
 
     // UPLOAD - Upload creative image to storage
     if (action === 'upload') {
@@ -79,6 +64,13 @@ serve(async (req) => {
         }
       }
 
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(contentType)) {
+        return new Response(
+          JSON.stringify({ success: false, error: 'Envie uma imagem PNG, JPG ou WEBP' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
       // Convert base64 to Uint8Array
       const binaryString = atob(base64Data);
       const bytes = new Uint8Array(binaryString.length);
@@ -88,7 +80,7 @@ serve(async (req) => {
 
       // Generate unique file path - use assets bucket (public)
       const timestamp = Date.now();
-      const fileName = `creatives/${username.toLowerCase()}/${creativeId}_${timestamp}.png`;
+      const fileName = `creatives/${safeUser}/${creativeId}_${timestamp}.png`;
 
       // Upload to storage (assets bucket is public)
       const { data: uploadData, error: uploadError } = await supabase.storage
@@ -135,12 +127,12 @@ serve(async (req) => {
       // List files for this user's creative
       const { data: files } = await supabase.storage
         .from('assets')
-        .list(`creatives/${username.toLowerCase()}`, {
+        .list(`creatives/${safeUser}`, {
           search: creativeId,
         });
 
       if (files && files.length > 0) {
-        const filePaths = files.map(f => `creatives/${username.toLowerCase()}/${f.name}`);
+        const filePaths = files.map(f => `creatives/${safeUser}/${f.name}`);
         const { error: deleteError } = await supabase.storage
           .from('assets')
           .remove(filePaths);

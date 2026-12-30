@@ -1,10 +1,11 @@
+import { canActForClient, clientSessionDenied, issueClientSession } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-client-token, x-admin-token',
 };
 
 async function hashPassword(password: string): Promise<string> {
@@ -71,6 +72,7 @@ serve(async (req) => {
 
       return new Response(JSON.stringify({
         success: true,
+        client_token: await issueClientSession('promptsin', user.id),
         user: {
           id: user.id, name: user.name, email: user.email,
           copies_count: user.copies_count || 0, copies_limit: user.copies_limit || 5,
@@ -111,6 +113,7 @@ serve(async (req) => {
 
       return new Response(JSON.stringify({
         success: true,
+        client_token: await issueClientSession('promptsin', newUser.id),
         user: { id: newUser.id, name: newUser.name, email: newUser.email, copies_count: newUser.copies_count, copies_limit: newUser.copies_limit, is_paid: newUser.is_paid }
       }), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
@@ -131,6 +134,7 @@ serve(async (req) => {
     // Track copy
     if (action === 'track-copy') {
       const { user_id } = await req.json();
+      if (!(await canActForClient(req, null, 'promptsin', user_id))) return clientSessionDenied(corsHeaders, 401);
       if (!user_id) {
         return new Response(JSON.stringify({ error: 'user_id is required' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
@@ -154,6 +158,7 @@ serve(async (req) => {
     // User status
     if (action === 'user-status') {
       const { user_id } = await req.json();
+      if (!(await canActForClient(req, null, 'promptsin', user_id))) return clientSessionDenied(corsHeaders, 401);
       const { data: user } = await supabase.from('promptsin_users').select('id, copies_count, copies_limit, is_paid, subscription_end').eq('id', user_id).single();
       if (!user) {
         return new Response(JSON.stringify({ error: 'User not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -177,6 +182,7 @@ serve(async (req) => {
     // Create Stripe payment
     if (action === 'create-payment') {
       const { user_id, plan_type } = await req.json();
+      if (!(await canActForClient(req, null, 'promptsin', user_id))) return clientSessionDenied(corsHeaders, 401);
       const { data: user } = await supabase.from('promptsin_users').select('id, email, name').eq('id', user_id).single();
       if (!user) {
         return new Response(JSON.stringify({ error: 'User not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
@@ -225,6 +231,7 @@ serve(async (req) => {
     // Check Stripe payment
     if (action === 'check-payment') {
       const { user_id } = await req.json();
+      if (!(await canActForClient(req, null, 'promptsin', user_id))) return clientSessionDenied(corsHeaders, 401);
       const { data: user } = await supabase.from('promptsin_users').select('id, email, name, is_paid, subscription_end').eq('id', user_id).single();
       if (!user) {
         return new Response(JSON.stringify({ error: 'User not found' }), { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });

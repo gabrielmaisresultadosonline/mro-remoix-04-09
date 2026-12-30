@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
+import { clearClientSession } from '@/lib/clientSession';
 import { supabase } from "@/integrations/supabase/client";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { Instagram, Download, History, LogOut, Sparkles, Image, Loader2, Save, Trash2 } from "lucide-react";
@@ -217,6 +218,7 @@ const InteligenciaFotosDashboard = () => {
   };
 
   const handleLogout = () => {
+    clearClientSession('fotos');
     sessionStorage.removeItem("inteligencia_fotos_user");
     window.location.href = "/inteligenciafotos";
   };

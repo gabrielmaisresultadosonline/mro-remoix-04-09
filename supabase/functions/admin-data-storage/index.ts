@@ -1,10 +1,11 @@
+import { hasClientSession } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token, x-client-token',
 };
 
 serve(async (req) => {
@@ -20,14 +21,19 @@ serve(async (req) => {
     // Create service client for admin operations
     const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { action, data } = await req.json();
+    const { action, data, username } = await req.json();
     
     // Admin data is stored as a single file
     const filePath = 'admin/sync-data.json';
     console.log(`[admin-data-storage] Action: ${action}`);
 
     // Só o administrador logado pode substituir os dados de sincronização.
-    if (action === 'save' && !(await isAdminRequest(req, null))) {
+    // A leitura completa também é só dele; o cliente logado consulta um único
+    // perfil do Instagram por vez, sem os dados de quem é o dono da conta.
+    const isAdmin = await isAdminRequest(req, null);
+    const singleProfile = String(username ?? '').toLowerCase().replace('@', '').trim();
+    const clientLookup = !isAdmin && action === 'load' && singleProfile !== '' && await hasClientSession(req, 'mro');
+    if (!isAdmin && !clientLookup) {
       return adminDenied(corsHeaders);
     }
 
@@ -90,6 +96,17 @@ serve(async (req) => {
 
       const text = await fileData.text();
       const adminData = JSON.parse(text);
+
+      if (clientLookup) {
+        const found = (adminData.profiles || []).find(
+          (p: any) => String(p?.username ?? '').toLowerCase().replace('@', '').trim() === singleProfile
+        );
+        const { ownerUserId: _id, ownerUserName: _name, ...publicProfile } = found ?? {};
+        return new Response(
+          JSON.stringify({ success: true, data: { profiles: found ? [publicProfile] : [] }, exists: Boolean(found) }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
       
       console.log(`[admin-data-storage] Admin data loaded successfully: ${adminData.profiles?.length || 0} profiles`);
       return new Response(

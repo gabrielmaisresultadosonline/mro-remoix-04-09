@@ -1,3 +1,4 @@
+import { issueClientSession } from "../_shared/client-session.ts";
 import { teste002AddAccount, teste002ExtensionLogin } from "../_shared/teste002.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isAdminRequest, isServiceRequest, adminDenied } from "../_shared/require-admin.ts";
@@ -414,7 +415,9 @@ serve(async (req) => {
       if (!user) {
         // Usuário do teste grátis /teste002 (1 dia, 1 Instagram, só seguir/curtir/boas-vindas).
         const testLogin = await teste002ExtensionLogin(supabase, identifier, password, body.instagram || body.instagram_username);
-        if (testLogin) return json(testLogin);
+        if (testLogin) {
+          return json(testLogin.success ? { ...testLogin, client_token: await issueClientSession("mro", identifier) } : testLogin);
+        }
       }
       if (!user || !user.password_hash) return json({ success: false, error: "Usuário ou senha incorretos" });
 
@@ -454,13 +457,14 @@ serve(async (req) => {
           success: true,
           instagram_verified: true,
           instagram: { username: loginInstagram, ...check },
+          client_token: await issueClientSession("mro", identifier),
           ...(await fullPayload(user)),
         });
       }
 
       await supabase.from("mro_tool_users").update({ last_access: new Date().toISOString() }).eq("id", user.id);
 
-      return json({ success: true, ...(await fullPayload(user)) });
+      return json({ success: true, client_token: await issueClientSession("mro", identifier), ...(await fullPayload(user)) });
     }
 
     /** Verifica se um nome de usuário está disponível para cadastro (formulários de compra). */

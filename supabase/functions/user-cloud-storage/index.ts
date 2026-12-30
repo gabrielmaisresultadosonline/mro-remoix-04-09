@@ -1,10 +1,11 @@
+import { canActForClient, clientSessionDenied, issueClientSession } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { verifyAdminSessionToken } from "../_shared/admin-session.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-admin-token, x-client-token',
 };
 
 const logStep = (step: string, details?: any) => {
@@ -23,9 +24,9 @@ serve(async (req) => {
     const adminSessionSecret = Deno.env.get('MRO_ADMIN_SESSION_SECRET') || '';
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { action, username, email, auth_token, daysRemaining, profileSessions, archivedProfiles, lifetimeCreativeUsedAt, activate } = await req.json();
+    const { action, username, email, daysRemaining, profileSessions, archivedProfiles, lifetimeCreativeUsedAt, activate } = await req.json();
     
-    logStep("Request received", { action, username, hasEmail: !!email, hasAuthToken: !!auth_token, hasLifetimeCreativeUsedAt: !!lifetimeCreativeUsedAt });
+    logStep("Request received", { action, username, hasEmail: !!email, hasLifetimeCreativeUsedAt: !!lifetimeCreativeUsedAt });
 
     if (action === 'get_creatives_pro_users' || action === 'set_creatives_pro') {
       const adminToken = req.headers.get('x-admin-token');
@@ -78,28 +79,14 @@ serve(async (req) => {
       );
     }
 
-    const normalizedUsername = username.toLowerCase();
+    const normalizedUsername = String(username).toLowerCase();
 
-    // Authentication required for save and load actions
+    // Dados da conta: só o próprio cliente logado, o administrador ou o servidor.
+    if (['save', 'load', 'get_email'].includes(action) && !(await canActForClient(req, null, 'mro', normalizedUsername))) {
+      return clientSessionDenied(corsHeaders, 401);
+    }
+
     if (action === 'save' || action === 'load') {
-      if (!auth_token) {
-        logStep("Missing auth_token for protected action");
-        return new Response(
-          JSON.stringify({ success: false, error: 'Authentication required' }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 401 }
-        );
-      }
-
-      // Verify auth_token format: must be username_timestamp_hash format
-      const expectedPrefix = `${normalizedUsername}_`;
-      if (!auth_token.startsWith(expectedPrefix)) {
-        logStep("Invalid auth_token - username mismatch");
-        return new Response(
-          JSON.stringify({ success: false, error: 'Invalid authentication token' }),
-          { headers: { ...corsHeaders, 'Content-Type': 'application/json' }, status: 403 }
-        );
-      }
-
       // For existing sessions with email, verify the email matches
       const { data: existingSession } = await supabase
         .from('user_sessions')
@@ -157,6 +144,7 @@ serve(async (req) => {
         JSON.stringify({ 
           success: true, 
           exists: true, 
+          client_token: await issueClientSession('mro', normalizedUsername),
           data: {
             email: data.email,
             daysRemaining: data.days_remaining,
@@ -305,7 +293,7 @@ serve(async (req) => {
       );
     }
 
-    // GET_EMAIL - Check if email is locked (no auth required - read-only, non-sensitive)
+    // GET_EMAIL - Check if email is locked 
     if (action === 'get_email') {
       const { data } = await supabase
         .from('user_sessions')

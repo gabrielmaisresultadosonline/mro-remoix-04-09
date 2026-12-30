@@ -1,6 +1,7 @@
 // User session storage (local JSON + Supabase cloud persistence)
 import { MROUser, UserSession, RegisteredIG, normalizeInstagramUsername } from '@/types/user';
 import { supabase } from '@/integrations/supabase/client';
+import { clearClientSession } from '@/lib/clientSession';
 import { ProfileSession } from '@/types/instagram';
 
 const USER_STORAGE_KEY = 'mro_user_session';
@@ -87,24 +88,6 @@ const validateCache = async (): Promise<void> => {
 // Run cache validation on module load
 validateCache();
 
-// Generate auth token for secure API calls
-const generateAuthToken = (username: string): string => {
-  const timestamp = Date.now();
-  const randomPart = Math.random().toString(36).substring(2, 15);
-  return `${username.toLowerCase()}_${timestamp}_${randomPart}`;
-};
-
-// Get stored auth token or generate new one
-const getOrCreateAuthToken = (username: string): string => {
-  const tokenKey = `mro_auth_token_${username.toLowerCase()}`;
-  let token = sessionStorage.getItem(tokenKey);
-  if (!token) {
-    token = generateAuthToken(username);
-    sessionStorage.setItem(tokenKey, token);
-  }
-  return token;
-};
-
 const hydrateCloudScreenshots = (
   profileSessions: ProfileSession[],
   archivedProfiles: ProfileSession[],
@@ -153,15 +136,13 @@ export const loadUserFromCloud = async (username: string): Promise<{
   creativesUnlocked?: boolean; // PRO activated by admin
 } | null> => {
   try {
-    const auth_token = getOrCreateAuthToken(username);
     const session = getUserSession();
     
     const { data, error } = await supabase.functions.invoke('user-cloud-storage', {
       body: {
         action: 'load',
         username: username.toLowerCase(),
-        email: session.user?.email,
-        auth_token
+        email: session.user?.email
       }
     });
 
@@ -206,14 +187,12 @@ export const saveUserToCloud = async (
   lifetimeCreativeUsedAt?: string | null
 ): Promise<boolean> => {
   try {
-    const auth_token = getOrCreateAuthToken(username);
     
     const { data, error } = await supabase.functions.invoke('user-cloud-storage', {
       body: {
         action: 'save',
         username: username.toLowerCase(),
         email,
-        auth_token,
         daysRemaining,
         profileSessions,
         archivedProfiles,
@@ -531,6 +510,7 @@ export const logoutUser = async (): Promise<void> => {
   console.log('[userStorage] 🚪 Logging out - clearing ALL user data...');
   // CRITICAL: Clear ALL user-related data to prevent data mixing between users
   await clearAllUserData();
+  clearClientSession('mro');
   console.log('[userStorage] ✅ Logged out and cleared all session data');
 };
 

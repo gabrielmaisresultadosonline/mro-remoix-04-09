@@ -20,7 +20,6 @@ import logoMro from '@/assets/logo-mro.png';
 import StrategyContentFormatter from '@/components/StrategyContentFormatter';
 
 const PROMO33_STORAGE_KEY = 'promo33_user_session';
-const PAYMENT_LINK = 'https://checkout.infinitepay.io/paguemro?items=[{"name":"MRO+PROMO33+MENSAL","price":3300,"quantity":1}]';
 
 // Links de pagamento para as ferramentas
 const MRO_INSTAGRAM_PAYMENT = 'https://checkout.infinitepay.io/paguemro?items=[{"name":"MRO+INTELIGENTE+ANUAL+DESCONTO","price":30000,"quantity":1}]';
@@ -155,11 +154,26 @@ export default function Promo33Dashboard() {
     }
   };
 
-  const handlePayment = () => {
+  const handlePayment = async () => {
     trackInitiateCheckout('Promo33 Monthly', 33);
-    const redirectUrl = `${window.location.origin}/promo33/obrigado?email=${encodeURIComponent(user?.email || '')}`;
-    const fullPaymentLink = `${PAYMENT_LINK}&redirect_url=${encodeURIComponent(redirectUrl)}`;
-    openInExternalBrowser(fullPaymentLink);
+    try {
+      // O pedido é criado no servidor e fica ligado a esta conta.
+      const { data } = await supabase.functions.invoke('promo33-auth', {
+        body: { action: 'create_checkout', email: user?.email, session_token: (user as any)?.session_token }
+      });
+      if (data?.session_expired) {
+        localStorage.removeItem(PROMO33_STORAGE_KEY);
+        toast.error('Faça login novamente para continuar.');
+        navigate('/promo33');
+        return;
+      }
+      if (!data?.payment_link) throw new Error(data?.message);
+      if (isInAppBrowser()) openInExternalBrowser(data.payment_link);
+      else window.location.href = data.payment_link;
+    } catch (error) {
+      console.error('Promo33 checkout error:', error);
+      toast.error('Não foi possível abrir o pagamento. Tente novamente.');
+    }
   };
 
   const handleToolPayment = (tool: 'instagram' | 'whatsapp') => {

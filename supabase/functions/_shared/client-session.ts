@@ -6,6 +6,7 @@
  * segredo de sessão no ambiente, nenhum comprovante é emitido nem aceito.
  */
 import { createAdminSessionToken, verifyAdminSessionToken } from "./admin-session.ts";
+import { isAdminRequest, isServiceRequest } from "./require-admin.ts";
 
 const CLIENT_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -31,9 +32,31 @@ export async function isClientSession(token: unknown, product: string, subject: 
   return normalize((payload as { email?: string }).email) === who;
 }
 
-export function clientSessionDenied(corsHeaders: Record<string, string>): Response {
+/** Comprovante enviado pelo navegador no cabeçalho `x-client-token`. */
+export const clientTokenFrom = (req: Request): string | null => req.headers.get("x-client-token")?.trim() || null;
+
+/** Há um cliente deste produto logado, seja qual for a conta. */
+export async function hasClientSession(req: Request, product: string): Promise<boolean> {
+  const key = secret();
+  const token = clientTokenFrom(req);
+  if (!key || !token) return false;
+  return (await verifyAdminSessionToken(token, key, scopeOf(product))) !== null;
+}
+
+/**
+ * Libera a ação quando quem pede é o dono da conta (comprovante do login dela),
+ * um administrador logado ou o próprio servidor.
+ */
+export async function canActForClient(req: Request, body: unknown, product: string, subject: unknown): Promise<boolean> {
+  if (isServiceRequest(req)) return true;
+  if (await isClientSession(clientTokenFrom(req), product, subject)) return true;
+  return isAdminRequest(req, body);
+}
+
+export function clientSessionDenied(corsHeaders: Record<string, string>, status = 200): Response {
+  const message = "Sessão expirada. Faça login novamente.";
   return new Response(
-    JSON.stringify({ success: false, session_expired: true, message: "Sessão expirada. Faça login novamente." }),
-    { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    JSON.stringify({ success: false, session_expired: true, message, error: message }),
+    { status, headers: { ...corsHeaders, "Content-Type": "application/json" } },
   );
 }

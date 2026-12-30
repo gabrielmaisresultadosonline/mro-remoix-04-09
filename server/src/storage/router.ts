@@ -22,6 +22,7 @@ import { adminQuery } from "../db.js";
 import { resolveAuth, isServiceRole } from "../auth-context.js";
 import { RestError } from "../rest/identifiers.js";
 import { hasValidAdminSession } from "../admin-session.js";
+import { isPrivateObject } from "./private-objects.js";
 import { visitorUploadProblem } from "./upload-validation.js";
 
 export const storageRouter = Router();
@@ -153,7 +154,7 @@ function canManageStorage(req: Request): boolean {
  * para os JSONs dentro de `admin/`.
  */
 function isPublicConfigObject(bucket: string, name: string): boolean {
-  return bucket === "user-data" && /^admin\/[^/]+\.json$/i.test(name);
+  return !isPrivateObject(bucket, name) && bucket === "user-data" && /^admin\/[^/]+\.json$/i.test(name);
 }
 
 
@@ -266,6 +267,10 @@ const handleObjectUpload = async (req: Request, res: import("express").Response)
   res.status(200).json({ Key: `${bucket}/${name}`, Id: crypto.randomUUID() });
 };
 
+function denyPrivateObject(bucket: string, name: string, req: Request): void {
+  if (isPrivateObject(bucket, name) && !canManageStorage(req)) throw new RestError(404, "Arquivo não encontrado.");
+}
+
 /** Download público — servido também pelo Nginx, esta rota é o fallback. */
 storageRouter.get("/object/public/:bucket/*", async (req, res) => {
   const bucket = req.params.bucket;
@@ -274,6 +279,7 @@ storageRouter.get("/object/public/:bucket/*", async (req, res) => {
   if (!(await isReadablePublicBucket(bucket))) {
     throw new RestError(400, "Bucket não é público.");
   }
+  denyPrivateObject(bucket, name, req);
   await streamFile(bucket, name, req, res);
 });
 
@@ -283,6 +289,7 @@ storageRouter.get("/object/authenticated/:bucket/*", async (req, res) => {
   if (auth.role === "anon") {
     throw new RestError(401, "Autenticação necessária.");
   }
+  denyPrivateObject(req.params.bucket, objectPathFromRequest(req), req);
   await streamFile(req.params.bucket, objectPathFromRequest(req), req, res);
 });
 
@@ -508,6 +515,7 @@ storageRouter.get("/object/:bucket/*", async (req, res) => {
   ) {
     throw new RestError(401, "Autenticação necessária.");
   }
+  denyPrivateObject(bucket, name, req);
   await streamFile(bucket, name, req, res);
 });
 

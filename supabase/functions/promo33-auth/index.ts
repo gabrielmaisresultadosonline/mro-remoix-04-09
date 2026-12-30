@@ -1,3 +1,4 @@
+import { activatePaidPromo33, createPromo33Checkout } from "./payment.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import * as bcrypt from "https://deno.land/x/bcrypt@v0.4.1/mod.ts";
@@ -55,10 +56,10 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
-    const { action, email, password, name, phone, instagram_username, instagram_data, session_token } = await req.json();
+    const { action, email, password, name, phone, instagram_username, instagram_data, session_token, order_nsu, transaction_nsu, slug } = await req.json();
 
     // Ações sobre uma conta já existente exigem o comprovante emitido no login dela.
-    if (['get_user', 'activate_subscription', 'update_instagram'].includes(action) &&
+    if (['get_user', 'create_checkout', 'activate_subscription', 'update_instagram'].includes(action) &&
         !(await isClientSession(session_token, 'promo33', email))) {
       return clientSessionDenied(corsHeaders);
     }
@@ -187,6 +188,12 @@ serve(async (req) => {
           }
         }
 
+        // Pagou e fechou a página antes de voltar: confirma o pedido recente aqui.
+        if (user.subscription_status !== 'active') {
+          const paidUser = await activatePaidPromo33(supabase, String(email).toLowerCase(), {});
+          if (paidUser) Object.assign(user, paidUser);
+        }
+
         // Remove password from response
         const { password: _, ...userWithoutPassword } = user;
 
@@ -196,24 +203,24 @@ serve(async (req) => {
         );
       }
 
+      case 'create_checkout': {
+        const paymentLink = await createPromo33Checkout(supabase, String(email).toLowerCase());
+        return new Response(
+          JSON.stringify(paymentLink
+            ? { success: true, payment_link: paymentLink }
+            : { success: false, message: 'Não foi possível gerar o pagamento. Tente novamente.' }),
+          { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
       case 'activate_subscription': {
-        const subscriptionEnd = new Date();
-        subscriptionEnd.setDate(subscriptionEnd.getDate() + 30);
-
-        const { data: user, error: updateError } = await supabase
-          .from('promo33_users')
-          .update({
-            subscription_status: 'active',
-            subscription_start: new Date().toISOString(),
-            subscription_end: subscriptionEnd.toISOString()
-          })
-          .eq('email', email.toLowerCase())
-          .select()
-          .single();
-
-        if (updateError) {
-          console.error('[promo33-auth] Activation error:', updateError);
-          throw updateError;
+        // Só libera com o pagamento confirmado pela própria InfiniPay.
+        const user = await activatePaidPromo33(supabase, String(email).toLowerCase(), { order_nsu, transaction_nsu, slug });
+        if (!user) {
+          return new Response(
+            JSON.stringify({ success: false, payment_pending: true, message: 'Pagamento ainda não confirmado. Aguarde alguns segundos e tente de novo.' }),
+            { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+          );
         }
 
         // Remove password from response

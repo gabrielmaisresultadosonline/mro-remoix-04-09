@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { hasValidAdminSession } from "../admin-session.js";
+import { CLIENT_SESSION_EXPIRED, canActForClient, issueClientSession } from "../client-session.js";
 import { adminQuery } from "../db.js";
 import { RestError } from "../rest/identifiers.js";
 import {
@@ -25,7 +26,6 @@ interface NativeRequestBody {
   action?: unknown;
   username?: unknown;
   email?: unknown;
-  auth_token?: unknown;
   daysRemaining?: unknown;
   profileSessions?: unknown;
   archivedProfiles?: unknown;
@@ -132,17 +132,8 @@ async function withBaselines(
   }
 }
 
-function isProtectedUserAction(action: string): boolean {
-  return action === "load" || action === "save";
-}
-
-function validateUserToken(body: NativeRequestBody, username: string): void {
-  const token = textFrom(body.auth_token);
-  if (!token) throw new RestError(401, "Authentication required");
-  if (!token.startsWith(`${username}_`)) {
-    throw new RestError(403, "Invalid authentication token");
-  }
-}
+/** Ações sobre os dados de uma conta: exigem o login dela. */
+const OWNER_ACTIONS = new Set(["load", "save", "get_email"]);
 
 /**
  * Executa localmente todas as ações de sessão. Além de remover o cold start do
@@ -187,7 +178,10 @@ export async function handleNativeUserCloudStorage(
   if (!username || username.length > 255) {
     throw new RestError(400, "Username inválido.");
   }
-  if (isProtectedUserAction(action)) validateUserToken(body, username);
+  if (OWNER_ACTIONS.has(action) && !canActForClient(req, "mro", username)) {
+    res.status(401).json(CLIENT_SESSION_EXPIRED);
+    return true;
+  }
 
   const existing = await adminQuery<UserSessionRow>(
     `SELECT id, squarecloud_username, email, updated_at, days_remaining,
@@ -265,6 +259,8 @@ export async function handleNativeUserCloudStorage(
     res.json({
       success: true,
       exists: true,
+      // Quem usa o painel com frequência não precisa logar de novo a cada 30 dias.
+      client_token: issueClientSession("mro", username),
       data: {
         email: current.email,
         daysRemaining: current.days_remaining,

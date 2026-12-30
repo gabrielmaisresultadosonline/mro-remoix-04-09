@@ -14,6 +14,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import type { Server } from "node:http";
 import { Client } from "pg";
 import { env } from "./env.js";
+import { isAllowedFilter, publicChangeRecord } from "./realtime-visibility.js";
 
 interface Binding {
   /** Id numérico devolvido no join; o SDK usa isso para rotear o evento. */
@@ -183,7 +184,7 @@ function broadcast(change: ChangePayload): void {
       const ids = channel.bindings
         .filter((binding) => binding.table === change.table || binding.table === "*")
         .filter((binding) => binding.event === "*" || binding.event === change.type)
-        .filter((binding) => matchesFilter(binding.filter, target))
+        .filter((binding) => isAllowedFilter(binding.filter) && matchesFilter(binding.filter, target))
         .map((binding) => binding.id);
 
       if (ids.length === 0) continue;
@@ -201,8 +202,8 @@ function broadcast(change: ChangePayload): void {
             type: change.type,
             // `columns` vazio faz o SDK entregar os valores como vieram do JSON.
             columns: [],
-            record: change.record ?? {},
-            old_record: change.old_record ?? {},
+            record: publicChangeRecord(change.record),
+            old_record: publicChangeRecord(change.old_record),
             errors: null,
           },
         },

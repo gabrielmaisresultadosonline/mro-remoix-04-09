@@ -1,10 +1,11 @@
+import { canActForClient, clientSessionDenied } from "../_shared/client-session.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { isPanelAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-admin-token, x-client-token",
 };
 
 serve(async (req) => {
@@ -27,6 +28,21 @@ serve(async (req) => {
     ]);
     if (FOTOS_ADMIN_ACTIONS.has(action) && !(await isPanelAdminRequest(req, "inteligencia-fotos-manage"))) {
       return adminDenied(corsHeaders);
+    }
+
+    // Imagens geradas: só o dono delas (ou o painel).
+    if (["get_generations", "save_generation", "delete_generation"].includes(action) &&
+        !(await isPanelAdminRequest(req, "inteligencia-fotos-manage"))) {
+      let owner = body.userId;
+      if (action !== "get_generations") {
+        const { data: generation } = await supabase
+          .from("inteligencia_fotos_generations")
+          .select("user_id")
+          .eq("id", body.generationId)
+          .maybeSingle();
+        owner = generation?.user_id;
+      }
+      if (!(await canActForClient(req, null, "fotos", owner))) return clientSessionDenied(corsHeaders, 401);
     }
 
     // Get all templates (admin only)

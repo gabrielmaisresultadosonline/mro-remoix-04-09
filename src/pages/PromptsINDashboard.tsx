@@ -1,3 +1,4 @@
+import { clearClientSession } from '@/lib/clientSession';
 import { useState, useEffect, useCallback } from "react";
 import { Sparkles, LogOut, Copy, Check, Search, Image, Filter, Lock, CreditCard, Loader2, AlertTriangle, CheckCircle, Play, X, ExternalLink, Scissors } from "lucide-react";
 import ImageCropEditor from "@/components/ImageCropEditor";
@@ -205,6 +206,7 @@ const PromptsINDashboard = () => {
   };
 
   const handleLogout = () => {
+    clearClientSession('promptsin');
     sessionStorage.removeItem("promptsin_user");
     setUser(null);
     setPrompts([]);

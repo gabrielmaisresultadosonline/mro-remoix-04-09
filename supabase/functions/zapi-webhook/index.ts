@@ -96,6 +96,18 @@ serve(async (req) => {
     );
 
     const payload = await req.json();
+
+    // A Z-API identifica a instância em todo aviso. O código dela fica só no
+    // servidor, então um aviso sem ele (ou com outro) não veio da nossa conta.
+    const { data: ownInstance } = await supabase.from('zapi_settings').select('instance_id').limit(1).maybeSingle();
+    const expectedInstance = String(ownInstance?.instance_id ?? '').trim();
+    if (!expectedInstance || String(payload?.instanceId ?? '').trim() !== expectedInstance) {
+      console.error('[Webhook] recusado: instância da Z-API ausente ou diferente da configurada.');
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
     console.log('Z-API Webhook received:', JSON.stringify(payload));
 
     // Determine event type

@@ -28,12 +28,10 @@ export default function Promo33Obrigado() {
     }
 
     trackPageView('Promo33 Thank You');
-    trackPurchase(33, 'Promo33 Monthly', userEmail || undefined);
-    
-    activateSubscription();
+    activateSubscription(userEmail || undefined);
   }, []);
 
-  const activateSubscription = async () => {
+  const activateSubscription = async (buyerEmail?: string) => {
     const email = searchParams.get('email');
     const session = localStorage.getItem(PROMO33_STORAGE_KEY);
     
@@ -52,19 +50,29 @@ export default function Promo33Obrigado() {
     }
 
     try {
-      const { data, error } = await supabase.functions.invoke('promo33-auth', {
-        body: {
-          action: 'activate_subscription',
-          email: userEmail,
-          session_token: sessionToken
-        }
-      });
-
-      if (error) throw error;
+      // O Pix pode levar alguns segundos para aparecer como pago.
+      let data: any = null;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 4000));
+        const result = await supabase.functions.invoke('promo33-auth', {
+          body: {
+            action: 'activate_subscription',
+            email: userEmail,
+            session_token: sessionToken,
+            order_nsu: searchParams.get('order_nsu') ?? undefined,
+            transaction_nsu: searchParams.get('transaction_nsu') ?? undefined,
+            slug: searchParams.get('slug') ?? undefined
+          }
+        });
+        if (result.error) throw result.error;
+        data = result.data;
+        if (!data?.payment_pending) break;
+      }
 
       if (data?.success) {
         localStorage.setItem(PROMO33_STORAGE_KEY, JSON.stringify(data.user));
         setActivated(true);
+        trackPurchase(33, 'Promo33 Monthly', buyerEmail);
         toast.success('Assinatura ativada com sucesso!');
       } else {
         toast.error(data?.message || 'Erro ao ativar assinatura');
@@ -117,9 +125,9 @@ export default function Promo33Obrigado() {
           ) : (
             <>
               <CheckCircle className="w-16 h-16 text-yellow-500 mx-auto mb-4" />
-              <h1 className="text-2xl font-bold text-white mb-2">Pagamento Recebido!</h1>
+              <h1 className="text-2xl font-bold text-white mb-2">Aguardando a confirmação do pagamento</h1>
               <p className="text-gray-400 mb-6">
-                Se sua conta não foi ativada automaticamente, clique no botão abaixo.
+                Assim que a InfiniPay confirmar, seu acesso é liberado ao abrir o dashboard.
               </p>
               
               <Button 

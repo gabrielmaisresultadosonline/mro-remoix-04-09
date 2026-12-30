@@ -1,10 +1,12 @@
+import { canActForClient, clientSessionDenied } from "../_shared/client-session.ts";
+import { isAdminRequest, adminDenied } from "../_shared/require-admin.ts";
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-client-token, x-admin-token",
 };
 
 const logStep = (step: string, details?: any) => {
@@ -33,6 +35,10 @@ serve(async (req) => {
     
     logStep("Request received", { action, username, hasEmail: !!email });
 
+    if (action === 'get_all_users' && !(await isAdminRequest(req, null))) {
+      return adminDenied(corsHeaders);
+    }
+
     if (!username) {
       return new Response(
         JSON.stringify({ success: false, error: 'Username is required' }),
@@ -40,7 +46,13 @@ serve(async (req) => {
       );
     }
 
-    const normalizedUsername = username.toLowerCase();
+    const normalizedUsername = String(username).toLowerCase().trim();
+
+    if (['save', 'load', 'send_welcome_email'].includes(action) && !(await canActForClient(req, null, 'zapmro', normalizedUsername))) {
+      return clientSessionDenied(corsHeaders, 401);
+    }
+    // Os dias de acesso vêm das compras e do painel, nunca do navegador do cliente.
+    const isAdmin = await isAdminRequest(req, null);
 
     // SAVE - Create or update user data
     if (action === 'save') {
@@ -65,7 +77,7 @@ serve(async (req) => {
           updateData.email_locked = true;
         }
         
-        if (daysRemaining !== undefined) {
+        if (isAdmin && daysRemaining !== undefined) {
           updateData.days_remaining = daysRemaining;
         }
 
@@ -84,7 +96,7 @@ serve(async (req) => {
             username: normalizedUsername,
             email: email || null,
             email_locked: !!email,
-            days_remaining: daysRemaining || 365
+            days_remaining: (isAdmin && daysRemaining) || 365
           })
           .select()
           .single();
@@ -342,7 +354,7 @@ serve(async (req) => {
 
       logStep(`Found ${data?.length || 0} ZAPMRO users`);
       return new Response(
-        JSON.stringify({ success: true, users: data }),
+        JSON.stringify({ success: true, users: (data || []).map(withoutSecrets) }),
         { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }

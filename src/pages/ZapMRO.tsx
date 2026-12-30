@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { clearClientSession } from '@/lib/clientSession';
 import { supabase } from '@/integrations/supabase/client';
 import logoMro from '@/assets/logo-mro.png';
 import { TutorialModule, ModuleContent, ModuleVideo, ModuleText, ModuleButton, ModuleSection, ModuleColor, getYoutubeThumbnail, loadModulesFromCloud, AdminSettings } from '@/lib/adminConfig';
@@ -424,6 +425,7 @@ const ZapMRO = () => {
   };
 
   const handleLogout = () => {
+    clearClientSession('zapmro');
     localStorage.removeItem('zapmro_authenticated');
     localStorage.removeItem('zapmro_username');
     localStorage.removeItem('zapmro_password');

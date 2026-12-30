@@ -1,3 +1,4 @@
+import { isSignedByMeta } from "../_shared/meta-signature.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -39,7 +40,14 @@ Deno.serve(async (req) => {
   // ── WEBHOOK EVENTS (POST) ──
   if (req.method === "POST") {
     try {
-      const body = await req.json();
+      const rawBody = await req.text();
+      const { data: igConfig } = await supabase.from("ig_app_config").select("app_secret").limit(1).maybeSingle();
+      const appSecrets = [Deno.env.get("FACEBOOK_APP_SECRET"), Deno.env.get("META_APP_SECRET"), igConfig?.app_secret];
+      if (!(await isSignedByMeta(req, rawBody, appSecrets))) {
+        console.error("[mro-direct-webhook] recusado: assinatura da Meta ausente ou diferente. Confira FACEBOOK_APP_SECRET.");
+        return new Response("Invalid signature", { status: 401 });
+      }
+      const body = JSON.parse(rawBody);
       console.log("[mro-direct-webhook] Received:", JSON.stringify(body));
 
       const { data: settings } = await supabase

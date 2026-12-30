@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import type { Request, Response } from "express";
+import { issueClientSession } from "../client-session.js";
 import { adminQuery } from "../db.js";
 
 interface LoginBody {
@@ -317,6 +318,7 @@ export async function handleNativeMroToolLogin(req: Request, res: Response): Pro
     const trialAccounts = accounts.filter((account) => account.is_trial);
     const payload = {
       success: true,
+      client_token: issueClientSession("mro", identifier),
       ...(instagramCheck
         ? { instagram_verified: true, instagram: { username: instagram, ...instagramCheck } }
         : {}),
