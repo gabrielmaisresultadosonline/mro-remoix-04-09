@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 import { verifyInfinitePayWebhook } from "../_shared/webhook-security.ts";
-import { blackPromoAccounts, isBlackPromoSource, promoPlanTag, usesPromoCatalog, affiliateSale } from "../_shared/mro-black-promo.ts";
+import { blackPromoAccounts, isBlackPromoSource, promoPlanTag, usesPromoCatalog, affiliateSale, isValorPromoSource, sourceAccounts, MRO_VALOR_PROMO_TAG } from "../_shared/mro-black-promo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -102,8 +102,9 @@ async function createInstagramUser(
     };
     const baseCfg = planMap[plan] || planMap.annual;
     // Compras feitas em /renddx (Renda Extra) iniciam com 3 contas fixas (+5 testes padrão).
+    // /valorpromo: vitalício com 1 conta.
     // Compras Black November da /ferramentamropromo: anual 3 contas, vitalício 10 contas.
-    const blackAccounts = usesPromoCatalog(source) ? blackPromoAccounts(plan) : null;
+    const blackAccounts = sourceAccounts(source, plan);
     const cfg = source === "renddx"
       ? { ...baseCfg, accounts: 3 }
       : blackAccounts !== null
@@ -191,9 +192,11 @@ async function sendAccessEmail(
     const memberAreaUrl = "https://maisresultadosonline.com.br/dashboard";
     const whatsappGroupLink = "https://chat.whatsapp.com/JdEHa4jeLSUKTQFCNp7YXi";
     // Planos novos da /ferramentamropromo: tarja e quantidade de contas do plano comprado.
-    const promoTag = usesPromoCatalog(source) ? promoPlanTag(planType) : null;
+    const valorPromo = isValorPromoSource(source);
+    const promoTag = valorPromo ? MRO_VALOR_PROMO_TAG : usesPromoCatalog(source) ? promoPlanTag(planType) : null;
     const promoAccounts = promoTag ? blackPromoAccounts(planType) : null;
     const planLabel =
+      valorPromo ? "Vitalício (1 conta)" :
       promoTag && planType === "solo" ? "Anual (1 conta)" :
       promoTag && planType === "agencia" ? `Agência Vitalício (${promoAccounts} contas)` :
       planType === "solo" ? "Anual Solo (1 conta)" :
@@ -204,6 +207,7 @@ async function sendAccessEmail(
       planType === "monthly" ? "Mensal (30 dias)" :
       "Anual";
     const planBanner =
+      valorPromo ? "♾️ Acesso Vitalício - Sem data de expiração · 1 conta de Instagram" :
       promoTag && planType === "solo" ? "🎁 Plano Anual - 365 dias · 1 conta de Instagram" :
       promoTag && planType === "agencia" ? `♾️ Agência Vitalício - Acesso vitalício · até ${promoAccounts} contas de Instagram` :
       planType === "trial" ? "⏱️ Plano Teste - 1 dia de acesso para 4 contas. Aproveite!" :

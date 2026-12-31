@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
-import { currentPromoOffer, promoPlansOnSale, MRO_BLACK_PROMO_SOURCE, blackPromoPlan, isBlackPromoSource, isAffiliateSource, MRO_PROMO_PLAN_ORDER, MRO_PROMO_REGULAR, MRO_AFFILIATE_SOURCE } from "../_shared/mro-black-promo.ts";
+import { currentPromoOffer, promoPlansOnSale, MRO_BLACK_PROMO_SOURCE, blackPromoPlan, isBlackPromoSource, isAffiliateSource, MRO_PROMO_PLAN_ORDER, MRO_PROMO_REGULAR, MRO_AFFILIATE_SOURCE, isValorPromoSource, MRO_VALOR_PROMO } from "../_shared/mro-black-promo.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -56,6 +56,13 @@ serve(async (req) => {
       planType = blackPlan;
       amount = currentPromoOffer(blackPlan).price; // valor do plano definido no servidor
       log("Black promo checkout", { source: MRO_BLACK_PROMO_SOURCE, planType, amount });
+    }
+
+    // /valorpromo: oferta única (vitalício 1 conta), com o valor definido no servidor.
+    if (isValorPromoSource(source)) {
+      planType = "lifetime";
+      amount = MRO_VALOR_PROMO.price;
+      log("Valor promo checkout", { planType, amount });
     }
 
     if (!email || !email.includes("@")) {

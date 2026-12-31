@@ -144,3 +144,21 @@ export function affiliateSale(planType: unknown, amount: unknown): { plan: Affil
     : "anual";
   return { plan, commission: MRO_AFFILIATE_COMMISSIONS[plan] };
 }
+
+/**
+ * Checkout direto da /valorpromo: vitalício para 1 conta de Instagram.
+ * O pedido é gravado como `lifetime` com esta origem, que define valor e contas.
+ */
+export const MRO_VALOR_PROMO_SOURCE = "valorpromo";
+export const MRO_VALOR_PROMO_TAG = "PROMO VITALÍCIO 1 CONTA";
+export const MRO_VALOR_PROMO = { price: 397, installments: 12, installment: 41, accounts: 1 } as const;
+
+export function isValorPromoSource(source: unknown): boolean {
+  return typeof source === "string" && source.trim().toLowerCase() === MRO_VALOR_PROMO_SOURCE;
+}
+
+/** Contas iniciais definidas pela página de origem da compra, ou null para usar o padrão do plano. */
+export function sourceAccounts(source: unknown, planType: unknown, now: number = Date.now()): number | null {
+  if (isValorPromoSource(source)) return MRO_VALOR_PROMO.accounts;
+  return usesPromoCatalog(source) ? blackPromoAccounts(planType, now) : null;
+}

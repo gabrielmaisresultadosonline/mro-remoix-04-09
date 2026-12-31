@@ -89,3 +89,18 @@ describe("comissões dos afiliados", () => {
     expect(blackPromoAccounts("agencia", NOW)).toBe(20);
   });
 });
+
+import { MRO_VALOR_PROMO, MRO_VALOR_PROMO_TAG, sourceAccounts } from "../supabase/functions/_shared/mro-black-promo";
+
+describe("/valorpromo", () => {
+  it("vitalício 1 conta: R$397 em até 12x de R$41", () => {
+    expect(MRO_VALOR_PROMO).toEqual({ price: 397, installments: 12, installment: 41, accounts: 1 });
+    expect(MRO_VALOR_PROMO_TAG).toBe("PROMO VITALÍCIO 1 CONTA");
+  });
+  it("libera 1 conta só para esta origem, sem mudar as outras", () => {
+    expect(sourceAccounts("valorpromo", "lifetime")).toBe(1);
+    expect(sourceAccounts("blackpromo", "agencia", NOW)).toBe(20);
+    expect(sourceAccounts("afiliado", "solo", NOW)).toBe(1);
+    expect(sourceAccounts(null, "lifetime")).toBeNull();
+  });
+});

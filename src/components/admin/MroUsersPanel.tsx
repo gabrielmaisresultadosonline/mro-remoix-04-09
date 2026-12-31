@@ -14,7 +14,7 @@ import {
   Copy, Eye, EyeOff, Mail, Minus, History, Clock, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { copyAccessToClipboard } from '@/lib/accessClipboard';
-import { MRO_BLACK_PROMO_LABEL, isBlackPromoSource } from '../../../supabase/functions/_shared/mro-black-promo';
+import { MRO_BLACK_PROMO_LABEL, isBlackPromoSource, isValorPromoSource, MRO_VALOR_PROMO_TAG } from '../../../supabase/functions/_shared/mro-black-promo';
 import MroDeletedUsersCard from '@/components/admin/MroDeletedUsersCard';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -462,7 +462,7 @@ const MroUsersPanel: React.FC = () => {
                 </Badge>
                 {u.source && (
                   <Badge variant="outline" className="uppercase">
-                    {isBlackPromoSource(u.source) ? MRO_BLACK_PROMO_LABEL : u.source}
+                    {isBlackPromoSource(u.source) ? MRO_BLACK_PROMO_LABEL : isValorPromoSource(u.source) ? MRO_VALOR_PROMO_TAG : u.source}
                   </Badge>
                 )}
                 {u.expiration_days < LIFETIME && u.display_expires_at && (

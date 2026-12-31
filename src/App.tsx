@@ -55,6 +55,7 @@ import ObrigadoZapmro from "./pages/ObrigadoZapmro";
 import ZapMROVendas from "./pages/ZapMROVendas";
 import ZapMROVendasProm from "./pages/ZapMROVendasProm";
 import ZapmroVendasAdmin from "./pages/ZapmroVendasAdmin";
+import ValorPromo from "./pages/ValorPromo";
 import Promo33 from "./pages/Promo33";
 import Promo33Dashboard from "./pages/Promo33Dashboard";
 import Promo33Obrigado from "./pages/Promo33Obrigado";
@@ -326,6 +327,7 @@ const App = () => (
           <Route path="/afiliadosx" element={<AfiliadosX />} />
           <Route path="/afiliadosx/resumo" element={<AfiliadosXResumo />} />
           <Route path="/instagram-nova-promoo2" element={<InstagramNovaPromoo2 />} />
+          <Route path="/valorpromo" element={<ValorPromo />} />
           <Route path="/ferramentamropromo" element={<Ferramentammmr blackPromo />} />
           <Route path="/ferramentass" element={<Ferramentass />} />
           <Route path="/ferramentas" element={<Navigate to="/ferramentass" replace />} />
