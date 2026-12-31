@@ -135,6 +135,7 @@ export default function Dashboard() {
   const [resendingAccess, setResendingAccess] = useState(false);
 
   // ---- Recuperar acesso ----
+  const [showCommissions, setShowCommissions] = useState(false);
   const [showRecover, setShowRecover] = useState(false);
   const [recoverEmail, setRecoverEmail] = useState("");
   const [recovering, setRecovering] = useState(false);
@@ -929,8 +930,20 @@ export default function Dashboard() {
             <ArrowRight className="h-4 w-4" /> SEJA UM AFILIADO MRO
           </Button>
           <div className="mt-4 rounded-xl border border-border bg-card/60 p-4" data-testid="dashboard-affiliate-info">
-            <p className="text-sm font-bold">Indique a MRO e ganhe comissão a cada venda aprovada no seu link:</p>
-            <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <p className="text-sm font-bold">Indique a MRO e ganhe comissão a cada venda aprovada no seu link</p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowCommissions((open) => !open)}
+                aria-expanded={showCommissions}
+                aria-controls="affiliate-commission-list"
+              >
+                <Eye className="h-4 w-4" /> {showCommissions ? "Ocultar comissão" : "Veja a comissão"}
+              </Button>
+            </div>
+            {showCommissions && (
+            <ul id="affiliate-commission-list" className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
               {AFFILIATE_COMMISSION_PLANS.map((plan) => (
                 <li key={plan.key} className="rounded-lg border border-border bg-background/60 p-3">
                   <span className="block text-xs font-bold uppercase tracking-wide text-muted-foreground">{plan.title}</span>
@@ -939,6 +952,7 @@ export default function Dashboard() {
                 </li>
               ))}
             </ul>
+            )}
           </div>
         </div>
         {/* Estado de carregamento com spinner */}
