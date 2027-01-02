@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Trash2, RotateCcw, RefreshCw } from 'lucide-react';
+import { objectArray } from '@/lib/objectArray';
 
 interface DeletedUser {
   id: string;
@@ -31,7 +32,11 @@ export const MroDeletedUsersCard: React.FC<MroDeletedUsersCardProps> = ({ onRest
     try {
       const { data, error } = await supabase.functions.invoke('mro-tool-api', { body: { action: 'list_deleted_users' } });
       if (error || !data?.success) throw new Error(data?.error || error?.message || 'Erro');
-      setItems(data.deleted || []);
+      setItems(objectArray<DeletedUser>(data.deleted).map((item) => ({
+        ...item,
+        accounts: objectArray<{ instagram_username: string }>(item.accounts)
+          .filter((account) => typeof account.instagram_username === 'string'),
+      })));
     } catch (err) {
       toast({ title: 'Erro ao carregar excluídos', description: err instanceof Error ? err.message : '', variant: 'destructive' });
     } finally {
@@ -77,7 +82,7 @@ export const MroDeletedUsersCard: React.FC<MroDeletedUsersCardProps> = ({ onRest
               {item.email || 'sem e-mail'} · excluído em {new Date(item.deleted_at).toLocaleString('pt-BR')}
             </p>
             <div className="flex flex-wrap gap-1">
-              {(item.accounts || []).map((a) => (
+              {item.accounts.map((a) => (
                 <Badge key={a.instagram_username} variant="secondary">@{a.instagram_username}</Badge>
               ))}
             </div>

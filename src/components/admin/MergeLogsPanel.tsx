@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { RefreshCw, Undo2, Search, Link2, Mail, Clock, User } from 'lucide-react';
+import { objectArray } from '@/lib/objectArray';
 
 /** Estado anterior de cada acesso envolvido na unificação. */
 interface MergeAccountSnapshot {
@@ -48,7 +49,10 @@ export default function MergeLogsPanel() {
     setLoading(true);
     try {
       const { data } = await supabase.functions.invoke('hub-api', { body: { action: 'admin_list_merges' } });
-      setLogs(Array.isArray(data?.merges) ? (data.merges as MergeLog[]) : []);
+      setLogs(objectArray<MergeLog>(data?.merges).map((log) => ({
+        ...log,
+        accounts: objectArray<MergeAccountSnapshot>(log.accounts),
+      })));
     } catch {
       toast({ title: 'Erro ao carregar as unificações', variant: 'destructive' });
     } finally {
